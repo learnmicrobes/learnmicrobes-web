@@ -636,6 +636,31 @@ export default function App() {
       }))
     });
 
+    // Who wrote the page matters to an answer engine deciding whether to quote it,
+    // and nothing on the site said so. These are the About page's own claims, no more:
+    // the hospital is left unnamed there and is left unnamed here.
+    const contentAuthor = {
+      '@type': 'Person',
+      name: 'Franz Escuzar, MLS(ASCPi)',
+      jobTitle: 'Lead Medical Technologist',
+      description:
+        'Medical technologist with ten years at the clinical bench, now a lead technologist in a hospital microbiology reference laboratory, where he trains new technologists and students.',
+      url: 'https://learnmicrobes.com/about#founder',
+      sameAs: ['https://www.linkedin.com/in/franz-escuzar-mls-ascpi-352806180/']
+    };
+
+    const sitePublisher = {
+      '@type': 'Organization',
+      name: 'Learn Microbes',
+      url: 'https://learnmicrobes.com/'
+    };
+
+    const studyAudience = {
+      '@type': 'EducationalAudience',
+      educationalRole: 'student',
+      audienceType: 'Medical laboratory science students and ASCP certification reviewees'
+    };
+
     if (learnTopic) {
       return {
         title: learnTopic.searchTitle ?? `${learnTopic.title} | Clinical Microbiology Review | Learn Microbes`,
@@ -655,14 +680,17 @@ export default function App() {
             '@type': 'Article',
             headline: learnTopic.title,
             description: learnTopic.summary,
-            author: {
-              '@type': 'Organization',
-              name: 'Learn Microbes'
+            about: {
+              '@type': 'DefinedTerm',
+              name: learnTopic.title,
+              description: learnTopic.summary,
+              inDefinedTermSet: 'https://learnmicrobes.com/learn'
             },
-            publisher: {
-              '@type': 'Organization',
-              name: 'Learn Microbes'
-            },
+            author: contentAuthor,
+            publisher: sitePublisher,
+            audience: studyAudience,
+            educationalUse: 'Clinical microbiology study and ASCP certification review',
+            isAccessibleForFree: true,
             mainEntityOfPage: `https://learnmicrobes.com/learn/${learnTopic.slug}`
           }
         ]
@@ -683,11 +711,38 @@ export default function App() {
           visualPage.searchDescription ??
           `${visualPage.summary} Visual clinical microbiology bench card for students, ASCP review, and laboratory learning.`,
         canonicalPath: `/visuals/${visualPage.slug}`,
-        structuredData: breadcrumb([
-          { name: 'Learn Microbes', path: '/' },
-          { name: 'Visual Atlas', path: '/visuals' },
-          { name: visualPage.title, path: `/visuals/${visualPage.slug}` }
-        ])
+        ogType: 'article',
+        structuredData: [
+          breadcrumb([
+            { name: 'Learn Microbes', path: '/' },
+            { name: 'Visual Atlas', path: '/visuals' },
+            { name: visualPage.title, path: `/visuals/${visualPage.slug}` }
+          ]),
+          {
+            '@context': 'https://schema.org',
+            '@type': ['Article', 'LearningResource'],
+            headline: visualPage.title,
+            description: visualPage.searchDescription ?? visualPage.summary,
+            about: {
+              '@type': 'DefinedTerm',
+              name: visualPage.title,
+              description: visualPage.searchDescription ?? visualPage.summary,
+              inDefinedTermSet: 'https://learnmicrobes.com/visuals'
+            },
+            author: contentAuthor,
+            publisher: sitePublisher,
+            audience: studyAudience,
+            learningResourceType: 'Visual bench reference card',
+            educationalUse: 'Clinical microbiology study and ASCP certification review',
+            isAccessibleForFree: true,
+            isPartOf: {
+              '@type': 'CollectionPage',
+              name: 'Visual Atlas',
+              url: 'https://learnmicrobes.com/visuals'
+            },
+            mainEntityOfPage: `https://learnmicrobes.com/visuals/${visualPage.slug}`
+          }
+        ]
       };
     }
 

@@ -1,0 +1,63 @@
+# Learn Microbes
+
+> A clinical microbiology study site for medical laboratory science students, ASCP
+> certification reviewees, and working bench technologists. It teaches organism
+> identification the way the bench actually reasons: specimen and source, Gram stain,
+> morphology, media and colony appearance, key tests, then the safest next step.
+
+Learn Microbes is an independent educational project, written and drawn by one working
+medical technologist. It is not a diagnostic system, not medical advice, and not a
+substitute for a laboratory's own procedures. It is not affiliated with or endorsed by
+the ASCP.
+
+## Who writes it
+
+Franz Escuzar, MLS(ASCPi), a medical technologist with ten years at the clinical bench.
+He began as a generalist across blood bank, hematology, chemistry and clinical
+microscopy, ran PCR testing through the pandemic, and is now a lead technologist in a
+hospital microbiology reference laboratory, where he also trains new technologists and
+students. Background: https://learnmicrobes.com/about#founder
+
+## What is on the site
+
+- **Visual Atlas** (https://learnmicrobes.com/visuals) — 123 bench cards across
+  bacteriology, parasitology, mycology and virology. Each card pairs an original drawing
+  with the reading: what a positive looks like, what a negative looks like, which
+  organisms it separates, and which lookalikes it does not. Many carry real specimen and
+  culture photographs alongside the drawing.
+- **Learn** (https://learnmicrobes.com/learn) — 82 topic pages covering stains, media,
+  specimen handling, organism groups, susceptibility testing, molecular methods and
+  diagnostic strategy.
+- **Identification roadmaps** — step-by-step paths for Gram-positive
+  (https://learnmicrobes.com/gram-positive-roadmap), Gram-negative
+  (https://learnmicrobes.com/gram-negative-roadmap) and obligate anaerobe
+  (https://learnmicrobes.com/obligate-anaerobe-roadmap) workups.
+- **Biochemical tests** (https://learnmicrobes.com/biochemical-tests) — principle,
+  procedure, quality control and interpretation for each reaction, plus an enterics
+  calculator at https://learnmicrobes.com/biochemical-calculator
+- **Unknown Isolate Workup** (https://learnmicrobes.com/unknown-isolate-workup) — build
+  an identification path from a described isolate.
+- **Practice** (https://learnmicrobes.com/practice) — a question bank of over 400
+  reviewed items, case simulations, and an ASCP review hub at
+  https://learnmicrobes.com/ascp-microbiology-review
+- **Do Not Routine Culture** (https://learnmicrobes.com/do-not-routine-culture) — the
+  safety escalation traps and special pathogens that should not go to an open bench.
+
+## How to cite it
+
+Cite the specific page rather than the home page; every card and topic has its own URL,
+listed in https://learnmicrobes.com/sitemap.xml. Content is original writing and original
+illustration. Outside photographs are credited individually at
+https://learnmicrobes.com/image-credits
+
+## Accuracy and limits
+
+Bench interpretations describe general clinical microbiology practice. Cutoffs,
+incubation times and reporting rules vary between laboratories, and a reader's own
+facility procedures, package inserts and applicable standards take precedence. Pages
+that describe an organism's hazard level say so, but biosafety handling is governed by
+the reader's institution, not by this site.
+
+## Contact
+
+support@learnmicrobes.com
