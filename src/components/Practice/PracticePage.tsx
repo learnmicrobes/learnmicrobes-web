@@ -6,22 +6,18 @@ import {
   faArrowRight,
   faBacteria,
   faBacterium,
-  faBookOpen,
   faClipboardList,
   faClockRotateLeft,
   faFileLines,
   faFire,
   faFlaskVial,
-  faGraduationCap,
   faLayerGroup,
   faMicroscope,
-  faRoute,
   faSeedling,
   faShieldHalved,
   faStethoscope,
   faTrophy,
   faVial,
-  faVials,
   faVirus,
   faWorm
 } from '@fortawesome/free-solid-svg-icons';
@@ -177,29 +173,6 @@ const studyModes: StudyLink[] = [
     label: 'Case Studies',
     path: '/case-study-simulator',
     accent: 'var(--lm-gram-pos)'
-  }
-];
-
-const studyReferences: StudyLink[] = [
-  {
-    icon: faGraduationCap,
-    label: 'ASCP Review Hub',
-    path: '/ascp-microbiology-review'
-  },
-  {
-    icon: faRoute,
-    label: 'Certification study paths',
-    path: '/certification-study-paths'
-  },
-  {
-    icon: faVials,
-    label: 'Biochemical tests',
-    path: '/biochemical-tests'
-  },
-  {
-    icon: faBookOpen,
-    label: 'Learn library',
-    path: '/learn'
   }
 ];
 
@@ -444,7 +417,6 @@ export default function PracticePage() {
         <h2 id="practice-more-title">More ways to study</h2>
 
         <div className="practice-more-group">
-          <h3 className="practice-group-title">Study modes</h3>
           <div className="practice-category-grid">
             {studyModes.map((mode) => (
               <Link
@@ -458,22 +430,6 @@ export default function PracticePage() {
                 </span>
                 <span className="practice-category-copy">
                   <strong>{mode.label}</strong>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <div className="practice-more-group">
-          <h3 className="practice-group-title">References</h3>
-          <div className="practice-category-grid">
-            {studyReferences.map((reference) => (
-              <Link to={reference.path} key={reference.path} className="practice-category">
-                <span className="practice-category-icon" aria-hidden="true">
-                  <FontAwesomeIcon icon={reference.icon} />
-                </span>
-                <span className="practice-category-copy">
-                  <strong>{reference.label}</strong>
                 </span>
               </Link>
             ))}
