@@ -6179,8 +6179,6 @@ function VisualAtlasHub({ initialDiscipline = 'bacteriology' }: { initialDiscipl
                 <Link className="visual-index-card" to={`/visuals/${page.slug}`} key={page.slug}>
                   <span className="visual-card-category">{getVisualCategory(page)}</span>
                   <h3>{page.title}</h3>
-                  <p>{page.summary}</p>
-                  <small>Bench card</small>
                 </Link>
               ))}
             </div>

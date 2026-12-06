@@ -4,7 +4,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowRight,
   faBookOpen,
-  faCheckCircle,
   faClipboardList,
   faFlaskVial,
   faImages,
@@ -20,7 +19,6 @@ const studyModules = [
   {
     icon: faRoute,
     title: 'M(ASCP) microbiology study path',
-    body: 'Map ASCP microbiology content areas into manageable study passes for bacteriology, mycology, parasitology, virology, mycobacteriology, safety, and lab operations.',
     path: '/certification-study-paths',
     action: 'Open study path',
     accent: 'var(--teal-600)'
@@ -28,7 +26,6 @@ const studyModules = [
   {
     icon: faFlaskVial,
     title: 'High-yield biochemical tests',
-    body: 'Review reactions, expected results, QC organisms, and interpretation traps for common clinical microbiology bench tests. Covers oxidase, catalase, coagulase, urease, indole, and key selective media used at the bench.',
     path: '/biochemical-tests',
     action: 'Review tests',
     accent: 'var(--lm-biochem)'
@@ -36,7 +33,6 @@ const studyModules = [
   {
     icon: faClipboardList,
     title: 'Clinical microbiology study quiz',
-    body: 'Practice exam-style recall with saved quiz history, weak-area review, and category filters for focused ASCP microbiology review.',
     path: '/study-quiz',
     action: 'Start quiz',
     accent: 'var(--sage-600)'
@@ -44,18 +40,10 @@ const studyModules = [
   {
     icon: faImages,
     title: 'Visual Atlas bench cards',
-    body: 'Use visual cards for reactions, bench readouts, and common traps that are easier to remember when you can picture the result.',
     path: '/visuals',
     action: 'Browse visuals',
     accent: 'var(--lm-gram-neg)'
   }
-];
-
-const reviewSteps = [
-  'Start with broad clinical microbiology foundations before drilling rare organisms.',
-  'Build organism ID workflows around Gram stain, colony clues, and branch-point tests.',
-  'Turn missed quiz categories into the next review block instead of rereading everything.',
-  'Use official ASCP materials for eligibility, content guidelines, and exam policy details.'
 ];
 
 const reviewLoopSteps = [
@@ -136,7 +124,6 @@ const ASCPReviewPage: React.FC = () => (
             </span>
             <span className="ascp-module-copy">
               <strong>{module.title}</strong>
-              <small>{module.body}</small>
               <span className="ascp-module-action">
                 {module.action}
                 <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
@@ -144,28 +131,6 @@ const ASCPReviewPage: React.FC = () => (
             </span>
           </Link>
         ))}
-      </div>
-    </section>
-
-    <section className="ascp-strategy" aria-labelledby="ascp-review-how-title">
-      <div className="ascp-strategy-panel lm-panel">
-        <div>
-          <span className="lm-kicker">Review strategy</span>
-          <h2 id="ascp-review-how-title">Use Learn Microbes as a study loop, not just a reference list.</h2>
-          <p>
-            Passing ASCP-style microbiology review is not only memorizing organisms. The higher-yield move is learning
-            how specimens, stains, reactions, safety cues, and reporting decisions connect. That is the study pattern
-            this platform is being built around.
-          </p>
-        </div>
-        <ol className="ascp-strategy-steps">
-          {reviewSteps.map((step) => (
-            <li key={step}>
-              <FontAwesomeIcon icon={faCheckCircle} aria-hidden="true" />
-              <span>{step}</span>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
 

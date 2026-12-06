@@ -462,7 +462,6 @@ export default function Flashcards() {
                 title={item.description}
               >
                 {item.label}
-                <small>{stats.deckCounts[item.id]}</small>
               </button>
             ))}
           </div>
@@ -489,7 +488,6 @@ export default function Flashcards() {
                 title={difficultyDescriptions[level]}
               >
                 {difficultyLabels[level]}
-                <small>{stats.difficultyCounts[level]}</small>
               </button>
             ))}
           </div>

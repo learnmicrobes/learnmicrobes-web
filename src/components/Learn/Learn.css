@@ -311,8 +311,8 @@
 .learn-book-map-grid button {
   display: grid;
   gap: 0.25rem;
-  justify-items: start;
-  align-items: start;
+  justify-items: center;
+  align-content: center;
   justify-content: stretch;
   width: 100%;
   padding: 0.68rem 0.75rem;
@@ -353,12 +353,17 @@
   color: var(--dark-color);
   font-size: var(--text-md);
   line-height: 1.25;
-  text-align: left;
+  text-align: center;
+}
+
+.learn-book-map-grid strong .subject-stain-drop {
+  margin-right: 0.45rem;
+  vertical-align: 0.12em;
 }
 
 .learn-area-progress {
   display: block !important;
-  justify-self: start;
+  justify-self: center;
   width: min(100%, 15rem);
   height: 0.32rem;
   margin-top: 0.3rem;
@@ -2730,27 +2735,12 @@ body.dark-mode .learn-not-found button {
     gap: 0.4rem;
   }
 
-  /* This is a jump list, not a second copy of the library. Each card keeps the
-     subject, its topic count and its progress; the description it used to repeat
-     is already on the section the card jumps to. */
+  /* A jump list: each card is the subject name, centered, plus its progress
+     bar once a topic in it is done. */
   .learn-book-map-grid button {
     min-height: 0;
     padding: 0.6rem 0.8rem;
     gap: 0.25rem;
-    justify-items: start;
-    text-align: left;
-  }
-
-  .learn-book-map-grid small {
-    display: none;
-  }
-
-  .learn-book-map-grid span,
-  .learn-book-map-grid strong,
-  .learn-book-map-grid small,
-  .learn-area-progress {
-    justify-self: start;
-    text-align: left;
   }
 
   .mini-atlas-visual {

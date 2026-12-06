@@ -6,7 +6,6 @@ import {
   faArrowRight,
   faBacteria,
   faBacterium,
-  faChevronRight,
   faClipboardList,
   faClockRotateLeft,
   faFileLines,
@@ -150,7 +149,6 @@ const difficultyOrder: StudyQuizDifficulty[] = ['beginner', 'intermediate', 'adv
 type StudyLink = {
   icon: IconDefinition;
   label: string;
-  detail: string;
   path: string;
   accent?: string;
 };
@@ -162,50 +160,42 @@ const studyModes: StudyLink[] = [
   {
     icon: faClipboardList,
     label: 'Study Quiz',
-    detail: 'The full quiz screen, with timed mode and a round that replays only the questions you missed.',
     path: '/study-quiz',
     accent: 'var(--sage-600)'
   },
   {
     icon: faLayerGroup,
     label: 'Flashcards',
-    detail: 'Rate your recall; missed cards come back for review.',
     path: '/flashcards',
     accent: 'var(--lm-biochem)'
   },
   {
     icon: faStethoscope,
     label: 'Case Studies',
-    detail: 'Work a specimen from arrival to final report.',
     path: '/case-study-simulator',
     accent: 'var(--lm-gram-pos)'
-  },
-  {
-    icon: faRoute,
-    label: 'ASCP Review Hub',
-    detail: 'One exam plan tying paths, quizzes, and references together.',
-    path: '/ascp-microbiology-review',
-    accent: 'var(--teal-600)'
   }
 ];
 
 const studyReferences: StudyLink[] = [
   {
     icon: faRoute,
+    label: 'ASCP Review Hub',
+    path: '/ascp-microbiology-review'
+  },
+  {
+    icon: faRoute,
     label: 'Certification study paths',
-    detail: 'Map ASCP content areas into study passes.',
     path: '/certification-study-paths'
   },
   {
     icon: faFlaskVial,
     label: 'Biochemical tests',
-    detail: 'Reactions, QC organisms, and reading traps.',
     path: '/biochemical-tests'
   },
   {
     icon: faLayerGroup,
     label: 'Learn library',
-    detail: 'Read the topic behind a question you missed.',
     path: '/learn'
   }
 ];
@@ -431,16 +421,14 @@ export default function PracticePage() {
                     className={`practice-category ${stainClass}`.trim()}
                     style={stainClass ? ({ '--lm-accent': 'var(--stain)' } as React.CSSProperties) : undefined}
                     onClick={() => startQuiz(tile.category, 'category_grid')}
-                    aria-label={`Start ${label} quiz, ${difficultyLabel}, ${pluralize(tile.count, 'question')}`}
+                    aria-label={`Start ${label} quiz, ${difficultyLabel}`}
                   >
                     <span className="practice-category-icon" aria-hidden="true">
                       <FontAwesomeIcon icon={categoryIcons[tile.category] ?? faClipboardList} />
                     </span>
                     <span className="practice-category-copy">
                       <strong>{label}</strong>
-                      <small>{pluralize(tile.count, 'question')}</small>
                     </span>
-                    <FontAwesomeIcon className="practice-category-arrow" icon={faChevronRight} aria-hidden="true" />
                   </button>
                 );
               })}
@@ -462,10 +450,7 @@ export default function PracticePage() {
                 style={mode.accent ? ({ '--lm-accent': mode.accent } as React.CSSProperties) : undefined}
               >
                 <FontAwesomeIcon icon={mode.icon} aria-hidden="true" />
-                <span>
-                  <strong>{mode.label}</strong>
-                  <small>{mode.detail}</small>
-                </span>
+                <strong>{mode.label}</strong>
               </Link>
             ))}
           </div>
@@ -477,10 +462,7 @@ export default function PracticePage() {
             {studyReferences.map((reference) => (
               <Link to={reference.path} key={reference.path}>
                 <FontAwesomeIcon icon={reference.icon} aria-hidden="true" />
-                <span>
-                  <strong>{reference.label}</strong>
-                  <small>{reference.detail}</small>
-                </span>
+                <strong>{reference.label}</strong>
               </Link>
             ))}
           </div>

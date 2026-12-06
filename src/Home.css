@@ -269,11 +269,12 @@ body.dark-mode .home-hero-media::after {
 .home-task {
   position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
   gap: 14px;
   min-width: 0;
-  min-height: 176px;
-  padding: 22px;
+  padding: 18px 20px;
   border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
@@ -291,7 +292,6 @@ body.dark-mode .home-hero-media::after {
 }
 
 .home-task-copy {
-  flex: 1;
   min-width: 0;
 }
 
@@ -303,34 +303,13 @@ body.dark-mode .home-hero-media::after {
   line-height: 1.25;
 }
 
-.home-task-copy small {
-  display: block;
-  margin-top: 7px;
-  color: var(--ink-muted);
-  font-size: var(--text-base);
-  font-weight: 500;
-  line-height: 1.5;
-}
-
 /* The card is itself the link, so a line reading "Open bench tests" under a
    card titled "Read a bench test result" named the destination twice and cost
-   a line on each of six cards. The phone layout had already dropped it for a
-   chevron; this is that same answer applied at every width.
-
-   A chevron rather than nothing at all: the hover lift only speaks to someone
-   who already suspects the card is clickable and goes to check, and it does
-   not exist on a touch screen. The chevron says so at rest. Kept in the markup
+   a line on each of six cards. The tinted card, icon and hover lift carry
+   "pressable" on their own, so there is no chevron either. Kept in the markup
    so reverting is a CSS change on its own. */
 .home-task-cta {
   display: none;
-}
-
-.home-task-chevron {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  color: var(--ink-subtle);
-  font-size: 0.8rem;
 }
 
 /* ---------- Account / free panel ---------- */
@@ -655,19 +634,6 @@ body.dark-mode .home-hero-media::after {
 
   .home-task-copy strong {
     font-size: 0.97rem;
-  }
-
-  .home-task-copy small {
-    margin-top: 4px;
-    font-size: var(--text-sm);
-    line-height: 1.35;
-  }
-
-  /* Back in the flow here: the phone card is a row, so the chevron sits at the
-     end of it rather than pinned to a corner. */
-  .home-task-chevron {
-    position: static;
-    flex-shrink: 0;
   }
 
   .home-v1 > .dashboard-home-screen-hint {

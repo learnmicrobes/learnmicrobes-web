@@ -54,7 +54,6 @@ const homeTasks = [
   {
     icon: faGraduationCap,
     title: 'Study for the M(ASCP) exam',
-    sub: 'Content areas mapped into study passes you can finish in a sitting.',
     cta: 'Open ASCP prep',
     path: '/ascp-microbiology-review',
     accent: 'var(--teal-600)'
@@ -62,7 +61,6 @@ const homeTasks = [
   {
     icon: faClipboardList,
     title: 'Test what I remember',
-    sub: 'Quizzes, flashcards, and staged cases with explanations on every miss.',
     cta: 'Open practice',
     path: '/practice',
     accent: 'var(--sage-600)'
@@ -70,7 +68,6 @@ const homeTasks = [
   {
     icon: faFlask,
     title: 'Read a bench test result',
-    sub: 'Reactions, QC organisms, and the reading traps that cost points.',
     cta: 'Open bench tests',
     path: '/biochemical-tests',
     accent: 'var(--lm-biochem)'
@@ -78,7 +75,6 @@ const homeTasks = [
   {
     icon: faImages,
     title: 'See what it looks like',
-    sub: 'Bench cards for plates, tubes, and Gram films, with the trap called out.',
     cta: 'Open the atlas',
     path: '/visuals',
     accent: 'var(--lm-gram-neg)'
@@ -86,7 +82,6 @@ const homeTasks = [
   {
     icon: faBook,
     title: 'Learn a topic from scratch',
-    sub: 'Plain-language topics that end in what you would do at the bench.',
     cta: 'Open the learn hub',
     path: '/learn',
     accent: 'var(--lm-anaerobe)'
@@ -94,7 +89,6 @@ const homeTasks = [
   {
     icon: faMicroscope,
     title: 'Identify an unknown isolate',
-    sub: 'Gram stain, then morphology, then the branch-point tests that narrow it.',
     cta: 'Open the workup',
     path: '/unknown-isolate-workup',
     accent: 'var(--lm-gram-pos)'
@@ -872,13 +866,11 @@ export default function App() {
                     </span>
                     <span className="home-task-copy">
                       <strong>{task.title}</strong>
-                      <small>{task.sub}</small>
                     </span>
                     <span className="home-task-cta">
                       {task.cta}
                       <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
                     </span>
-                    <FontAwesomeIcon icon={faChevronRight} className="home-task-chevron" aria-hidden="true" />
                   </Link>
                 ))}
               </div>
