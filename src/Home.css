@@ -271,6 +271,7 @@ body.dark-mode .home-hero-media::after {
   display: flex;
   flex-direction: row;
   align-items: center;
+  justify-content: center;
   gap: 14px;
   min-width: 0;
   padding: 18px 20px;
@@ -291,7 +292,6 @@ body.dark-mode .home-hero-media::after {
 }
 
 .home-task-copy {
-  flex: 1;
   min-width: 0;
 }
 
@@ -305,21 +305,11 @@ body.dark-mode .home-hero-media::after {
 
 /* The card is itself the link, so a line reading "Open bench tests" under a
    card titled "Read a bench test result" named the destination twice and cost
-   a line on each of six cards. The phone layout had already dropped it for a
-   chevron; this is that same answer applied at every width.
-
-   A chevron rather than nothing at all: the hover lift only speaks to someone
-   who already suspects the card is clickable and goes to check, and it does
-   not exist on a touch screen. The chevron says so at rest. Kept in the markup
+   a line on each of six cards. The tinted card, icon and hover lift carry
+   "pressable" on their own, so there is no chevron either. Kept in the markup
    so reverting is a CSS change on its own. */
 .home-task-cta {
   display: none;
-}
-
-.home-task-chevron {
-  flex-shrink: 0;
-  color: var(--ink-subtle);
-  font-size: 0.8rem;
 }
 
 /* ---------- Account / free panel ---------- */
@@ -751,13 +741,6 @@ body.dark-mode .home-riddle-choice.incorrect svg {
 
   .home-task-copy strong {
     font-size: 0.97rem;
-  }
-
-  /* Back in the flow here: the phone card is a row, so the chevron sits at the
-     end of it rather than pinned to a corner. */
-  .home-task-chevron {
-    position: static;
-    flex-shrink: 0;
   }
 
   .home-v1 > .dashboard-home-screen-hint {

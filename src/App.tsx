@@ -1038,7 +1038,6 @@ export default function App() {
                       {task.cta}
                       <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
                     </span>
-                    <FontAwesomeIcon icon={faChevronRight} className="home-task-chevron" aria-hidden="true" />
                   </Link>
                 ))}
               </div>

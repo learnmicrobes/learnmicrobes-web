@@ -6,7 +6,6 @@ import {
   faArrowRight,
   faBacteria,
   faBacterium,
-  faChevronRight,
   faClipboardList,
   faClockRotateLeft,
   faFileLines,
@@ -430,7 +429,6 @@ export default function PracticePage() {
                     <span className="practice-category-copy">
                       <strong>{label}</strong>
                     </span>
-                    <FontAwesomeIcon className="practice-category-arrow" icon={faChevronRight} aria-hidden="true" />
                   </button>
                 );
               })}

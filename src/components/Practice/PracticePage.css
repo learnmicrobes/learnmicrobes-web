@@ -287,14 +287,12 @@
   margin-top: 10px;
 }
 
-/* Rows with the icon beside the label so ten areas scan as a list, and a
-   chevron so each reads as something to press. Explicit columns: a global
-   mobile rule centres button content. */
+/* Icon and name only, centered. No chevron: the border, shadow and hover
+   lift already say the tile is pressable. */
 .practice-category {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
-  justify-items: start;
+  justify-content: center;
   gap: 12px;
   width: 100%;
   min-width: 0;
@@ -306,7 +304,7 @@
   box-shadow: var(--shadow-xs);
   color: var(--ink);
   font: inherit;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
@@ -336,10 +334,11 @@
   font-size: 0.95rem;
 }
 
-/* Stretch, not start: sized to its content, a long name ("Mycobacteriology"
-   on a phone) ran under the chevron instead of wrapping. */
+.practice-category-icon {
+  flex-shrink: 0;
+}
+
 .practice-category-copy {
-  justify-self: stretch;
   min-width: 0;
 }
 
@@ -351,11 +350,6 @@
   line-height: 1.25;
   overflow-wrap: break-word;
   hyphens: auto;
-}
-
-.practice-category-arrow {
-  color: var(--accent);
-  font-size: 0.8rem;
 }
 
 /* ---------- More ways to study ---------- */
@@ -380,6 +374,7 @@
 .practice-more-grid a {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   min-height: 44px;
   padding: 14px 16px;
@@ -487,14 +482,13 @@
     grid-column: 1 / -1;
   }
 
-  /* A 168px tile cannot hold an icon, "Mycobacteriology" and a chevron
-     column, so on phones the chevron moves inline after the subject name. The
-     button's aria-label carries the name, so the glyph is not read out. */
+  /* A 168px tile cannot fit an icon beside "Mycobacteriology", so on phones
+     the icon sits above the name. */
   .practice-category {
-    grid-template-columns: auto minmax(0, 1fr);
-    min-height: 58px;
-    gap: 8px;
-    padding: 8px;
+    flex-direction: column;
+    min-height: 76px;
+    gap: 6px;
+    padding: 10px 8px;
   }
 
   .practice-category-icon {
@@ -506,16 +500,6 @@
 
   .practice-category-copy strong {
     font-size: 0.875rem;
-  }
-
-  .practice-category-copy strong::after {
-    content: ' \203A';
-    color: var(--accent);
-    font-weight: 700;
-  }
-
-  .practice-category-arrow {
-    display: none;
   }
 
   .practice-more-grid,
