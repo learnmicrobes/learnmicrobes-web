@@ -353,14 +353,6 @@
   hyphens: auto;
 }
 
-.practice-category-copy small {
-  display: block;
-  margin-top: 2px;
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
 .practice-category-arrow {
   color: var(--accent);
   font-size: 0.8rem;
@@ -387,7 +379,7 @@
    than the subject grid above them. */
 .practice-more-grid a {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   min-height: 44px;
   padding: 14px 16px;
@@ -409,22 +401,14 @@
 
 .practice-more-grid svg {
   flex-shrink: 0;
-  margin-top: 3px;
   color: var(--lm-accent, var(--accent));
 }
 
+/* These cards are a title and an icon only. The description each one used to
+   carry belongs on the page it opens, not stacked up eight times here. */
 .practice-more-grid strong {
-  display: block;
   font-size: var(--text-md);
   font-weight: 700;
-}
-
-.practice-more-grid small {
-  display: block;
-  margin-top: 4px;
-  color: var(--ink-muted);
-  font-size: var(--text-base);
-  line-height: 1.4;
 }
 
 /* ---------- Phones ---------- */
@@ -504,7 +488,7 @@
   }
 
   /* A 168px tile cannot hold an icon, "Mycobacteriology" and a chevron
-     column, so on phones the chevron moves inline after the count. The
+     column, so on phones the chevron moves inline after the subject name. The
      button's aria-label carries the name, so the glyph is not read out. */
   .practice-category {
     grid-template-columns: auto minmax(0, 1fr);
@@ -524,7 +508,7 @@
     font-size: 0.875rem;
   }
 
-  .practice-category-copy small::after {
+  .practice-category-copy strong::after {
     content: ' \203A';
     color: var(--accent);
     font-weight: 700;
