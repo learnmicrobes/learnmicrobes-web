@@ -280,11 +280,27 @@
   font-weight: 400;
 }
 
+/* One grid for every tile group on the page: four equal columns, and a short
+   last row (7 subjects, 3 study modes) centered instead of leaving a hole on
+   the right. Flex rather than grid because grid cannot center a partial row. */
 .practice-category-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 10px;
+  --practice-cols: 4;
+  --practice-gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--practice-gap);
   margin-top: 10px;
+}
+
+.practice-category-grid > * {
+  flex: 0 0 calc((100% - (var(--practice-cols) - 1) * var(--practice-gap)) / var(--practice-cols));
+}
+
+@media (max-width: 960px) {
+  .practice-category-grid {
+    --practice-cols: 3;
+  }
 }
 
 /* Icon and name only, centered. No chevron: the border, shadow and hover
@@ -305,6 +321,7 @@
   color: var(--ink);
   font: inherit;
   text-align: center;
+  text-decoration: none;
   cursor: pointer;
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
@@ -313,6 +330,8 @@
 .practice-category:focus-visible {
   border-color: var(--rule-strong);
   box-shadow: var(--shadow-md);
+  color: var(--ink);
+  text-decoration: none;
 }
 
 .practice-category:hover {
@@ -356,54 +375,6 @@
 .practice-more {
   display: grid;
   gap: 14px;
-}
-
-.practice-more-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.practice-more-grid--modes {
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
-
-/* Neutral cards: the accent colours the icon only, so these read as quieter
-   than the subject grid above them. */
-.practice-more-grid a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 14px 16px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
-  background: var(--surface-card);
-  color: var(--ink);
-  text-decoration: none;
-  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
-}
-
-.practice-more-grid a:hover,
-.practice-more-grid a:focus-visible {
-  border-color: var(--rule-strong);
-  box-shadow: var(--shadow-sm);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.practice-more-grid svg {
-  flex-shrink: 0;
-  color: var(--lm-accent, var(--accent));
-}
-
-/* These cards are a title and an icon only. The description each one used to
-   carry belongs on the page it opens, not stacked up eight times here. */
-.practice-more-grid strong {
-  font-size: var(--text-md);
-  font-weight: 700;
 }
 
 /* ---------- Phones ---------- */
@@ -472,14 +443,8 @@
   }
 
   .practice-category-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  /* An odd tile out (Postanalytics, Safety) takes the full row instead of
-     sitting alone beside an empty cell. */
-  .practice-category-grid > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+    --practice-cols: 2;
+    --practice-gap: 8px;
   }
 
   /* A 168px tile cannot fit an icon beside "Mycobacteriology", so on phones
@@ -500,12 +465,6 @@
 
   .practice-category-copy strong {
     font-size: 0.875rem;
-  }
-
-  .practice-more-grid,
-  .practice-more-grid--modes {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
   }
 }
 

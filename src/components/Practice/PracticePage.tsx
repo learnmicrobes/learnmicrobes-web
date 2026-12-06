@@ -13,7 +13,6 @@ import {
   faFlaskVial,
   faLayerGroup,
   faMicroscope,
-  faRoute,
   faSeedling,
   faShieldHalved,
   faStethoscope,
@@ -174,29 +173,6 @@ const studyModes: StudyLink[] = [
     label: 'Case Studies',
     path: '/case-study-simulator',
     accent: 'var(--lm-gram-pos)'
-  }
-];
-
-const studyReferences: StudyLink[] = [
-  {
-    icon: faRoute,
-    label: 'ASCP Review Hub',
-    path: '/ascp-microbiology-review'
-  },
-  {
-    icon: faRoute,
-    label: 'Certification study paths',
-    path: '/certification-study-paths'
-  },
-  {
-    icon: faFlaskVial,
-    label: 'Biochemical tests',
-    path: '/biochemical-tests'
-  },
-  {
-    icon: faLayerGroup,
-    label: 'Learn library',
-    path: '/learn'
   }
 ];
 
@@ -441,28 +417,20 @@ export default function PracticePage() {
         <h2 id="practice-more-title">More ways to study</h2>
 
         <div className="practice-more-group">
-          <h3 className="practice-group-title">Study modes</h3>
-          <div className="practice-more-grid practice-more-grid--modes">
+          <div className="practice-category-grid">
             {studyModes.map((mode) => (
               <Link
                 to={mode.path}
                 key={mode.path}
+                className="practice-category"
                 style={mode.accent ? ({ '--lm-accent': mode.accent } as React.CSSProperties) : undefined}
               >
-                <FontAwesomeIcon icon={mode.icon} aria-hidden="true" />
-                <strong>{mode.label}</strong>
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        <div className="practice-more-group">
-          <h3 className="practice-group-title">References</h3>
-          <div className="practice-more-grid">
-            {studyReferences.map((reference) => (
-              <Link to={reference.path} key={reference.path}>
-                <FontAwesomeIcon icon={reference.icon} aria-hidden="true" />
-                <strong>{reference.label}</strong>
+                <span className="practice-category-icon" aria-hidden="true">
+                  <FontAwesomeIcon icon={mode.icon} />
+                </span>
+                <span className="practice-category-copy">
+                  <strong>{mode.label}</strong>
+                </span>
               </Link>
             ))}
           </div>
