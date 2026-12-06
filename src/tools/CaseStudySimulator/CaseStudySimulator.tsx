@@ -241,7 +241,6 @@ export default function CaseStudySimulator() {
             <div className="case-group" key={area} role="group" aria-labelledby={`case-group-${area}`}>
               <h3 id={`case-group-${area}`}>
                 {benchAreaLabel[area]}
-                <span>{cases.length} {cases.length === 1 ? 'case' : 'cases'}</span>
               </h3>
               <div className="case-grid">
                 {cases.map(({ item, number }) => (

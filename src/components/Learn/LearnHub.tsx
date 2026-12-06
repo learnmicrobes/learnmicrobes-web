@@ -35,36 +35,6 @@ const categoryOrder = [
   'Bench and Exam Integration'
 ];
 
-const learningLaneMeta: Record<string, { description: string }> = {
-  Foundations: {
-    description: 'Organism naming, bacterial structure, genetics, metabolism, host response, and normal flora logic.'
-  },
-  'Clinical Lab Principles': {
-    description: 'Safety, specimens, diagnostic methods, antimicrobial activity, QC, and clinical lab reasoning.'
-  },
-  'Core Methods': {
-    description: 'Microscopy, stains, media, atmosphere, colony reading, and branch-point tests.'
-  },
-  Bacteriology: {
-    description: 'Bacterial identification principles and major bacterial organism groups.'
-  },
-  Mycology: {
-    description: 'Fungal specimens, yeasts, molds, dermatophytes, dimorphic fungi, and fungal diagnostics.'
-  },
-  Parasitology: {
-    description: 'Stool O&P, protozoa, helminths, blood parasites, malaria, and parasite methods.'
-  },
-  Virology: {
-    description: 'Viral structure, specimen selection, respiratory viruses, herpesviruses, hepatitis, and HIV basics.'
-  },
-  'Molecular and Immunodiagnostics': {
-    description: 'NAAT, PCR, sequencing, MALDI-TOF, immunoassays, and serology interpretation.'
-  },
-  'Bench and Exam Integration': {
-    description: 'Unknown isolate thinking, syndrome-to-test logic, exam pathways, tables, and common traps.'
-  }
-};
-
 const studyPaths = [
   {
     label: 'New learner',
@@ -705,7 +675,6 @@ export const LearnHub: React.FC = () => {
         </div>
         <div className="learn-book-map-grid" id="learn-book-map-grid">
           {topicsByCategory.map((group) => {
-            const meta = learningLaneMeta[group.category];
             const categoryProgress = getCategoryProgress(group.category);
             const stainClass = subjectStainClass(group.category);
 
@@ -718,15 +687,15 @@ export const LearnHub: React.FC = () => {
                 aria-expanded={openCategories.has(group.category)}
                 aria-controls={`${slugify(group.category)}-topic-list`}
               >
-                <span>
+                <strong>
                   {stainClass && <i className="subject-stain-drop" aria-hidden="true" />}
-                  {group.topics.length} topic{group.topics.length === 1 ? '' : 's'}
-                </span>
-                <strong>{getCategoryDisplayName(group.category)}</strong>
-                <small>{meta.description}</small>
-                <span className="learn-area-progress" aria-label={`${categoryProgress.masteredCount} of ${categoryProgress.totalCount} topics mastered`}>
-                  <i style={{ width: `${categoryProgress.percent}%` }} />
-                </span>
+                  {getCategoryDisplayName(group.category)}
+                </strong>
+                {categoryProgress.masteredCount > 0 && (
+                  <span className="learn-area-progress" aria-label={`${categoryProgress.masteredCount} of ${categoryProgress.totalCount} topics mastered`}>
+                    <i style={{ width: `${categoryProgress.percent}%` }} />
+                  </span>
+                )}
               </button>
             );
           })}
@@ -838,20 +807,17 @@ export const LearnHub: React.FC = () => {
               <div>
                 <div className="learn-category-title-row">
                   <h2 id={`${slugify(group.category)}-learn-title`}>{getCategoryDisplayName(group.category)}</h2>
-                  <small>
-                    {stainClass && <i className="subject-stain-drop" aria-hidden="true" />}
-                    {group.topics.length} topic{group.topics.length === 1 ? '' : 's'}
-                  </small>
                 </div>
-                <p>{learningLaneMeta[group.category].description}</p>
-                <div className="learn-category-progress" aria-label={`${categoryProgress.masteredCount} of ${categoryProgress.totalCount} topics mastered in ${group.category}`}>
-                  <span>
-                    {categoryProgress.masteredCount}/{categoryProgress.totalCount} mastered
-                  </span>
-                  <i>
-                    <b style={{ width: `${categoryProgress.percent}%` }} />
-                  </i>
-                </div>
+                {categoryProgress.masteredCount > 0 && (
+                  <div className="learn-category-progress" aria-label={`${categoryProgress.masteredCount} of ${categoryProgress.totalCount} topics mastered in ${group.category}`}>
+                    <span>
+                      {categoryProgress.masteredCount}/{categoryProgress.totalCount} mastered
+                    </span>
+                    <i>
+                      <b style={{ width: `${categoryProgress.percent}%` }} />
+                    </i>
+                  </div>
+                )}
               </div>
               <span className="learn-category-toggle" aria-hidden="true">
                 {isCategoryOpen ? 'Hide topics' : 'Show topics'}
@@ -869,7 +835,6 @@ export const LearnHub: React.FC = () => {
                       {topic.title}
                       {completedTopicSet.has(topic.slug) && <small className="learn-mastered-check" aria-label="Completed">✓</small>}
                     </h3>
-                    <p>{topic.summary}</p>
                     <div className="learn-topic-badges" aria-label={`${topic.title} study tags`}>
                       {getTopicBadges(topic).map((badge) => (
                         <small key={badge}>{badge}</small>

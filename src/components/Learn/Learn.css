@@ -356,6 +356,11 @@
   text-align: left;
 }
 
+.learn-book-map-grid strong .subject-stain-drop {
+  margin-right: 0.45rem;
+  vertical-align: 0.12em;
+}
+
 .learn-area-progress {
   display: block !important;
   justify-self: start;

@@ -334,7 +334,6 @@
 .visual-index-card {
   display: grid;
   align-content: start;
-  min-height: 9.5rem;
   padding: 0.95rem 1rem;
   text-decoration: none;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
@@ -658,7 +657,7 @@
 }
 
 .visual-index-card h3 {
-  margin: 0.5rem 0 0.35rem;
+  margin: 0.5rem 0 0;
   color: var(--dark-color);
   font-size: var(--text-md);
   line-height: 1.22;
