@@ -4,7 +4,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowRight,
   faBook,
-  faCheck,
   faChevronRight,
   faClipboardList,
   faFire,
@@ -13,8 +12,7 @@ import {
   faImages,
   faMicroscope,
   faSearch,
-  faTrophy,
-  faXmark
+  faTrophy
 } from '@fortawesome/free-solid-svg-icons';
 import { FEEDBACK_FORM_URL } from './config/forms';
 import { trackEvent } from './utils/analytics';
@@ -31,161 +29,15 @@ import { bestSnippet } from './search/searchEngine';
 import { quickSearch, useSearchIndex } from './search/useSiteSearch';
 import Highlight from './search/Highlight';
 import { searchKindLabels, type SearchDoc } from './search/searchTypes';
+import { getDailyRotation, getDateDayNumber, getLocalDateStamp } from './data/dailyRotation';
 import './App.css';
 import './Home.css';
-
-type DailyRiddleChoice = {
-  id: string;
-  label: string;
-  correct: boolean;
-};
-
-type DailyMicrobeRiddle = {
-  id: string;
-  prompt: string;
-  answerPath: string;
-  explanation: string;
-  choices: DailyRiddleChoice[];
-};
-
-type DailyRiddleResult = {
-  selectedId: string;
-  completedDate: string;
-  riddleId: string;
-};
-
-const getLocalDateStamp = () => {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
-const getDateDayNumber = (dateStamp: string) => {
-  const [year, month, day] = dateStamp.split('-').map(Number);
-  return Math.floor(Date.UTC(year, month - 1, day) / 86_400_000);
-};
-
-const getDailyRiddleStorageKey = (riddleId: string) => `learnmicrobes_daily_riddle_${getLocalDateStamp()}_${riddleId}`;
-
-const readDailyRiddleResult = (riddleId: string): DailyRiddleResult | null => {
-  try {
-    const savedResult = localStorage.getItem(getDailyRiddleStorageKey(riddleId));
-
-    if (!savedResult) {
-      return null;
-    }
-
-    const parsedResult = JSON.parse(savedResult) as Partial<DailyRiddleResult>;
-
-    if (!parsedResult.selectedId || !parsedResult.completedDate) {
-      return null;
-    }
-
-    return {
-      selectedId: parsedResult.selectedId,
-      completedDate: parsedResult.completedDate,
-      riddleId
-    };
-  } catch (error) {
-    return null;
-  }
-};
-
-const dailyMicrobeRiddles: DailyMicrobeRiddle[] = [
-  {
-    id: 'pneumococcus-optochin-bile',
-    prompt: 'I am a Gram-positive coccus, catalase-negative, alpha-hemolytic, optochin susceptible, and bile soluble. Who am I?',
-    answerPath: '/learn/streptococcus-enterococcus',
-    explanation: 'Optochin susceptibility plus bile solubility points to Streptococcus pneumoniae among alpha-hemolytic streptococci.',
-    choices: [
-      { id: 'a', label: 'A) Streptococcus pneumoniae', correct: true },
-      { id: 'b', label: 'B) Streptococcus agalactiae', correct: false },
-      { id: 'c', label: 'C) Enterococcus faecalis', correct: false }
-    ]
-  },
-  {
-    id: 'staph-aureus-coagulase',
-    prompt: 'I am a Gram-positive coccus in clusters, catalase-positive, coagulase-positive, and often golden on culture. Who am I?',
-    answerPath: '/learn/staphylococcus-micrococcus',
-    explanation: 'Coagulase positivity is the classic bench split that separates Staphylococcus aureus from most other staphylococci.',
-    choices: [
-      { id: 'a', label: 'A) Staphylococcus epidermidis', correct: false },
-      { id: 'b', label: 'B) Staphylococcus aureus', correct: true },
-      { id: 'c', label: 'C) Micrococcus luteus', correct: false }
-    ]
-  },
-  {
-    id: 'enterobacterales-lactose-oxidase',
-    prompt: 'I am a Gram-negative rod, oxidase-negative, ferment glucose, and usually grow well on MacConkey agar. Which group do I fit best?',
-    answerPath: '/learn/enterobacterales',
-    explanation: 'Oxidase-negative glucose-fermenting Gram-negative rods that grow on MacConkey point toward Enterobacterales.',
-    choices: [
-      { id: 'a', label: 'A) Enterobacterales', correct: true },
-      { id: 'b', label: 'B) Neisseria species', correct: false },
-      { id: 'c', label: 'C) Pseudomonas aeruginosa', correct: false }
-    ]
-  },
-  {
-    id: 'neisseria-oxidase-diplococci',
-    prompt: 'I am an oxidase-positive Gram-negative diplococcus; chocolate agar and CO2 make me happier than MacConkey. Which guide should you review?',
-    answerPath: '/learn/neisseria-moraxella',
-    explanation: 'Oxidase-positive Gram-negative diplococci with enriched media needs fit the Neisseria and Moraxella bench pattern.',
-    choices: [
-      { id: 'a', label: 'A) Enterobacterales', correct: false },
-      { id: 'b', label: 'B) Neisseria and Moraxella', correct: true },
-      { id: 'c', label: 'C) Anaerobic bacteria', correct: false }
-    ]
-  },
-  {
-    id: 'yeast-germ-tube',
-    prompt: 'I am a yeast that can make germ tubes quickly in serum and is a common cause of mucosal candidiasis. Who am I?',
-    answerPath: '/learn/yeasts',
-    explanation: 'A rapid germ tube-positive yeast pattern supports Candida albicans or Candida dubliniensis, with Candida albicans as the classic teaching answer.',
-    choices: [
-      { id: 'a', label: 'A) Cryptococcus neoformans', correct: false },
-      { id: 'b', label: 'B) Candida albicans', correct: true },
-      { id: 'c', label: 'C) Trichosporon asahii', correct: false }
-    ]
-  },
-  {
-    id: 'mycobacteria-acid-fast',
-    prompt: 'My waxy cell wall helps me resist routine Gram stain interpretation, but acid-fast staining brings me into focus. Which group am I?',
-    answerPath: '/learn/mycobacteria-actinomycetes',
-    explanation: 'Mycolic acid-rich cell walls and acid-fast staining are core clues for mycobacteria and related aerobic actinomycetes.',
-    choices: [
-      { id: 'a', label: 'A) Mycobacteria and aerobic actinomycetes', correct: true },
-      { id: 'b', label: 'B) Streptococcus and Enterococcus', correct: false },
-      { id: 'c', label: 'C) Enterobacterales', correct: false }
-    ]
-  },
-  {
-    id: 'bacillus-spore-forming',
-    prompt: 'I am a large Gram-positive rod that can form spores, grow aerobically, and may require safety-aware workup depending on the isolate. Which overview fits?',
-    answerPath: '/learn/gram-positive-bacilli-overview',
-    explanation: 'Large aerobic spore-forming Gram-positive rods fit the Bacillus-style branch within the Gram-positive bacilli overview.',
-    choices: [
-      { id: 'a', label: 'A) Curved water-associated Gram-negative rods', correct: false },
-      { id: 'b', label: 'B) Gram-positive bacilli overview', correct: true },
-      { id: 'c', label: 'C) Yeasts', correct: false }
-    ]
-  }
-];
-
-const getDailyMicrobeRiddle = () => {
-  const dayNumber = getDateDayNumber(getLocalDateStamp());
-  const riddleIndex = Math.abs(dayNumber) % dailyMicrobeRiddles.length;
-  return dailyMicrobeRiddles[riddleIndex];
-};
 
 const getDailyFeaturedBenchCard = () => {
   const dayNumber = getDateDayNumber(getLocalDateStamp());
   const featuredIndex = Math.abs(dayNumber + 3) % visualIndex.length;
   return visualIndex[featuredIndex] ?? visualIndex[0];
 };
-
-const getRiddleChoiceName = (choice?: DailyRiddleChoice) => choice?.label.replace(/^[A-Z]\)\s*/, '') ?? 'the correct guide';
 
 // Home task chooser (1.0 design). Accents are tool categories from the design
 // system, not organism subjects, so they do not use the stain palette.
@@ -437,19 +289,15 @@ export default function App() {
   const homeSearchIndex = useSearchIndex(homeSearchIntent);
   const [isDashboardSearchOpen, setIsDashboardSearchOpen] = useState(false);
   const [selectedDashboardSearchIndex, setSelectedDashboardSearchIndex] = useState(0);
-  const dailyMicrobeRiddle = useMemo(() => getDailyMicrobeRiddle(), []);
-  const [dailyRiddleResult, setDailyRiddleResult] = useState<DailyRiddleResult | null>(() => readDailyRiddleResult(dailyMicrobeRiddle.id));
   const dashboardSearchRef = useRef<HTMLDivElement | null>(null);
+  // Date maths only — no question bank in the shell. See data/dailyRotation.ts.
+  const todaysSubject = useMemo(() => getDailyRotation(getLocalDateStamp()).poolLabel.toLowerCase(), []);
 
   const dashboardSearch = useMemo(
     () => (homeSearchIndex ? quickSearch(homeSearchIndex, dashboardSearchQuery) : null),
     [homeSearchIndex, dashboardSearchQuery]
   );
   const dashboardSearchResults = dashboardSearch?.docs ?? [];
-
-  const selectedRiddleChoice = dailyMicrobeRiddle.choices.find((choice) => choice.id === dailyRiddleResult?.selectedId);
-  const correctRiddleChoice = dailyMicrobeRiddle.choices.find((choice) => choice.correct);
-  const isDailyRiddleCorrect = selectedRiddleChoice?.correct ?? false;
 
   const handleDashboardSearchSelect = (item: SearchDoc) => {
     trackEvent('search_used', {
@@ -496,26 +344,6 @@ export default function App() {
 
     if (event.key === 'Escape') {
       setIsDashboardSearchOpen(false);
-    }
-  };
-
-  const handleDailyRiddleChoice = (choiceId: string) => {
-    if (dailyRiddleResult) {
-      return;
-    }
-
-    const result: DailyRiddleResult = {
-      selectedId: choiceId,
-      completedDate: getLocalDateStamp(),
-      riddleId: dailyMicrobeRiddle.id
-    };
-
-    setDailyRiddleResult(result);
-
-    try {
-      localStorage.setItem(getDailyRiddleStorageKey(dailyMicrobeRiddle.id), JSON.stringify(result));
-    } catch (error) {
-      // The riddle still works for the current session if storage is unavailable.
     }
   };
 
@@ -750,6 +578,11 @@ export default function App() {
       '/': {
         title: baseTitle,
         description: baseDescription
+      },
+      '/daily': {
+        title: 'Microbiology Question of the Day | Learn Microbes',
+        description:
+          'One clinical microbiology question every day, with the explanation and the bench card behind it. Free, no account needed, rotating through bacteriology, parasitology, mycology, virology and mycobacteriology.'
       },
       '/image-credits': {
         title: 'Image Credits | Learn Microbes',
@@ -1131,52 +964,18 @@ export default function App() {
               )}
             </section>
 
-            <section className="home-daily-grid" aria-label="Riddle of the day and featured bench card">
-              <div className="home-riddle lm-panel">
-                <span className="lm-kicker">Riddle of the day</span>
-                <h2>Diagnostic quick hit</h2>
-                <p className="home-riddle-prompt">{dailyMicrobeRiddle.prompt}</p>
-                <div className="home-riddle-options" role="radiogroup" aria-label="Daily microbe riddle choices">
-                  {dailyMicrobeRiddle.choices.map((choice) => {
-                    const isSelected = choice.id === dailyRiddleResult?.selectedId;
-                    const choiceState = dailyRiddleResult && choice.correct
-                      ? 'correct'
-                      : dailyRiddleResult && isSelected
-                        ? 'incorrect'
-                        : '';
-
-                    return (
-                      <button
-                        type="button"
-                        key={choice.id}
-                        className={`home-riddle-choice ${choiceState}`.trim()}
-                        role="radio"
-                        aria-checked={isSelected}
-                        disabled={Boolean(dailyRiddleResult)}
-                        onClick={() => handleDailyRiddleChoice(choice.id)}
-                      >
-                        <span>{choice.label}</span>
-                        <FontAwesomeIcon
-                          icon={choiceState === 'correct' ? faCheck : choiceState === 'incorrect' ? faXmark : faChevronRight}
-                          aria-hidden="true"
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-                {dailyRiddleResult && selectedRiddleChoice && (
-                  <div className={`home-riddle-feedback ${isDailyRiddleCorrect ? 'correct' : 'incorrect'}`} aria-live="polite">
-                    <strong>{isDailyRiddleCorrect ? 'Correct.' : 'Not this one.'}</strong>
-                    <p>
-                      {isDailyRiddleCorrect
-                        ? dailyMicrobeRiddle.explanation
-                        : `Correct choice: ${getRiddleChoiceName(correctRiddleChoice)}. ${dailyMicrobeRiddle.explanation}`}
-                    </p>
-                    <Link className="lm-btn lm-btn--secondary lm-btn--sm" to={dailyMicrobeRiddle.answerPath}>
-                      {isDailyRiddleCorrect ? 'Read full guide' : 'Review guide'}
-                    </Link>
-                  </div>
-                )}
+            <section className="home-daily-grid" aria-label="Question of the day and featured bench card">
+              {/* A doorway, not the question. Rendering the real question here
+                  would mean importing the 530KB question bank into the shell,
+                  on the page most people land on. /daily owns the question. */}
+              <div className="home-daily lm-panel">
+                <span className="lm-kicker">Question of the day</span>
+                <h2>Today&rsquo;s is {todaysSubject}</h2>
+                <p className="home-daily-prompt">
+                  One question a day from the review bank, with the explanation and the
+                  bench card behind it. No account needed.
+                </p>
+                <Link className="lm-btn lm-btn--primary" to="/daily">Answer today&rsquo;s question</Link>
               </div>
 
               <div className="home-featured lm-panel" ref={featuredCardRef}>

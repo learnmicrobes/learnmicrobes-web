@@ -383,8 +383,8 @@ body.dark-mode .home-hero-media::after {
   gap: 12px;
 }
 
-/* ---------- Riddle + featured card ---------- */
-/* Stretch, so the riddle and featured card always match in height. */
+/* ---------- Question of the day + featured card ---------- */
+/* Stretch, so the two cards always match in height. */
 .home-daily-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
@@ -392,12 +392,12 @@ body.dark-mode .home-hero-media::after {
   align-items: stretch;
 }
 
-.home-riddle,
+.home-daily,
 .home-featured {
   padding: 24px;
 }
 
-.home-riddle h2,
+.home-daily h2,
 .home-featured h2 {
   margin: 10px 0 12px;
   color: var(--ink);
@@ -407,104 +407,11 @@ body.dark-mode .home-hero-media::after {
   text-wrap: pretty;
 }
 
-.home-riddle-prompt {
+.home-daily-prompt {
   margin: 0 0 16px;
   color: var(--ink);
   font-size: var(--text-base);
   font-weight: 600;
-  line-height: 1.5;
-}
-
-.home-riddle-options {
-  display: grid;
-  gap: 10px;
-}
-
-.home-riddle-choice {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 48px;
-  padding: 13px 16px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-md);
-  background: var(--surface-sunken);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--text-base);
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--dur) var(--ease);
-}
-
-.home-riddle-choice:hover:not(:disabled),
-.home-riddle-choice:focus-visible {
-  border-color: var(--rule-strong);
-}
-
-.home-riddle-choice:disabled {
-  opacity: 1;
-  cursor: default;
-}
-
-.home-riddle-choice svg {
-  color: var(--ink-subtle);
-  font-size: 0.8rem;
-}
-
-.home-riddle-choice.correct {
-  border-color: rgba(79, 143, 103, 0.4);
-  background: var(--sage-100);
-}
-
-.home-riddle-choice.correct svg {
-  color: var(--sage-600);
-}
-
-.home-riddle-choice.incorrect {
-  border-color: rgba(182, 75, 54, 0.3);
-  background: rgba(182, 75, 54, 0.08);
-}
-
-.home-riddle-choice.incorrect svg {
-  color: var(--lm-caution);
-}
-
-.home-riddle-feedback {
-  margin-top: 14px;
-  padding: 16px;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: var(--surface-sunken);
-}
-
-.home-riddle-feedback.correct {
-  border-color: rgba(79, 143, 103, 0.34);
-  background: var(--sage-100);
-}
-
-.home-riddle-feedback strong {
-  display: block;
-  font-size: var(--text-base);
-  font-weight: 700;
-}
-
-.home-riddle-feedback.correct strong {
-  color: var(--sage-700);
-}
-
-.home-riddle-feedback.incorrect strong {
-  color: var(--lm-caution);
-}
-
-.home-riddle-feedback p {
-  margin: 7px 0 14px;
-  color: var(--ink);
-  font-size: var(--text-base);
-  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -573,20 +480,6 @@ body.dark-mode .home-hero-media::after {
   border-radius: var(--radius-lg);
   background: var(--surface-sunken);
   box-shadow: var(--shadow-sm);
-}
-
-body.dark-mode .home-riddle-choice.correct,
-body.dark-mode .home-riddle-feedback.correct {
-  background: rgba(79, 143, 103, 0.16);
-}
-
-body.dark-mode .home-riddle-feedback.correct strong {
-  color: #8fd6a8;
-}
-
-body.dark-mode .home-riddle-feedback.incorrect strong,
-body.dark-mode .home-riddle-choice.incorrect svg {
-  color: #f2a291;
 }
 
 /* ---------- Phones and small tablets ---------- */
@@ -810,19 +703,15 @@ body.dark-mode .home-riddle-choice.incorrect svg {
     padding: 18px 16px 0;
   }
 
-  .home-riddle,
+  .home-daily,
   .home-featured {
     padding: 14px;
   }
 
-  .home-riddle h2,
+  .home-daily h2,
   .home-featured h2 {
     margin: 8px 0;
     font-size: 1.08rem;
-  }
-
-  .home-riddle-choice {
-    padding: 12px 14px;
   }
 
   .home-featured .lm-btn {
