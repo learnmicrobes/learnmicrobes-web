@@ -6,11 +6,13 @@ import {
   faArrowRight,
   faBacteria,
   faBacterium,
+  faBookOpen,
   faClipboardList,
   faClockRotateLeft,
   faFileLines,
   faFire,
   faFlaskVial,
+  faGraduationCap,
   faLayerGroup,
   faMicroscope,
   faRoute,
@@ -19,6 +21,7 @@ import {
   faStethoscope,
   faTrophy,
   faVial,
+  faVials,
   faVirus,
   faWorm
 } from '@fortawesome/free-solid-svg-icons';
@@ -179,7 +182,7 @@ const studyModes: StudyLink[] = [
 
 const studyReferences: StudyLink[] = [
   {
-    icon: faRoute,
+    icon: faGraduationCap,
     label: 'ASCP Review Hub',
     path: '/ascp-microbiology-review'
   },
@@ -189,12 +192,12 @@ const studyReferences: StudyLink[] = [
     path: '/certification-study-paths'
   },
   {
-    icon: faFlaskVial,
+    icon: faVials,
     label: 'Biochemical tests',
     path: '/biochemical-tests'
   },
   {
-    icon: faLayerGroup,
+    icon: faBookOpen,
     label: 'Learn library',
     path: '/learn'
   }
@@ -442,15 +445,20 @@ export default function PracticePage() {
 
         <div className="practice-more-group">
           <h3 className="practice-group-title">Study modes</h3>
-          <div className="practice-more-grid practice-more-grid--modes">
+          <div className="practice-category-grid">
             {studyModes.map((mode) => (
               <Link
                 to={mode.path}
                 key={mode.path}
+                className="practice-category"
                 style={mode.accent ? ({ '--lm-accent': mode.accent } as React.CSSProperties) : undefined}
               >
-                <FontAwesomeIcon icon={mode.icon} aria-hidden="true" />
-                <strong>{mode.label}</strong>
+                <span className="practice-category-icon" aria-hidden="true">
+                  <FontAwesomeIcon icon={mode.icon} />
+                </span>
+                <span className="practice-category-copy">
+                  <strong>{mode.label}</strong>
+                </span>
               </Link>
             ))}
           </div>
@@ -458,11 +466,15 @@ export default function PracticePage() {
 
         <div className="practice-more-group">
           <h3 className="practice-group-title">References</h3>
-          <div className="practice-more-grid">
+          <div className="practice-category-grid">
             {studyReferences.map((reference) => (
-              <Link to={reference.path} key={reference.path}>
-                <FontAwesomeIcon icon={reference.icon} aria-hidden="true" />
-                <strong>{reference.label}</strong>
+              <Link to={reference.path} key={reference.path} className="practice-category">
+                <span className="practice-category-icon" aria-hidden="true">
+                  <FontAwesomeIcon icon={reference.icon} />
+                </span>
+                <span className="practice-category-copy">
+                  <strong>{reference.label}</strong>
+                </span>
               </Link>
             ))}
           </div>
