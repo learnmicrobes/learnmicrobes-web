@@ -139,7 +139,6 @@ type QuickStartTile = {
 type QuickStartGroup = {
   id: string;
   title: string;
-  hint: string;
   tiles: QuickStartTile[];
 };
 
@@ -210,13 +209,11 @@ export default function PracticePage() {
       {
         id: 'bench',
         title: 'Work the bench',
-        hint: 'In the order a specimen moves',
         tiles: build(benchOrderCategories)
       },
       {
         id: 'across',
         title: 'Across every subject',
-        hint: 'Skills that turn up everywhere',
         tiles: build(crossCuttingCategories)
       }
     ].filter((group) => group.tiles.length > 0);
@@ -374,17 +371,11 @@ export default function PracticePage() {
       <section className="practice-subjects" aria-labelledby="practice-subjects-title">
         <div className="practice-subjects-heading">
           <h2 id="practice-subjects-title">Choose a subject</h2>
-          <p aria-live="polite">
-            Each starts {/^[aeiou]/i.test(difficultyLabel) ? 'an' : 'a'} {difficultyLabel.toLowerCase()} quiz.
-          </p>
         </div>
 
         {quickStartGroups.map((group) => (
           <div className="practice-category-group" key={group.id}>
-            <h3 className="practice-group-title">
-              {group.title}
-              <span>{group.hint}</span>
-            </h3>
+            <h3 className="practice-group-title">{group.title}</h3>
             <div className="practice-category-grid">
               {group.tiles.map((tile) => {
                 const stainClass = subjectStainClass(tile.category);

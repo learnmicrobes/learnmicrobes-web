@@ -251,12 +251,6 @@
   gap: 4px 14px;
 }
 
-.practice-subjects-heading p {
-  margin: 0;
-  color: var(--ink-muted);
-  font-size: var(--text-base);
-}
-
 .practice-category-group {
   margin-top: 18px;
 }
@@ -270,14 +264,6 @@
   color: var(--ink);
   font-size: var(--text-base);
   font-weight: 600;
-}
-
-/* --ink-muted, not --ink-subtle: subtle is 3.4:1 on the light ground, below
-   AA for 13px text. */
-.practice-group-title span {
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-  font-weight: 400;
 }
 
 /* One grid for every tile group on the page: four equal columns, and a short
