@@ -262,33 +262,63 @@ body.dark-mode .home-hero-media::after {
 
 .home-task-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
+@media (max-width: 960px) {
+  .home-task-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Same card as the Practice tiles: neutral surface, colour only in the icon
+   well. Left-aligned so the icons line up down each column. */
 .home-task {
   position: relative;
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: center;
   gap: 14px;
   min-width: 0;
-  padding: 18px 20px;
+  min-height: 64px;
+  padding: 10px 16px;
   border: 1px solid var(--rule);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-xs);
   color: var(--ink);
   text-decoration: none;
-  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 
 .home-task:hover,
 .home-task:focus-visible {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
+  transform: translateY(-1px);
+  border-color: var(--rule-strong);
+  box-shadow: var(--shadow-md);
   color: var(--ink);
   text-decoration: none;
+}
+
+.home-task-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: var(--accent-wash);
+  background: color-mix(in oklab, var(--lm-accent, var(--accent-fill)) 18%, transparent);
+  color: var(--lm-accent, var(--accent));
+  font-size: 0.95rem;
+}
+
+/* The darker accents (teal, slate) disappear on the dark card, so lift every
+   icon toward white by the same amount to keep the six even. */
+body.dark-mode .home-task-icon {
+  color: color-mix(in oklab, var(--lm-accent, var(--accent)) 60%, #ffffff);
 }
 
 .home-task-copy {
@@ -297,7 +327,7 @@ body.dark-mode .home-hero-media::after {
 
 .home-task-copy strong {
   display: block;
-  font-size: 1.12rem;
+  font-size: var(--text-md);
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.25;
@@ -618,18 +648,9 @@ body.dark-mode .home-hero-media::after {
   }
 
   .home-task {
-    flex-direction: row;
-    align-items: center;
-    gap: 13px;
-    min-height: 0;
-    padding: 14px;
-    border-radius: var(--radius-md);
-  }
-
-  .home-task .lm-icon-sq {
-    width: 42px;
-    height: 42px;
-    font-size: 1rem;
+    gap: 12px;
+    min-height: 58px;
+    padding: 10px 14px;
   }
 
   .home-task-copy strong {
