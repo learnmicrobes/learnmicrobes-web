@@ -272,14 +272,6 @@
   font-weight: 600;
 }
 
-/* --ink-muted, not --ink-subtle: subtle is 3.4:1 on the light ground, below
-   AA for 13px text. */
-.practice-group-title span {
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-  font-weight: 400;
-}
-
 /* One grid for every tile group on the page: four equal columns, and a short
    last row (7 subjects, 3 study modes) centered instead of leaving a hole on
    the right. Flex rather than grid because grid cannot center a partial row. */
