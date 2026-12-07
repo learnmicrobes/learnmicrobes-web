@@ -371,9 +371,6 @@ export default function PracticePage() {
       <section className="practice-subjects" aria-labelledby="practice-subjects-title">
         <div className="practice-subjects-heading">
           <h2 id="practice-subjects-title">Choose a subject</h2>
-          <p aria-live="polite">
-            Each starts {/^[aeiou]/i.test(difficultyLabel) ? 'an' : 'a'} {difficultyLabel.toLowerCase()} quiz.
-          </p>
         </div>
 
         {quickStartGroups.map((group) => (
