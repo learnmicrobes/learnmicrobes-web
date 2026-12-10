@@ -1878,3 +1878,24 @@ body.dark-mode .visual-photo-card {
     grid-template-columns: 1fr;
   }
 }
+
+/* Phone: the shell goes edge to edge (App.css full-bleed rule), so every
+   band uses the same 16px side gutter as the search panel and card list. */
+@media (max-width: 620px) {
+  .visual-atlas-hero {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .visual-discipline-tabs {
+    padding: 0 1rem;
+  }
+
+  .visual-alpha-bar {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    border-left-width: 0;
+    border-right-width: 0;
+    border-radius: 0;
+  }
+}
