@@ -857,11 +857,11 @@ export default function App() {
                   <Link
                     key={task.path}
                     to={task.path}
-                    className="home-task lm-tinted"
+                    className="home-task"
                     style={{ '--lm-accent': task.accent } as React.CSSProperties}
                     onClick={() => trackEvent('tool_opened', { location: 'home_tool_card', tool_name: task.title, path: task.path })}
                   >
-                    <span className="lm-icon-sq" aria-hidden="true">
+                    <span className="home-task-icon" aria-hidden="true">
                       <FontAwesomeIcon icon={task.icon} />
                     </span>
                     <span className="home-task-copy">
