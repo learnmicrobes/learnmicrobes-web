@@ -17,7 +17,8 @@ const pageLinks = [
   { label: 'FAQ', path: '/faq' },
   { label: 'Disclaimer', path: '/disclaimer' },
   { label: 'Terms', path: '/terms' },
-  { label: 'Privacy', path: '/privacy' }
+  { label: 'Privacy', path: '/privacy' },
+  { label: 'Refunds', path: '/refund-policy' }
 ];
 
 export default function SiteFooter() {

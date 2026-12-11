@@ -1,11 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowRight, faCheckCircle, faClock, faCompress, faExpand, faFlag, faXmarkCircle } from '@fortawesome/free-solid-svg-icons';
 import { questionBank } from '../../data/questionBank';
 import type { QuestionBankItem } from '../../data/questionBank';
 import { useAuth } from '../../context/AuthContext';
 import { useQuizHistory } from '../../hooks/useQuizHistory';
+import { useExamPass } from '../../hooks/useExamPass';
+import { EXAM_PASS_ON_SALE, EXAM_PASS_PRICE, buildExamPassCheckoutUrl, formatPassDate } from '../../config/examPass';
+import { SUPPORT_EMAIL } from '../../config/contact';
 import { supabase } from '../../lib/supabaseClient';
 import { trackEvent } from '../../utils/analytics';
 import { buildAuthRedirectPath } from '../../utils/authRedirect';
@@ -156,6 +159,12 @@ export default function MockExam() {
   const fullscreenSupported = useMemo(canFullscreen, []);
   // One free attempt per account. null while the check is still loading.
   const [freeAttemptUsed, setFreeAttemptUsed] = useState<boolean | null>(null);
+  const { activeUntil: passActiveUntil, isLoading: isPassLoading, refresh: refreshPass } = useExamPass();
+  // Stripe sends buyers back to /mock-exam?pass=success. The webhook usually
+  // lands within seconds, so the page checks again for about 30 seconds.
+  const [searchParams] = useSearchParams();
+  const returnedFromCheckout = searchParams.get('pass') === 'success';
+  const [confirmStatus, setConfirmStatus] = useState<'idle' | 'waiting' | 'late'>('idle');
   const isRunning = exam?.status === 'running' || exam?.status === 'reviewing';
   const flagged = exam?.flagged ?? [];
 
@@ -260,13 +269,36 @@ export default function MockExam() {
     };
   }, [userId]);
 
+  useEffect(() => {
+    if (!returnedFromCheckout || !userId || isPassLoading || passActiveUntil) {
+      setConfirmStatus('idle');
+      return undefined;
+    }
+    setConfirmStatus('waiting');
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      refreshPass().then((until) => {
+        if (until) {
+          window.clearInterval(timer);
+        } else if (tries >= 10) {
+          window.clearInterval(timer);
+          setConfirmStatus('late');
+        }
+      });
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [returnedFromCheckout, userId, isPassLoading, passActiveUntil, refreshPass]);
+
+  const hasPass = Boolean(passActiveUntil);
+
   const start = () => {
     if (userId && supabase) {
       // Not awaited: the clock starts at once, and a failed write only means
       // this attempt is not counted.
       supabase
         .from('mock_exam_attempts')
-        .insert({ user_id: userId, kind: 'free' })
+        .insert({ user_id: userId, kind: hasPass ? 'pass' : 'free' })
         .then(() => undefined);
     }
     setFreeAttemptUsed(true);
@@ -287,7 +319,7 @@ export default function MockExam() {
     persist(first ? { ...base, responses: [first] } : base);
     setSelected(null);
     setNow(startedAt);
-    trackEvent('mock_started', { signed_in: Boolean(user) });
+    trackEvent('mock_started', { signed_in: Boolean(user), with_pass: hasPass });
     window.scrollTo({ top: 0 });
   };
 
@@ -435,6 +467,19 @@ export default function MockExam() {
           </p>
         </header>
 
+        {user && confirmStatus !== 'idle' && (
+          <section className="mock-exam-panel mock-exam-used" aria-live="polite" aria-labelledby="mock-exam-confirm-title">
+            <h2 id="mock-exam-confirm-title">
+              {confirmStatus === 'waiting' ? 'Confirming your Exam Pass' : 'Your pass has not shown up yet'}
+            </h2>
+            <p>
+              {confirmStatus === 'waiting'
+                ? 'Thanks for your purchase. This usually takes a few seconds.'
+                : `Payments sometimes take a minute to reach us. Refresh this page in a minute. If your pass is still missing, email ${SUPPORT_EMAIL} with your Link receipt and we will sort it out.`}
+            </p>
+          </section>
+        )}
+
         <section className="mock-exam-panel" aria-labelledby="mock-exam-rules-title">
           <h2 id="mock-exam-rules-title">Before you start</h2>
           <ul className="mock-exam-rules">
@@ -458,21 +503,46 @@ export default function MockExam() {
           </ul>
         </section>
 
-        {!isAuthReady || (user && freeAttemptUsed === null) ? null : user && freeAttemptUsed ? (
+        {!isAuthReady || (user && (freeAttemptUsed === null || isPassLoading || confirmStatus === 'waiting')) ? null : user && freeAttemptUsed && !hasPass ? (
           <section className="mock-exam-panel mock-exam-used" aria-labelledby="mock-exam-used-title">
             <h2 id="mock-exam-used-title">You have used your free mock exam</h2>
-            <p>
-              Each account includes one full attempt. The Exam Pass, for unlimited mock exams over
-              3 months, is coming soon. Your result is saved in your quiz history.
-            </p>
+            {EXAM_PASS_ON_SALE ? (
+              <p>
+                Each account includes one full attempt, and your result is saved in your quiz history.
+                The Exam Pass gives you unlimited mock exams for 90 days{EXAM_PASS_PRICE ? ` for ${EXAM_PASS_PRICE}` : ''}.
+                It is a one-time payment, not a subscription, with a full refund within 14 days.
+              </p>
+            ) : (
+              <p>
+                Each account includes one full attempt. The Exam Pass, for unlimited mock exams over
+                3 months, is coming soon. Your result is saved in your quiz history.
+              </p>
+            )}
             <div className="mock-exam-used-actions">
-              <Link to="/account" className="lm-btn lm-btn--primary lm-btn--block">
+              {EXAM_PASS_ON_SALE && !returnedFromCheckout && (
+                <a
+                  href={buildExamPassCheckoutUrl(user.id, user.email)}
+                  className="lm-btn lm-btn--primary lm-btn--block"
+                  onClick={() => trackEvent('exam_pass_checkout_opened')}
+                >
+                  Get the Exam Pass{EXAM_PASS_PRICE ? `, ${EXAM_PASS_PRICE}` : ''}
+                </a>
+              )}
+              <Link
+                to="/account"
+                className={`lm-btn ${EXAM_PASS_ON_SALE ? 'lm-btn--secondary' : 'lm-btn--primary'} lm-btn--block`}
+              >
                 See my quiz history
               </Link>
               <Link to="/study-quiz" className="lm-btn lm-btn--secondary lm-btn--block">
                 Keep practicing in the Study Quiz
               </Link>
             </div>
+            {EXAM_PASS_ON_SALE && (
+              <p className="mock-exam-note">
+                Payment is handled by Stripe. See the <Link to="/refund-policy">refund policy</Link>.
+              </p>
+            )}
           </section>
         ) : user ? (
           <>
@@ -481,7 +551,9 @@ export default function MockExam() {
               <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
             </button>
             <p className="mock-exam-note mock-exam-signin">
-              This is your one free full attempt, so start when you have 2 hours 30 minutes.
+              {passActiveUntil
+                ? `Exam Pass active until ${formatPassDate(passActiveUntil)}. Start as many mock exams as you like until then.`
+                : 'This is your one free full attempt, so start when you have 2 hours 30 minutes.'}
             </p>
             {fullscreenSupported && (
               <button type="button" className="mock-exam-link mock-exam-fullscreen" onClick={toggleFullscreen}>
