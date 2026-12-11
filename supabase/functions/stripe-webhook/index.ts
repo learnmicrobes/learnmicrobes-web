@@ -43,8 +43,9 @@ const idOf = (value: unknown): string | null => {
   return null;
 };
 
-// A paid Checkout Session becomes a pass row.
-async function grantPass(session: Stripe.Checkout.Session) {
+// A paid Checkout Session becomes a pass row. The pass starts when the
+// payment completes (the event time), not when checkout was opened.
+async function grantPass(session: Stripe.Checkout.Session, paidAtSeconds: number) {
   if (session.mode !== 'payment' || session.payment_status !== 'paid') {
     return 'not_paid_yet';
   }
@@ -56,7 +57,7 @@ async function grantPass(session: Stripe.Checkout.Session) {
     p_payment_intent: idOf(session.payment_intent),
     p_amount_total: session.amount_total,
     p_currency: session.currency,
-    p_paid_at: new Date(session.created * 1000).toISOString()
+    p_paid_at: new Date(paidAtSeconds * 1000).toISOString()
   });
   if (error) throw new Error(`grant_exam_pass: ${error.message}`);
   return String(data);
@@ -101,7 +102,7 @@ Deno.serve(async (request) => {
     switch (event.type) {
       case 'checkout.session.completed':
       case 'checkout.session.async_payment_succeeded':
-        outcome = await grantPass(event.data.object as Stripe.Checkout.Session);
+        outcome = await grantPass(event.data.object as Stripe.Checkout.Session, event.created);
         break;
       case 'charge.refunded': {
         const charge = event.data.object as Stripe.Charge;
