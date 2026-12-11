@@ -16,6 +16,7 @@ import {
   faSeedling,
   faShieldHalved,
   faStethoscope,
+  faStopwatch,
   faTrophy,
   faVial,
   faVirus,
@@ -160,6 +161,12 @@ const studyModes: StudyLink[] = [
     label: 'Study Quiz',
     path: '/study-quiz',
     accent: 'var(--sage-600)'
+  },
+  {
+    icon: faStopwatch,
+    label: 'Mock Exam',
+    path: '/mock-exam',
+    accent: 'var(--teal-600)'
   },
   {
     icon: faLayerGroup,

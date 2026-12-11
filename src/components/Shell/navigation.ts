@@ -8,6 +8,7 @@ export type ToolGroup = {
 const reviewPaths = [
   '/practice',
   '/study-quiz',
+  '/mock-exam',
   '/ascp-microbiology-review',
   '/case-study-simulator',
   '/flashcards',

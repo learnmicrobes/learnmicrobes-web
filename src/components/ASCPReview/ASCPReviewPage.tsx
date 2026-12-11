@@ -10,6 +10,7 @@ import {
   faMagnifyingGlass,
   faRoute,
   faShieldHalved,
+  faStopwatch,
   faTrophy
 } from '@fortawesome/free-solid-svg-icons';
 import './ASCPReviewPage.css';
@@ -36,6 +37,13 @@ const studyModules = [
     path: '/study-quiz',
     action: 'Start quiz',
     accent: 'var(--sage-600)'
+  },
+  {
+    icon: faStopwatch,
+    title: 'Adaptive mock exam',
+    path: '/mock-exam',
+    action: 'Start mock exam',
+    accent: 'var(--teal-600)'
   },
   {
     icon: faImages,
@@ -79,6 +87,10 @@ const ASCPReviewPage: React.FC = () => (
         <Link className="lm-btn lm-btn--on-dark lm-btn--block" to="/certification-study-paths">
           <FontAwesomeIcon icon={faTrophy} aria-hidden="true" />
           Start ASCP study path
+        </Link>
+        <Link className="lm-btn lm-btn--ghost-dark lm-btn--block" to="/mock-exam">
+          <FontAwesomeIcon icon={faStopwatch} aria-hidden="true" />
+          Take a timed mock exam
         </Link>
         <Link className="lm-btn lm-btn--ghost-dark lm-btn--block" to="/study-quiz">
           <FontAwesomeIcon icon={faClipboardList} aria-hidden="true" />

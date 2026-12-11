@@ -778,6 +778,14 @@ export const toolDirectory: DirectoryEntry[] = [
     keywords: 'study quiz flashcards practice questions best next test organism profile qc expected result biochemical test roadmap safety escalation exam mode bench mode'
   },
   {
+    id: 'mock-exam',
+    title: 'Adaptive Mock Exam',
+    kind: 'tool',
+    snippet: 'Timed 100-question microbiology mock exam in 2 hours 30 minutes. Each answer moves the next question harder or easier, with a per-area breakdown at the end.',
+    path: '/mock-exam',
+    keywords: 'mock exam practice exam board exam ascp m(ascp) ascpi microbiology timed 100 questions computer adaptive test cat simulation exam mode readiness'
+  },
+  {
     id: 'r10',
     title: 'ASCP Microbiology Review',
     kind: 'tool',

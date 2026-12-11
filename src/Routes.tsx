@@ -32,6 +32,7 @@ const ASCPReviewPage = lazyWithPreload(() => import("./components/ASCPReview/ASC
 const ImageCredits = lazyWithPreload(() => import("./components/ImageCredits/ImageCredits"));
 const ProPreview = lazyWithPreload(() => import("./components/Pro/ProPreview"));
 const PracticePage = lazyWithPreload(() => import("./components/Practice/PracticePage"));
+const MockExam = lazyWithPreload(() => import("./tools/MockExam/MockExam"));
 const DailyQuestion = lazyWithPreload(() => import("./components/Daily/DailyQuestion"));
 
 // First path segment -> the lazy pages that route can render.
@@ -61,6 +62,7 @@ const pagesBySection: Record<string, Array<{ preload: () => Promise<unknown> }>>
   "certification-study-paths": [CertificationStudyPaths],
   "image-credits": [ImageCredits],
   pro: [ProPreview],
+  "mock-exam": [MockExam],
   daily: [DailyQuestion],
   // Label aliases; see routeAliases in Shell/navigation.ts.
   atlas: [VisualAtlas],
@@ -112,6 +114,7 @@ export default function AppRoutes() {
         <Route path="certification-study-paths" element={<CertificationStudyPaths />} />
         <Route path="image-credits" element={<ImageCredits />} />
         <Route path="pro" element={<ProPreview />} />
+        <Route path="mock-exam" element={<MockExam />} />
         {/* One page for every day. The date is ?d=YYYY-MM-DD rather than a path
             segment, so a link shared months ago still resolves to a real file.
             See the note in components/Daily/DailyQuestion.tsx. */}
