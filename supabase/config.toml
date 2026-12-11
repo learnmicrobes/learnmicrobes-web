@@ -1,0 +1,7 @@
+# Only per-function settings live here. The project itself is managed in the
+# Supabase dashboard.
+
+# Stripe calls this function, not a signed-in user, so Supabase's JWT check is
+# off. The function checks Stripe's signature instead.
+[functions.stripe-webhook]
+verify_jwt = false
