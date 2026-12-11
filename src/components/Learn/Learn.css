@@ -2757,6 +2757,14 @@ body.dark-mode .learn-not-found button {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     min-height: 14rem;
   }
+
+  /* The Atlas phone rule gives these two stages fixed 150px columns, which is
+     wider than this padded card. The stage hides overflow here, so the right
+     panel and its caption were cut off ("Streptococcus pyogenes"). */
+  .mini-atlas-stage.utilization-stage,
+  .mini-atlas-stage.parasite-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ----------------------------------------------------------------------------

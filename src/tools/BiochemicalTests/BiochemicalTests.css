@@ -673,6 +673,31 @@ body.dark-mode .qc-box.negative span { color: #f2a291; }
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Four columns of tubes are about 75px each on a phone. A long one-word
+     caption ("White/decolorized") cannot wrap that narrow, so it pushed its
+     card wider than the column: that tube drew larger, its labels dropped
+     lower than its neighbours, and the caption ran off the edge. Two columns
+     match the full Atlas card and the Learn page at this width. */
+  .test-inline-visual .mini-atlas-stage.coagulase-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .test-inline-visual .mini-atlas-stage.coagulase-stage .lia-tube-svg {
+    max-width: 6.5rem;
+  }
+
+  /* Same bottom band the Learn page gives this card, so the watermark sits
+     below the last caption instead of printing over it. */
+  .test-inline-visual .mini-atlas-stage {
+    padding-bottom: 1.75rem;
+  }
+
+  /* O/F keeps three columns, but the Atlas phone rule fixes them at 110px,
+     which ran 16px past the screen inside this card. */
+  .test-inline-visual .mini-atlas-stage.of-stage {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .biochem-pager-btn {
     min-height: 3.2rem;
     padding: 0.6rem 0.7rem;
