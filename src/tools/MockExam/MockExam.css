@@ -390,6 +390,10 @@ body.dark-mode .mock-exam {
   justify-content: center;
 }
 
+.mock-exam-used .mock-exam-note {
+  margin-top: 0.9rem;
+}
+
 /* Focus mode while an exam runs: the site chrome and floating buttons step away. */
 body.mock-exam-focus .lm-header,
 body.mock-exam-focus .lm-footer,

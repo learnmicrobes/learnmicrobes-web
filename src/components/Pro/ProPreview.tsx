@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CONSENT_TEXT } from '../EmailCapture/EmailCaptureForm';
 import { supabase } from '../../lib/supabaseClient';
+import { EXAM_PASS_ON_SALE } from '../../config/examPass';
 import { trackEvent } from '../../utils/analytics';
 import './ProPreview.css';
 
@@ -24,12 +25,9 @@ type Interest = {
   detail: string;
 };
 
+// The timed adaptive mock exam ('adaptive_mock_exam') left this list once it
+// shipped at /mock-exam.
 const INTERESTS: Interest[] = [
-  {
-    id: 'adaptive_mock_exam',
-    label: 'Timed adaptive mock exam',
-    detail: 'A 100-question microbiology practice exam on a real clock, where each question adjusts to how you are doing. Modeled on the adaptive format, not an official exam or a pass predictor.'
-  },
   {
     id: 'study_packs',
     label: 'Printable study packs',
@@ -121,9 +119,16 @@ export default function ProPreview() {
           bookmarks. That is not changing.
         </p>
         <p>
-          Learn Microbes Pro is in development: a small set of optional extras for
-          people who study here often. Nothing below is built or priced yet, and this
-          page is how we find out which of them, if any, is worth building.
+          The first optional extra is here: the{' '}
+          <Link to="/mock-exam">adaptive mock exam</Link>, a 100-question timed practice
+          exam. Every free account gets one full attempt.{' '}
+          {EXAM_PASS_ON_SALE
+            ? 'The Exam Pass adds unlimited attempts for 90 days, as a one-time payment with a full refund within 14 days.'
+            : 'An Exam Pass for unlimited attempts is coming soon.'}
+        </p>
+        <p>
+          The ideas below are not built or priced yet, and this page is how we find out
+          which of them, if any, is worth building.
         </p>
       </header>
 

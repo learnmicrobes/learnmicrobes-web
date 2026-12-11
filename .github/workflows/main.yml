@@ -47,6 +47,9 @@ jobs:
         env:
           REACT_APP_SUPABASE_URL: ${{ secrets.REACT_APP_SUPABASE_URL }}
           REACT_APP_SUPABASE_ANON_KEY: ${{ secrets.REACT_APP_SUPABASE_ANON_KEY }}
+          # Empty until sales open: the Exam Pass buy button stays hidden without it.
+          REACT_APP_EXAM_PASS_LINK: ${{ secrets.REACT_APP_EXAM_PASS_LINK }}
+          REACT_APP_EXAM_PASS_PRICE: ${{ secrets.REACT_APP_EXAM_PASS_PRICE }}
 
       # GitHub Pages answers unknown paths with 404.html and an HTTP 404, which keeps
       # every route but "/" out of search. This writes a real HTML file per route.

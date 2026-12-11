@@ -24,6 +24,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useBookmarks } from '../../hooks/useBookmarks';
 import { useLearnProgress } from '../../hooks/useLearnProgress';
 import { useQuizHistory } from '../../hooks/useQuizHistory';
+import { useExamPass } from '../../hooks/useExamPass';
+import { formatPassDate } from '../../config/examPass';
 import { trackEvent } from '../../utils/analytics';
 import './AccountPage.css';
 
@@ -150,6 +152,7 @@ const AccountPage: React.FC = () => {
     quizHistoryError,
     weakestAreas
   } = useQuizHistory();
+  const { activeUntil: passActiveUntil } = useExamPass();
 
   const completedProgress = useMemo(() => (
     progressRows.filter((row) => row.status === 'completed')
@@ -853,6 +856,12 @@ const AccountPage: React.FC = () => {
           </div>
 
           <dl>
+            {passActiveUntil && (
+              <div>
+                <dt>Exam Pass</dt>
+                <dd>Active until {formatPassDate(passActiveUntil)}</dd>
+              </div>
+            )}
             <div>
               <dt>Profile created</dt>
               <dd>{getFriendlyDate(profile?.created_at)}</dd>
