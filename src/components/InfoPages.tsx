@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { SUPPORT_EMAIL } from '../config/contact';
 import './About.css';
 
-type InfoPageKey = 'disclaimer' | 'terms' | 'privacy' | 'faq' | 'mission';
+type InfoPageKey = 'disclaimer' | 'terms' | 'privacy' | 'refund' | 'faq' | 'mission';
 
 type InfoPageProps = {
   page: InfoPageKey;
@@ -52,6 +52,22 @@ const infoPages: Record<InfoPageKey, {
       {
         title: 'Ownership',
         body: 'Learn Microbes text, diagrams, visuals, and interface elements are provided for educational use and should not be copied into a competing product without permission.'
+      },
+      {
+        title: 'Free account and the free mock exam',
+        body: 'Learn, the Atlas, the Tools, and the Study Quiz are free. The adaptive mock exam needs a free account, and each account includes one full mock exam at no cost.'
+      },
+      {
+        title: 'The Exam Pass',
+        body: 'The Exam Pass is a one-time purchase that gives the account you bought it with 90 days of unlimited adaptive mock exams, starting when your payment goes through. It is not a subscription and does not renew or charge you again. If you buy another pass while one is active, the new 90 days are added to the end of the current pass. A pass belongs to one account, so please do not share your sign-in.'
+      },
+      {
+        title: 'Payments and prices',
+        body: 'Payments are handled by Stripe. At checkout the Exam Pass is sold through Link, a Stripe service, which processes your payment, adds any sales tax, and sends your receipt. Prices may change, but a change never affects a pass you already bought. Refunds follow the Refund Policy.'
+      },
+      {
+        title: 'What a pass does not promise',
+        body: 'Mock exam scores are a study signal, not a prediction. The Exam Pass does not guarantee that you will pass a certification exam, and Learn Microbes is not affiliated with ASCP or any certifying body.'
       }
     ]
   },
@@ -62,7 +78,7 @@ const infoPages: Record<InfoPageKey, {
     sections: [
       {
         title: 'Account data',
-        body: 'When you sign in, we store your email address, profile, bookmarks, Learn progress, and quiz attempts so your study activity follows your account. On the quiz leaderboard, which only signed-in learners can see, you appear under a display name only if you choose one; otherwise you are shown as "Learner" and your rank.'
+        body: 'When you sign in, we store your email address, profile, bookmarks, Learn progress, and quiz attempts so your study activity follows your account. We also record when you start a mock exam, so each account gets its one free attempt. On the quiz leaderboard, which only signed-in learners can see, you appear under a display name only if you choose one; otherwise you are shown as "Learner" and your rank.'
       },
       {
         title: 'Authentication',
@@ -77,12 +93,47 @@ const infoPages: Record<InfoPageKey, {
         body: 'Your sign-in session and study settings, such as streaks and missed questions, are saved in your browser, and the site caches its own files so it loads faster and works offline. Clearing your browser data removes them.'
       },
       {
+        title: 'Exam Pass purchases',
+        body: 'If you buy an Exam Pass, Stripe and Link collect your payment details and email address at checkout. Learn Microbes never sees your card number. Stripe tells us that a payment went through, and we store a record of it with your account: the payment reference, the amount and currency, and when your pass starts and ends. We keep these records for accounting and refunds. If you delete your account, the record stays but is no longer linked to you.'
+      },
+      {
         title: 'Other services',
-        body: 'The site is hosted on GitHub Pages, account data is stored with Supabase, and fonts load from Google Fonts. The coffee link in the footer opens Buy Me a Coffee, which handles anything you choose to send there; Learn Microbes never sees your payment details. Each of these services has its own privacy policy.'
+        body: 'The site is hosted on GitHub Pages, account data is stored with Supabase, and fonts load from Google Fonts. The coffee link in the footer opens Buy Me a Coffee, which handles anything you choose to send there; Learn Microbes never sees your payment details. Stripe handles Exam Pass payments. Each of these services has its own privacy policy.'
       },
       {
         title: 'Feedback, contact, and deletion',
         body: `If you send feedback or email Learn Microbes, we use what you share to respond and improve the site. To get a copy of your account data or have it deleted, email ${SUPPORT_EMAIL}.`
+      }
+    ]
+  },
+  refund: {
+    kicker: 'Refund Policy',
+    title: 'Exam Pass refunds',
+    intro: 'If the Exam Pass is not right for you, you can get your money back within 14 days of buying it.',
+    sections: [
+      {
+        title: 'Full refund within 14 days',
+        body: `Email ${SUPPORT_EMAIL} within 14 days of your purchase and we will refund the full price. You do not need to give a reason, and it does not matter how many mock exams you took.`
+      },
+      {
+        title: 'How to ask',
+        body: 'Send the email address you used at checkout, or the receipt from Link. We answer refund emails within 2 business days.'
+      },
+      {
+        title: 'What happens after a refund',
+        body: 'The refund goes back to the card or wallet you paid with. Your bank may take 5 to 10 business days to show it. The pass ends as soon as the refund is made. Your quiz history and past mock exam results stay in your account.'
+      },
+      {
+        title: 'After 14 days',
+        body: 'Refunds after 14 days are not guaranteed. If something went wrong, such as a charge you do not recognize or a pass that never unlocked, email us anyway and we will look into it.'
+      },
+      {
+        title: 'Charged twice',
+        body: 'If you bought two passes by mistake, we will refund the extra one at any time.'
+      },
+      {
+        title: 'Who processes your refund',
+        body: 'The Exam Pass is sold through Link, a Stripe service, so refunds are paid out through Stripe. Link may also review a refund request you send to them directly, under their own terms. If you dispute the charge with your bank instead, the pass ends when the dispute is opened.'
       }
     ]
   },

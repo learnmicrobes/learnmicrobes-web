@@ -85,6 +85,7 @@ export default function AppRoutes() {
         <Route path="disclaimer" element={<InfoPage page="disclaimer" />} />
         <Route path="terms" element={<InfoPage page="terms" />} />
         <Route path="privacy" element={<InfoPage page="privacy" />} />
+        <Route path="refund-policy" element={<InfoPage page="refund" />} />
         <Route path="faq" element={<InfoPage page="faq" />} />
         <Route path="mission" element={<InfoPage page="mission" />} />
         <Route path="learn" element={<LearnHub />} />

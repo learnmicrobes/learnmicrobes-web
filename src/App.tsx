@@ -269,7 +269,9 @@ export default function App() {
                                                 ? 'Terms of Use'
                                                 : location.pathname.includes('privacy')
                                                   ? 'Privacy Policy'
-                                                  : null;
+                                                  : location.pathname.includes('refund-policy')
+                                                    ? 'Refund Policy'
+                                                    : null;
 
   const isHomeRoute = location.pathname === '/';
 
@@ -606,11 +608,15 @@ export default function App() {
       },
       '/terms': {
         title: 'Terms of Use | Learn Microbes',
-        description: 'Plain-language Learn Microbes terms of use for clinical microbiology study tools, educational content, and acceptable platform use.'
+        description: 'Plain-language Learn Microbes terms of use for clinical microbiology study tools, the free mock exam, the Exam Pass, and acceptable platform use.'
       },
       '/privacy': {
         title: 'Privacy Policy | Learn Microbes',
-        description: 'What Learn Microbes collects and why: account data, Supabase sign-in, Google Analytics, browser storage, and how to request a copy or deletion of your data.'
+        description: 'What Learn Microbes collects and why: account data, Supabase sign-in, Exam Pass purchase records, Google Analytics, browser storage, and how to request a copy or deletion of your data.'
+      },
+      '/refund-policy': {
+        title: 'Refund Policy | Learn Microbes',
+        description: 'How Exam Pass refunds work on Learn Microbes: a full refund within 14 days of purchase, how to ask, and what happens to your pass after a refund.'
       },
       '/ascp-microbiology-review': {
         title: 'ASCP Microbiology Review | M(ASCP) Study Hub | Learn Microbes',
