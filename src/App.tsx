@@ -580,6 +580,10 @@ export default function App() {
         title: 'Image Credits | Learn Microbes',
         description: 'Sources, licences and terms for every photograph used in the Learn Microbes Visual Atlas, alongside our original bench-card artwork.'
       },
+      '/mock-exam': {
+        title: 'Adaptive M(ASCP) Microbiology Mock Exam | Learn Microbes',
+        description: 'A timed 100-question clinical microbiology mock exam in 2 hours 30 minutes. Questions adapt to your answers, with a per-area breakdown and explanations at the end. Free account required.'
+      },
       '/pro': {
         title: "What's Next for Learn Microbes | Learn Microbes",
         description: 'Every learning resource on Learn Microbes is free today. Learn Microbes Pro is in development: see the optional extras we are considering and tell us which would help.'
