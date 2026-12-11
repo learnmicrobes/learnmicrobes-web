@@ -1138,6 +1138,13 @@ body.dark-mode .visual-empty-state p {
   color: #cbd5df;
 }
 
+/* The result label ("Acid", "Reduction") used --primary-strong, which has no
+   dark value, so it printed dark teal on the dark stage and nearly vanished.
+   The Learn page already uses the lifted accent; match it here. */
+body.dark-mode .lia-tube-card > strong {
+  color: var(--accent-strong);
+}
+
 body.dark-mode .visual-board-signature,
 body.dark-mode .mini-atlas-signature {
   color: rgba(94, 234, 212, 0.66);
@@ -1442,8 +1449,10 @@ body.dark-mode .visual-panel::-webkit-scrollbar-thumb {
     max-width: none;
   }
 
+  /* Two fixed 160px columns ran 7px past the stage at 375px. Same width
+     wherever there is room; shrink a little where there is not. */
   .disk-stage {
-    grid-template-columns: repeat(2, 160px);
+    grid-template-columns: repeat(2, minmax(0, 160px));
     max-width: none;
     justify-content: center;
   }
