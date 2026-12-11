@@ -98,7 +98,7 @@ const infoPages: Record<InfoPageKey, {
       },
       {
         title: 'Other services',
-        body: 'The site is hosted on GitHub Pages, account data is stored with Supabase, and fonts load from Google Fonts. The coffee link in the footer opens Buy Me a Coffee, which handles anything you choose to send there; Learn Microbes never sees your payment details. Stripe handles Exam Pass payments. Each of these services has its own privacy policy.'
+        body: 'The site is hosted on GitHub Pages, account data is stored with Supabase, and fonts load from Google Fonts. Stripe handles Exam Pass payments. Each of these services has its own privacy policy.'
       },
       {
         title: 'Feedback, contact, and deletion',
