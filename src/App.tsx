@@ -3,14 +3,8 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faArrowRight,
-  faBook,
   faChevronRight,
-  faClipboardList,
   faFire,
-  faFlask,
-  faGraduationCap,
-  faImages,
-  faMicroscope,
   faSearch,
   faTrophy
 } from '@fortawesome/free-solid-svg-icons';
@@ -50,48 +44,52 @@ const HOME_SCREEN_HINT_QUIET_MS = 60 * 24 * 60 * 60 * 1000;
 // Ordered by how often this audience actually reaches for them: exam prep and
 // recall first, the unknown-isolate workup last — it is the deepest tool here
 // and the one students use least.
-const homeTasks = [
+type HomeTask = {
+  title: string;
+  cta: string;
+  path: string;
+  /** Our own drawn artwork in public/home-tasks. */
+  image?: string;
+  /** Text tile used instead of an image (no exam-board logos). */
+  badge?: string;
+};
+
+const homeTasks: HomeTask[] = [
   {
-    icon: faGraduationCap,
+    badge: 'M(ASCP)',
     title: 'Study for the M(ASCP) exam',
     cta: 'Open ASCP prep',
-    path: '/ascp-microbiology-review',
-    accent: 'var(--teal-600)'
+    path: '/ascp-microbiology-review'
   },
   {
-    icon: faClipboardList,
+    image: '/home-tasks/practice.webp',
     title: 'Test what I remember',
     cta: 'Open practice',
-    path: '/practice',
-    accent: 'var(--sage-600)'
+    path: '/practice'
   },
   {
-    icon: faFlask,
+    image: '/home-tasks/bench-tests.webp',
     title: 'Read a bench test result',
     cta: 'Open bench tests',
-    path: '/biochemical-tests',
-    accent: 'var(--lm-biochem)'
+    path: '/biochemical-tests'
   },
   {
-    icon: faImages,
+    image: '/home-tasks/atlas.webp',
     title: 'See what it looks like',
     cta: 'Open the atlas',
-    path: '/visuals',
-    accent: 'var(--lm-gram-neg)'
+    path: '/visuals'
   },
   {
-    icon: faBook,
+    image: '/home-tasks/learn.webp',
     title: 'Learn a topic from scratch',
     cta: 'Open the learn hub',
-    path: '/learn',
-    accent: 'var(--lm-anaerobe)'
+    path: '/learn'
   },
   {
-    icon: faMicroscope,
+    image: '/home-tasks/unknown-isolate.webp',
     title: 'Identify an unknown isolate',
     cta: 'Open the workup',
-    path: '/unknown-isolate-workup',
-    accent: 'var(--lm-gram-pos)'
+    path: '/unknown-isolate-workup'
   }
 ];
 
@@ -858,12 +856,13 @@ export default function App() {
                     key={task.path}
                     to={task.path}
                     className="home-task"
-                    style={{ '--lm-accent': task.accent } as React.CSSProperties}
                     onClick={() => trackEvent('tool_opened', { location: 'home_tool_card', tool_name: task.title, path: task.path })}
                   >
-                    <span className="home-task-icon" aria-hidden="true">
-                      <FontAwesomeIcon icon={task.icon} />
-                    </span>
+                    {task.image ? (
+                      <img className="home-task-art" src={task.image} alt="" width={120} height={75} loading="lazy" decoding="async" />
+                    ) : (
+                      <span className="home-task-art home-task-art--badge" aria-hidden="true">{task.badge}</span>
+                    )}
                     <span className="home-task-copy">
                       <strong>{task.title}</strong>
                     </span>
