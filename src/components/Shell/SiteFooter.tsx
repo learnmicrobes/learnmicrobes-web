@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { SUPPORT_EMAIL } from '../../config/contact';
-import { SUPPORT_LABEL, SUPPORT_URL } from '../../config/support';
 import './Shell.css';
 
 const socialLinks = [
@@ -52,20 +51,6 @@ export default function SiteFooter() {
           >
             <i className="fas fa-envelope" aria-hidden="true" />
             <span className="lm-footer-email-text">{SUPPORT_EMAIL}</span>
-          </a>
-
-          {/* A tip jar, not a gate: it unlocks nothing, so it sits in the
-              footer rather than in front of anyone trying to study. */}
-          <a
-            className="lm-footer-support"
-            href={SUPPORT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${SUPPORT_LABEL} (opens Buy Me a Coffee in a new tab)`}
-            title={SUPPORT_LABEL}
-          >
-            <i className="fas fa-mug-hot" aria-hidden="true" />
-            <span className="lm-footer-support-text">{SUPPORT_LABEL}</span>
           </a>
         </div>
 

@@ -617,30 +617,6 @@
   font-size: 1rem;
 }
 
-/* The tip jar reads the same as the envelope beside it: quiet footer text, not
-   a coloured button, so it never competes with the study links above it. */
-.lm-footer-support {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  color: rgba(244, 239, 228, 0.9);
-  font-size: 0.85rem;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.lm-footer-support:hover,
-.lm-footer-support:focus-visible {
-  color: #ffffff;
-  text-decoration: underline;
-  text-underline-offset: 0.18rem;
-}
-
-.lm-footer-support i {
-  font-size: 1rem;
-}
-
 .lm-footer-note {
   display: none;
   margin: 0;
@@ -818,24 +794,6 @@ body.dark-mode .lm-footer {
   }
 
   .lm-footer-email-text {
-    display: none;
-  }
-
-  /* Same collapse as the envelope: the mug becomes one more round button in
-     the icon row. The aria-label still says what it is. */
-  .lm-footer-support {
-    width: 38px;
-    min-height: 38px;
-    height: 38px;
-    justify-content: center;
-    gap: 0;
-  }
-
-  .lm-footer-support i {
-    font-size: 0.92rem;
-  }
-
-  .lm-footer-support-text {
     display: none;
   }
 
