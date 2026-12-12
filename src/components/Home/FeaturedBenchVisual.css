@@ -91,3 +91,36 @@ body.dark-mode .home-featured-visual .mini-atlas-stage.lia-stage {
   border-color: rgba(222, 232, 222, 0.14);
   background: #1b2733;
 }
+
+/* Phones. The Atlas phone rules give every stage fixed pixel columns (120px,
+   150px, 130px...) and let the full Atlas card scroll sideways. This card
+   hides overflow instead, so anything wider than the card was cut off: LIA
+   showed two and a half of its five tubes, and two-panel cards lost a few
+   pixels on the right. Here every stage uses fluid columns that fit the card.
+   Litmus milk and the other four-tube cards get two columns, because a long
+   one-word caption ("White/decolorized") cannot wrap in a narrow column: it
+   pushed that tube wider and lower than its neighbors. */
+@media (max-width: 720px) {
+  /* The plain stage is the five-tube LIA card. Other types have their own
+     class and are listed here or below. */
+  .home-featured-visual .mini-atlas-stage.lia-stage:not(.utilization-stage, .of-stage, .disk-stage, .camp-stage, .coagulase-stage, .parasite-stage, .mycology-stage, .virology-stage),
+  .home-featured-visual .mini-atlas-stage.of-stage,
+  .home-featured-visual .mini-atlas-stage.dermatophyte-stage,
+  .home-featured-visual .mini-atlas-stage.virology-serology-stage {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-content: stretch;
+  }
+
+  .home-featured-visual .mini-atlas-stage.utilization-stage,
+  .home-featured-visual .mini-atlas-stage.coagulase-stage,
+  .home-featured-visual .mini-atlas-stage.parasite-stage,
+  .home-featured-visual .mini-atlas-stage.mycology-stage:not(.dermatophyte-stage),
+  .home-featured-visual .mini-atlas-stage.virology-stage:not(.virology-serology-stage) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+  }
+
+  .home-featured-visual .mini-atlas-stage.coagulase-stage .lia-tube-svg {
+    max-width: 6.5rem;
+  }
+}
