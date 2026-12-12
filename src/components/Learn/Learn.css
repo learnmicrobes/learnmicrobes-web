@@ -2765,6 +2765,12 @@ body.dark-mode .learn-not-found button {
   .mini-atlas-stage.parasite-stage {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* The five-tube LIA card (the plain stage) got the Atlas phone rule's five
+     fixed 120px columns. This stage hides overflow, so only two and a half
+     tubes showed. Three fluid columns fit the card. */
+  .mini-atlas-stage.lia-stage:not(.utilization-stage, .of-stage, .disk-stage, .camp-stage, .coagulase-stage, .parasite-stage, .mycology-stage, .virology-stage) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* ----------------------------------------------------------------------------
