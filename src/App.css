@@ -1687,6 +1687,43 @@ body.dark-mode .app-container {
   background-color: #12161a;
 }
 
+/* Only Home and Review use notebook paper. Keep quiz and exam screens plain. */
+.app-container:has(.app-main :is(.home-v1, .practice-page)) {
+  background-color: var(--notebook-paper);
+  background-image: radial-gradient(circle, var(--notebook-dot) 0.78px, transparent 1.14px);
+  background-size: 22px 22px;
+  background-position: 0.5px 0.5px;
+}
+
+.app-main :is(.home-v1, .practice-page) :is(.home-task, .practice-category) {
+  border-color: var(--notebook-rule);
+  box-shadow: var(--notebook-card-shadow);
+}
+
+.app-main :is(.home-v1, .practice-page) :is(.home-task, .practice-category):is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  box-shadow: var(--notebook-hover-shadow);
+}
+
+.app-main :is(.home-hero, .practice-start) {
+  box-shadow: var(--notebook-panel-shadow);
+}
+
+@media (min-width: 769px) {
+  .home-v1 .home-task-grid {
+    gap: 14px;
+  }
+
+  .home-v1 .home-tasks {
+    gap: 18px;
+  }
+
+  .app-main .practice-page .practice-category-grid {
+    row-gap: 14px;
+    margin-top: 14px;
+  }
+}
+
 /* Headers & Text */
 /* No !important. It was here to beat the unscoped `h2` and `h3` rules in
    styles.css, but those are (0,0,1) and this list is (0,1,2), so plain
