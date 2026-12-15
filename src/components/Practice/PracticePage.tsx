@@ -1,27 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import {
-  faArrowRight,
-  faBacteria,
-  faBacterium,
-  faClipboardList,
-  faClockRotateLeft,
-  faFileLines,
-  faFire,
-  faFlaskVial,
-  faLayerGroup,
-  faMicroscope,
-  faSeedling,
-  faShieldHalved,
-  faStethoscope,
-  faStopwatch,
-  faTrophy,
-  faVial,
-  faVirus,
-  faWorm
-} from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight, faClockRotateLeft, faFire, faTrophy } from '@fortawesome/free-solid-svg-icons';
 import {
   getStudyQuizStats,
   studyQuizCategoryLabels,
@@ -34,7 +14,6 @@ import { questionBank } from '../../data/questionBank';
 import { useAuth } from '../../context/AuthContext';
 import { useQuizHistory } from '../../hooks/useQuizHistory';
 import { trackEvent } from '../../utils/analytics';
-import { subjectStainClass } from '../../data/subjectStains';
 import './PracticePage.css';
 
 const QUIZ_STORAGE_KEY = 'learnmicrobes_study_quiz_state';
@@ -103,7 +82,9 @@ const reviewedQuestionCount = questionBank.filter((question) => question.status 
  * Bench order is fixed on purpose. The old sort moved as the bank grew, so the
  * grid never sat still long enough for anyone to learn where anything was.
  */
-const benchOrderCategories: StudyQuizCategory[] = [
+type PracticeSubject = Exclude<StudyQuizCategory, 'all'>;
+
+const benchOrderCategories: PracticeSubject[] = [
   'preanalytics',
   'bacteriology',
   'mycobacteriology',
@@ -113,27 +94,27 @@ const benchOrderCategories: StudyQuizCategory[] = [
   'postanalytics'
 ];
 
-const crossCuttingCategories: StudyQuizCategory[] = [
+const crossCuttingCategories: PracticeSubject[] = [
   'organism-id',
   'bench-tests',
   'safety'
 ];
 
-const categoryIcons: Partial<Record<StudyQuizCategory, IconDefinition>> = {
-  'organism-id': faMicroscope,
-  'bench-tests': faFlaskVial,
-  bacteriology: faBacterium,
-  safety: faShieldHalved,
-  mycology: faSeedling,
-  parasitology: faWorm,
-  preanalytics: faVial,
-  virology: faVirus,
-  mycobacteriology: faBacteria,
-  postanalytics: faFileLines
+const subjectArt: Record<PracticeSubject, string> = {
+  preanalytics: '/review-tasks/preanalytics.webp',
+  bacteriology: '/review-tasks/bacteriology.webp',
+  mycobacteriology: '/review-tasks/mycobacteriology.webp',
+  parasitology: '/review-tasks/parasitology.webp',
+  mycology: '/review-tasks/mycology.webp',
+  virology: '/review-tasks/virology.webp',
+  postanalytics: '/review-tasks/postanalytics.webp',
+  'organism-id': '/home-tasks/unknown-isolate.webp',
+  'bench-tests': '/home-tasks/bench-tests.webp',
+  safety: '/review-tasks/safety.webp'
 };
 
 type QuickStartTile = {
-  category: StudyQuizCategory;
+  category: PracticeSubject;
   count: number;
 };
 
@@ -146,41 +127,38 @@ type QuickStartGroup = {
 const difficultyOrder: StudyQuizDifficulty[] = ['beginner', 'intermediate', 'advanced'];
 
 type StudyLink = {
-  icon: IconDefinition;
   label: string;
   path: string;
-  accent?: string;
+  image: string;
 };
 
-// Accents are study-mode categories from the design system, not organism
-// subjects. They colour the icon only: the cards stay neutral so the subject
-// grid above stays the page's main feature.
 const studyModes: StudyLink[] = [
-  {
-    icon: faClipboardList,
-    label: 'Study Quiz',
-    path: '/study-quiz',
-    accent: 'var(--sage-600)'
-  },
-  {
-    icon: faStopwatch,
-    label: 'Mock Exam',
-    path: '/mock-exam',
-    accent: 'var(--teal-600)'
-  },
-  {
-    icon: faLayerGroup,
-    label: 'Flashcards',
-    path: '/flashcards',
-    accent: 'var(--lm-biochem)'
-  },
-  {
-    icon: faStethoscope,
-    label: 'Case Studies',
-    path: '/case-study-simulator',
-    accent: 'var(--lm-gram-pos)'
-  }
+  { label: 'Study Quiz', path: '/study-quiz', image: '/home-tasks/practice.webp' },
+  { label: 'Mock Exam', path: '/mock-exam', image: '/review-tasks/mock-exam.webp' },
+  { label: 'Flashcards', path: '/flashcards', image: '/review-tasks/flashcards.webp' },
+  { label: 'Case Studies', path: '/case-study-simulator', image: '/review-tasks/case-studies.webp' }
 ];
+
+function CardContent({ image, label }: Pick<StudyLink, 'image' | 'label'>) {
+  return (
+    <>
+      <img className="practice-category-art" src={image} width={120} height={75} alt="" loading="lazy" decoding="async" />
+      <strong>{label}</strong>
+    </>
+  );
+}
+
+function StudyLinks({ links }: { links: StudyLink[] }) {
+  return (
+    <div className="practice-category-grid">
+      {links.map(({ path, image, label }) => (
+        <Link className="practice-category" key={path} to={path}>
+          <CardContent image={image} label={label} />
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 const pluralize = (count: number, word: string) => `${count.toLocaleString()} ${word}${count === 1 ? '' : 's'}`;
 
@@ -205,10 +183,10 @@ export default function PracticePage() {
   const difficultyLabel = studyQuizDifficultyLabels[difficulty];
 
   const quickStartGroups = useMemo<QuickStartGroup[]>(() => {
-    const build = (categories: StudyQuizCategory[]) => categories
+    const build = (categories: PracticeSubject[]) => categories
       .map((category) => ({
         category,
-        count: quizStats.categoryCounts[category as Exclude<StudyQuizCategory, 'all'>] ?? 0
+        count: quizStats.categoryCounts[category] ?? 0
       }))
       .filter((tile) => tile.count > 0);
 
@@ -293,7 +271,7 @@ export default function PracticePage() {
               <p>
                 {savedQuiz
                   ? 'A mixed set from every area, or pick one subject below.'
-                  : 'A mixed set from every area. No sign-up needed.'}
+                  : <>A mixed set from every area. <span>No sign-up needed.</span></>}
               </p>
             </div>
 
@@ -385,24 +363,17 @@ export default function PracticePage() {
             <h3 className="practice-group-title">{group.title}</h3>
             <div className="practice-category-grid">
               {group.tiles.map((tile) => {
-                const stainClass = subjectStainClass(tile.category);
                 const label = studyQuizCategoryLabels[tile.category];
 
                 return (
                   <button
                     type="button"
                     key={tile.category}
-                    className={`practice-category ${stainClass}`.trim()}
-                    style={stainClass ? ({ '--lm-accent': 'var(--stain)' } as React.CSSProperties) : undefined}
+                    className="practice-category"
                     onClick={() => startQuiz(tile.category, 'category_grid')}
                     aria-label={`Start ${label} quiz, ${difficultyLabel}`}
                   >
-                    <span className="practice-category-icon" aria-hidden="true">
-                      <FontAwesomeIcon icon={categoryIcons[tile.category] ?? faClipboardList} />
-                    </span>
-                    <span className="practice-category-copy">
-                      <strong>{label}</strong>
-                    </span>
+                    <CardContent image={subjectArt[tile.category]} label={label} />
                   </button>
                 );
               })}
@@ -414,25 +385,7 @@ export default function PracticePage() {
       <section className="practice-more" aria-labelledby="practice-more-title">
         <h2 id="practice-more-title">More ways to study</h2>
 
-        <div className="practice-more-group">
-          <div className="practice-category-grid">
-            {studyModes.map((mode) => (
-              <Link
-                to={mode.path}
-                key={mode.path}
-                className="practice-category"
-                style={mode.accent ? ({ '--lm-accent': mode.accent } as React.CSSProperties) : undefined}
-              >
-                <span className="practice-category-icon" aria-hidden="true">
-                  <FontAwesomeIcon icon={mode.icon} />
-                </span>
-                <span className="practice-category-copy">
-                  <strong>{mode.label}</strong>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
+        <StudyLinks links={studyModes} />
       </section>
     </main>
   );

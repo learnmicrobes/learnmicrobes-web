@@ -22,10 +22,24 @@
 .practice-page h2 {
   margin: 0;
   color: var(--ink);
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
+  text-wrap: balance;
+}
+
+.practice-page .lm-kicker,
+.practice-weak .lm-callout-eyebrow {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+
+.practice-page .lm-btn {
+  font-size: var(--text-md);
+  font-weight: 600;
 }
 
 /* One focus ring for every control on the page, in the accent colour so it
@@ -39,12 +53,13 @@
 /* Two counts in the line, not two stat tiles: the tiles cost a full row on a
    phone and repeated what the subject grid already shows. */
 .practice-hero h1 {
-  margin: 6px 0 8px;
+  margin: 8px 0 10px;
   color: var(--ink);
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-size: clamp(var(--text-2xl), 3.2vw, var(--text-3xl));
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.12;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 .practice-hero p {
@@ -52,8 +67,8 @@
   margin: 0;
   color: var(--ink-muted);
   font-size: var(--text-md);
-  font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.55;
+  text-wrap: balance;
 }
 
 /* ---------- Quick start ---------- */
@@ -92,8 +107,9 @@
 .practice-resume-copy small {
   max-width: 56ch;
   color: var(--ink-muted);
-  font-size: var(--text-base);
-  line-height: 1.45;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 
 .practice-resume-btn {
@@ -111,19 +127,21 @@
 }
 
 .practice-start-copy {
+  flex: 1 1 24ch;
   min-width: 0;
-  max-width: 40ch;
-}
-
-.practice-page .practice-start-copy h2 {
-  font-size: var(--text-lg);
+  max-width: 48ch;
 }
 
 .practice-start-copy p {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   color: var(--ink-muted);
-  font-size: var(--text-base);
-  line-height: 1.45;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.practice-start-copy p span {
+  display: inline-block;
 }
 
 .practice-start-controls {
@@ -139,9 +157,10 @@
 }
 
 .practice-levels-label {
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
+  color: var(--ink);
+  font-size: var(--text-base);
   font-weight: 600;
+  line-height: 1.4;
 }
 
 .practice-levels {
@@ -218,13 +237,16 @@
 .practice-signin-note {
   margin-left: auto;
   color: var(--ink-muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
 /* ---------- Weak areas ---------- */
 .practice-weak .lm-callout p {
   margin-bottom: 10px;
+  font-size: var(--text-md);
+  font-weight: 400;
 }
 
 .practice-weak-chips {
@@ -255,58 +277,48 @@
   margin-top: 18px;
 }
 
-.practice-group-title {
+.practice-page .practice-group-title {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 10px;
   margin: 0;
-  color: var(--ink);
-  font-size: var(--text-base);
+  color: var(--accent);
+  font-size: var(--text-lg);
   font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
-/* One grid for every tile group on the page: four equal columns, and a short
-   last row (7 subjects, 3 study modes) centered instead of leaving a hole on
-   the right. Flex rather than grid because grid cannot center a partial row. */
+/* Match the Home task cards. Leave short rows centered, and size the
+   artwork to the space available beside long subject names. */
 .practice-category-grid {
-  --practice-cols: 4;
-  --practice-gap: 10px;
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--practice-gap);
+  gap: 10px;
   margin-top: 10px;
 }
 
-.practice-category-grid > * {
-  flex: 0 0 calc((100% - (var(--practice-cols) - 1) * var(--practice-gap)) / var(--practice-cols));
-}
-
-@media (max-width: 960px) {
-  .practice-category-grid {
-    --practice-cols: 3;
-  }
-}
-
-/* Icon and name only, centered. No chevron: the border, shadow and hover
-   lift already say the tile is pressable. */
 .practice-category {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 12px;
-  width: 100%;
+  flex: 0 0 100%;
   min-width: 0;
-  min-height: 64px;
-  padding: 10px 14px;
+  min-height: 68px;
+  box-sizing: border-box;
+  padding: 0 12px 0 0;
+  overflow: hidden;
   border: 1px solid var(--rule);
   border-radius: var(--radius-md);
   background: var(--surface-card);
   box-shadow: var(--shadow-xs);
   color: var(--ink);
   font: inherit;
-  text-align: center;
+  text-align: left;
   text-decoration: none;
   cursor: pointer;
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
@@ -314,53 +326,70 @@
 
 .practice-category:hover,
 .practice-category:focus-visible {
+  transform: translateY(-1px);
   border-color: var(--rule-strong);
   box-shadow: var(--shadow-md);
   color: var(--ink);
   text-decoration: none;
 }
 
-.practice-category:hover {
-  transform: translateY(-1px);
+.practice-category-art {
+  flex: none;
+  align-self: stretch;
+  width: min(35%, 96px);
+  height: auto;
+  min-height: 68px;
+  border-right: 1px solid var(--rule);
+  object-fit: cover;
 }
 
-/* Subject stains show as a tinted icon well and icon colour, never a solid
-   fill, so they stay a signal (see subjectStains.ts). */
-.practice-category-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-md);
-  background: var(--accent-wash);
-  background: color-mix(in oklab, var(--lm-accent, var(--accent-fill)) 18%, transparent);
-  color: var(--lm-accent, var(--accent));
-  font-size: 0.95rem;
-}
-
-.practice-category-icon {
-  flex-shrink: 0;
-}
-
-.practice-category-copy {
+.practice-category strong {
   min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
-.practice-category-copy strong {
-  display: block;
-  font-size: var(--text-md);
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
-  overflow-wrap: break-word;
-  hyphens: auto;
+@container (min-width: 530px) {
+  .practice-category {
+    flex-basis: calc((100% - 10px) / 2);
+  }
+}
+
+@container (min-width: 800px) {
+  .practice-category {
+    flex-basis: calc((100% - 20px) / 3);
+  }
+
+  .practice-category-art {
+    width: min(35%, 120px);
+    min-height: 76px;
+  }
+}
+
+@container (min-width: 1070px) {
+  .practice-category {
+    flex-basis: calc((100% - 30px) / 4);
+  }
 }
 
 /* ---------- More ways to study ---------- */
 .practice-more {
   display: grid;
   gap: 14px;
+}
+
+.practice-more > .practice-category-grid {
+  margin-top: 0;
+}
+
+@media (max-width: 960px) {
+  .practice-signin-note {
+    margin-left: 0;
+  }
 }
 
 /* ---------- Phones ---------- */
@@ -370,17 +399,15 @@
   }
 
   .practice-page h2 {
-    font-size: 1.15rem;
+    font-size: clamp(var(--text-lg), 5.7vw, var(--text-xl));
   }
 
   .practice-hero h1 {
-    margin: 4px 0 6px;
-    font-size: 1.4rem;
-    line-height: 1.15;
+    font-size: clamp(var(--text-xl), 8vw, var(--text-2xl));
   }
 
-  .practice-hero p {
-    font-size: var(--text-base);
+  .practice-page .practice-group-title {
+    font-size: clamp(var(--text-md), 4.8vw, var(--text-lg));
   }
 
   .practice-start {
@@ -411,12 +438,12 @@
 
   .practice-levels {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, auto);
   }
 
   .practice-levels button {
-    padding: 0 6px;
-    font-size: var(--text-sm);
+    padding: 0 4px;
+    font-size: clamp(var(--text-sm), 4vw, var(--text-base));
   }
 
   .practice-mixed-btn {
@@ -425,32 +452,7 @@
   }
 
   .practice-signin-note {
-    margin-left: 0;
-  }
-
-  .practice-category-grid {
-    --practice-cols: 2;
-    --practice-gap: 8px;
-  }
-
-  /* A 168px tile cannot fit an icon beside "Mycobacteriology", so on phones
-     the icon sits above the name. */
-  .practice-category {
-    flex-direction: column;
-    min-height: 76px;
-    gap: 6px;
-    padding: 10px 8px;
-  }
-
-  .practice-category-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: var(--radius-sm);
-    font-size: 0.75rem;
-  }
-
-  .practice-category-copy strong {
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
   }
 }
 
