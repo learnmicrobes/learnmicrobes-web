@@ -1,10 +1,10 @@
+import { AvatarPicker, MicrobeAvatar } from '../MicrobeAvatar';
 import React, { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faBookOpen,
   faBookmark,
-  faBullseye,
   faCheckCircle,
   faDatabase,
   faEnvelope,
@@ -27,6 +27,8 @@ import { useQuizHistory } from '../../hooks/useQuizHistory';
 import { useExamPass } from '../../hooks/useExamPass';
 import { formatPassDate } from '../../config/examPass';
 import { trackEvent } from '../../utils/analytics';
+import { useClock } from '../PlanShortcut';
+import { dayKey, getLog, getPlan, remaining } from '../../utils/studyPlan';
 import './AccountPage.css';
 
 type ProfileRow = {
@@ -152,7 +154,16 @@ const AccountPage: React.FC = () => {
     quizHistoryError,
     weakestAreas
   } = useQuizHistory();
-  const { activeUntil: passActiveUntil } = useExamPass();
+  const { activeUntil: passActiveUntil, isLoading: checkingPass } = useExamPass();
+  const tabs = ['Overview', 'History', 'Saved', 'Settings'] as const;
+  const [tab, select] = useState<typeof tabs[number]>(isPasswordRecoveryMode ? 'Settings' : 'Overview');
+  const now = useClock();
+  const plan = getPlan();
+  const left = plan ? remaining(plan.date, dayKey(now)) : -1;
+  const log = getLog();
+  const monday = -((now.getDay() + 6) % 7);
+  const studied = Array.from({length: 7}, (_, i) => log[dayKey(now, monday + i)]).filter(Boolean).length;
+  const firstName = profile?.display_name?.trim().split(/s+/)[0];
 
   const completedProgress = useMemo(() => (
     progressRows.filter((row) => row.status === 'completed')
@@ -172,10 +183,7 @@ const AccountPage: React.FC = () => {
     );
   }, [quizAttempts]);
 
-  const accountInitial = useMemo(() => (
-    (displayName || user?.email || 'L').trim().charAt(0).toUpperCase()
-  ), [displayName, user?.email]);
-
+  const [pickerOpen, setPickerOpen] = useState(false);
   const newPasswordRequirements = useMemo(() => (
     getPasswordRequirements(newPassword)
   ), [newPassword]);
@@ -185,34 +193,6 @@ const AccountPage: React.FC = () => {
       accountFeedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   };
-
-  const nextStudyActions = useMemo(() => {
-    const resumeProgressRow = inProgressRows[0];
-    const firstBookmark = bookmarks[0];
-
-    return [
-      {
-        icon: faCheckCircle,
-        label: resumeProgressRow ? 'Resume Learn page' : 'Start Learn review',
-        detail: resumeProgressRow?.topic_title ?? 'Pick a Learn topic and mark it complete when ready.',
-        path: resumeProgressRow?.topic_path ?? '/learn'
-      },
-      {
-        icon: firstBookmark?.item_type === 'learn' ? faBookOpen : faBookmark,
-        label: firstBookmark ? 'Review saved item' : 'Save a reference',
-        detail: firstBookmark?.item_title ?? 'Bookmark a Learn page or Visual Atlas card for fast return.',
-        path: firstBookmark?.item_path ?? '/visuals'
-      },
-      {
-        icon: faTrophy,
-        label: quizAttempts.length > 0 ? 'Run another quiz set' : 'Take a Study Quiz',
-        detail: quizAttempts.length > 0
-          ? `${averageQuizScore}% current average across saved sessions.`
-          : 'Create your first saved quiz session.',
-        path: '/study-quiz'
-      }
-    ];
-  }, [averageQuizScore, bookmarks, inProgressRows, quizAttempts.length]);
 
   useEffect(() => {
     if (!isAuthReady) {
@@ -481,16 +461,27 @@ const AccountPage: React.FC = () => {
 
   return (
     <div className="account-page">
-      <section className="account-hero" aria-labelledby="account-title">
-        <div className="account-avatar" aria-hidden="true">{accountInitial}</div>
+      <header className="account-hero">
+        <button type="button" className="account-avatar" aria-label="Change avatar" aria-expanded={pickerOpen} onClick={() => setPickerOpen(!pickerOpen)}><MicrobeAvatar /></button>
         <div>
-          <span className="account-kicker">Learn Microbes</span>
-          <h1 id="account-title">Your study account</h1>
-          <p>
-            Your profile anchors saved progress, bookmarks, quiz history, and future certification-path personalization.
-          </p>
+          <h1 id="account-title">Welcome back{firstName && ', ' + firstName}</h1>
+          {plan && left >= 0 && <p>{plan.exam} · {left === 0 ? 'Exam day' : left === 1 ? '1 day to go' : left + ' days to go'}</p>}
         </div>
-      </section>
+      </header>
+      {pickerOpen && <AvatarPicker />}
+      <nav className="study-tabs" aria-label="Account">
+        {tabs.map(name => <button key={name} aria-current={tab === name ? 'page' : undefined}
+          onClick={() => {
+            select(name);
+            if (name !== 'Settings' && !isPasswordRecoveryMode) {
+              setIsPasswordChangeVisible(false);
+              setNewPassword('');
+              setConfirmPassword('');
+              setShowNewPassword(false);
+              setShowConfirmPassword(false);
+            }
+          }}>{name}</button>)}
+      </nav>
 
       <div className="account-feedback" ref={accountFeedbackRef}>
         {errorMessage && (
@@ -585,6 +576,237 @@ const AccountPage: React.FC = () => {
         </section>
       )}
 
+      {tab === 'Overview' && (
+        <div className="account-grid study-overview">
+          <div className="account-main-column">
+            <section className="account-card">
+              <span className="account-kicker">Continue studying</span>
+              {isLoadingProgress ? <p>Loading progress…</p> : inProgressRows.length ? <>
+                <h2>{inProgressRows[0].topic_title}</h2>
+                <Link className="study-go" to={inProgressRows[0].topic_path}>Resume topic →</Link>
+              </> : <>
+                <h2>Study quiz</h2>
+                <p>{progressError || 'Choose a topic and difficulty for your next set.'}</p>
+                <Link className="study-go" to="/study-quiz">Start a quiz →</Link>
+              </>}
+            </section>
+            <section className="account-card">
+              <div className="study-row"><h2>Recent results</h2>
+                <button onClick={() => select('History')}>View history →</button>
+              </div>
+              {isLoadingQuizHistory ? <p>Loading results…</p> : quizHistoryError ? <p>{quizHistoryError}</p> :
+                quizAttempts.length ? quizAttempts.slice(0, 3).map(q => (
+                  <div key={q.id} className="study-row study-result">
+                    <div><strong>{q.category}</strong>
+                      <p>{getFriendlyDate(q.completed_at)} · {q.correct_count} of {q.question_count} correct</p>
+                    </div>
+                    <b>{q.score_percent}%</b>
+                  </div>
+                )) : <p>Your first saved quiz will appear here.</p>}
+            </section>
+          </div>
+          <div className="account-main-column">
+            <section className="account-card study-access">
+              <span className="account-kicker">Membership</span>
+              {checkingPass ? <p>Checking access…</p> : passActiveUntil ? <>
+                <h2>Exam Pass active</h2><p>Access through {formatPassDate(passActiveUntil)}</p>
+              </> : <><h2>Free access</h2><Link to="/pro">Explore Pro features →</Link></>}
+            </section>
+            <section className="account-card">
+              <span className="account-kicker">My study plan</span>
+              <h2>{plan ? studied + ' study ' + (studied === 1 ? 'day' : 'days') + ' this week' : 'Set an exam countdown'}</h2>
+              <p>{plan && 'Weekly goal · ' + plan.days.length + ' days · '}Saved on this device</p>
+              <Link to="/study-plan">{plan ? 'Open calendar' : 'Create a plan'} →</Link>
+            </section>
+            <section className="account-card">
+              <span className="account-kicker">Bookmarks</span>
+              <h2>Saved for later</h2>
+              <p>{isLoadingBookmarks ? 'Loading…' : bookmarkError || (bookmarks.length + (bookmarks.length === 1 ? ' bookmark' : ' bookmarks'))}</p>
+              <button onClick={() => select('Saved')}>Browse saved items →</button>
+            </section>
+          </div>
+        </div>
+      )}
+      {tab === 'Saved' && (
+          <section className="account-card account-bookmarks" aria-labelledby="account-bookmarks-title">
+            <div className="account-card-header">
+              <span className="account-icon-tile" aria-hidden="true">
+                <FontAwesomeIcon icon={faBookmark} />
+              </span>
+              <div>
+                <h2 id="account-bookmarks-title">Saved bookmarks</h2>
+                <p>Save Learn pages and Visual Atlas cards for fast review.</p>
+              </div>
+            </div>
+
+            {bookmarkError && (
+              <div className="account-inline-message error" role="alert">
+                <FontAwesomeIcon icon={faDatabase} />
+                <span>{bookmarkError}</span>
+              </div>
+            )}
+
+            {isLoadingBookmarks ? (
+              <p className="account-muted-line">Loading bookmarks...</p>
+            ) : bookmarks.length > 0 ? (
+              <div className="account-bookmark-list">
+                {bookmarks.map((bookmark) => (
+                  <div className="account-bookmark-card" key={bookmark.id}>
+                    <span className="account-bookmark-icon" aria-hidden="true">
+                      <FontAwesomeIcon icon={bookmark.item_type === 'learn' ? faBookOpen : faImages} />
+                    </span>
+                    <div>
+                      <span>{bookmark.item_type === 'learn' ? 'Learn page' : 'Visual atlas'}</span>
+                      <Link to={bookmark.item_path}>{bookmark.item_title}</Link>
+                      {bookmark.item_summary && <p>{bookmark.item_summary}</p>}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveBookmark(bookmark)}
+                      aria-label={`Remove ${bookmark.item_title} bookmark`}
+                      title="Remove bookmark"
+                    >
+                      <FontAwesomeIcon icon={faTrash} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="account-empty-bookmarks">
+                <strong>No bookmarks yet.</strong>
+                <p>Open a Learn page or Visual Atlas card and save it from the page header.</p>
+                <div>
+                  <Link to="/learn">Browse Learn</Link>
+                  <Link to="/visuals">Browse Visuals</Link>
+                </div>
+              </div>
+            )}
+          </section>
+      )}
+      {tab === 'History' && (
+        <div className="account-main-column">
+          <section className="account-card account-quiz-history" aria-labelledby="account-quiz-history-title">
+            <div className="account-card-header">
+              <span className="account-icon-tile" aria-hidden="true">
+                <FontAwesomeIcon icon={faTrophy} />
+              </span>
+              <div>
+                <h2 id="account-quiz-history-title">Quiz history</h2>
+                <p>Saved Study Quiz sessions show recent performance and weak areas to review.</p>
+              </div>
+            </div>
+
+            {quizHistoryError && (
+              <div className="account-inline-message error" role="alert">
+                <FontAwesomeIcon icon={faDatabase} />
+                <span>{quizHistoryError}</span>
+              </div>
+            )}
+
+            <div className="account-progress-stats" aria-label="Quiz history summary">
+              <div>
+                <strong>{quizAttempts.length}</strong>
+                <span>Saved sessions</span>
+              </div>
+              <div>
+                <strong>{averageQuizScore}%</strong>
+                <span>Average score</span>
+              </div>
+            </div>
+
+            {weakestAreas.length > 0 && (
+              <div className="account-weak-areas" aria-label="Weak areas to review">
+                <span>Review next</span>
+                <div>
+                  {weakestAreas.map((area) => (
+                    <small key={area}>{area}</small>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {isLoadingQuizHistory ? (
+              <p className="account-muted-line">Loading quiz history...</p>
+            ) : quizAttempts.length > 0 ? (
+              <div className="account-quiz-list">
+                {quizAttempts.map((attempt) => (
+                  <div className="account-quiz-card" key={attempt.id}>
+                    <div>
+                      <span>{attempt.category} / {attempt.difficulty}</span>
+                      <strong>{attempt.score_percent}%</strong>
+                    </div>
+                    <p>
+                      {attempt.correct_count}/{attempt.question_count} correct
+                      {attempt.missed_count > 0 ? ` - ${attempt.missed_count} missed` : ' - no misses'}
+                    </p>
+                    <small>{getFriendlyDate(attempt.completed_at)}</small>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="account-empty-bookmarks">
+                <strong>No quiz sessions saved yet.</strong>
+                <p>Take a Study Quiz session and use Save session after answering a few questions.</p>
+                <div>
+                  <Link to="/study-quiz">Open Study Quiz</Link>
+                </div>
+              </div>
+            )}
+          </section>
+          <section className="account-card account-progress" aria-labelledby="account-progress-title">
+            <div className="account-card-header">
+              <span className="account-icon-tile" aria-hidden="true">
+                <FontAwesomeIcon icon={faCheckCircle} />
+              </span>
+              <div>
+                <h2 id="account-progress-title">Learn progress</h2>
+                <p>Manual completion tracking for Learn pages. Opening a page starts it; pressing Mark Complete finishes it.</p>
+              </div>
+            </div>
+
+            {progressError && (
+              <div className="account-inline-message error" role="alert">
+                <FontAwesomeIcon icon={faDatabase} />
+                <span>{progressError}</span>
+              </div>
+            )}
+
+            <div className="account-progress-stats" aria-label="Learn progress summary">
+              <div>
+                <strong>{completedProgress.length}</strong>
+                <span>Completed</span>
+              </div>
+              <div>
+                <strong>{inProgressRows.length}</strong>
+                <span>In progress</span>
+              </div>
+            </div>
+
+            {inProgressRows.map(row => <Link key={row.topic_path} to={row.topic_path}>Resume {row.topic_title} →</Link>)}
+            {isLoadingProgress ? (
+              <p className="account-muted-line">Loading progress...</p>
+            ) : completedProgress.length > 0 ? (
+              <div className="account-progress-list">
+                {completedProgress.map((row) => (
+                  <Link to={row.topic_path} key={row.id}>
+                    <span>{row.topic_category}</span>
+                    <strong>{row.topic_title}</strong>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <div className="account-empty-bookmarks">
+                <strong>No completed Learn pages yet.</strong>
+                <p>Open a Learn page and use Mark Complete when you are ready to count it.</p>
+                <div>
+                  <Link to="/learn">Browse Learn</Link>
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+      {tab === 'Settings' && (
       <section className="account-grid" aria-label="Account profile details">
         <div className="account-main-column">
           <form className="account-card account-form" onSubmit={handleSaveProfile}>
@@ -667,181 +889,6 @@ const AccountPage: React.FC = () => {
               {isSavingProfile ? 'Saving...' : 'Save profile'}
             </button>
           </form>
-
-          <section className="account-card account-bookmarks" aria-labelledby="account-bookmarks-title">
-            <div className="account-card-header">
-              <span className="account-icon-tile" aria-hidden="true">
-                <FontAwesomeIcon icon={faBookmark} />
-              </span>
-              <div>
-                <h2 id="account-bookmarks-title">Saved bookmarks</h2>
-                <p>Save Learn pages and Visual Atlas cards for fast review.</p>
-              </div>
-            </div>
-
-            {bookmarkError && (
-              <div className="account-inline-message error" role="alert">
-                <FontAwesomeIcon icon={faDatabase} />
-                <span>{bookmarkError}</span>
-              </div>
-            )}
-
-            {isLoadingBookmarks ? (
-              <p className="account-muted-line">Loading bookmarks...</p>
-            ) : bookmarks.length > 0 ? (
-              <div className="account-bookmark-list">
-                {bookmarks.map((bookmark) => (
-                  <div className="account-bookmark-card" key={bookmark.id}>
-                    <span className="account-bookmark-icon" aria-hidden="true">
-                      <FontAwesomeIcon icon={bookmark.item_type === 'learn' ? faBookOpen : faImages} />
-                    </span>
-                    <div>
-                      <span>{bookmark.item_type === 'learn' ? 'Learn page' : 'Visual atlas'}</span>
-                      <Link to={bookmark.item_path}>{bookmark.item_title}</Link>
-                      {bookmark.item_summary && <p>{bookmark.item_summary}</p>}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveBookmark(bookmark)}
-                      aria-label={`Remove ${bookmark.item_title} bookmark`}
-                      title="Remove bookmark"
-                    >
-                      <FontAwesomeIcon icon={faTrash} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="account-empty-bookmarks">
-                <strong>No bookmarks yet.</strong>
-                <p>Open a Learn page or Visual Atlas card and save it from the page header.</p>
-                <div>
-                  <Link to="/learn">Browse Learn</Link>
-                  <Link to="/visuals">Browse Visuals</Link>
-                </div>
-              </div>
-            )}
-          </section>
-
-          <section className="account-card account-progress" aria-labelledby="account-progress-title">
-            <div className="account-card-header">
-              <span className="account-icon-tile" aria-hidden="true">
-                <FontAwesomeIcon icon={faCheckCircle} />
-              </span>
-              <div>
-                <h2 id="account-progress-title">Learn progress</h2>
-                <p>Manual completion tracking for Learn pages. Opening a page starts it; pressing Mark Complete finishes it.</p>
-              </div>
-            </div>
-
-            {progressError && (
-              <div className="account-inline-message error" role="alert">
-                <FontAwesomeIcon icon={faDatabase} />
-                <span>{progressError}</span>
-              </div>
-            )}
-
-            <div className="account-progress-stats" aria-label="Learn progress summary">
-              <div>
-                <strong>{completedProgress.length}</strong>
-                <span>Completed</span>
-              </div>
-              <div>
-                <strong>{inProgressRows.length}</strong>
-                <span>In progress</span>
-              </div>
-            </div>
-
-            {isLoadingProgress ? (
-              <p className="account-muted-line">Loading progress...</p>
-            ) : completedProgress.length > 0 ? (
-              <div className="account-progress-list">
-                {completedProgress.slice(0, 5).map((row) => (
-                  <Link to={row.topic_path} key={row.id}>
-                    <span>{row.topic_category}</span>
-                    <strong>{row.topic_title}</strong>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <div className="account-empty-bookmarks">
-                <strong>No completed Learn pages yet.</strong>
-                <p>Open a Learn page and use Mark Complete when you are ready to count it.</p>
-                <div>
-                  <Link to="/learn">Browse Learn</Link>
-                </div>
-              </div>
-            )}
-          </section>
-
-          <section className="account-card account-quiz-history" aria-labelledby="account-quiz-history-title">
-            <div className="account-card-header">
-              <span className="account-icon-tile" aria-hidden="true">
-                <FontAwesomeIcon icon={faTrophy} />
-              </span>
-              <div>
-                <h2 id="account-quiz-history-title">Quiz history</h2>
-                <p>Saved Study Quiz sessions show recent performance and weak areas to review.</p>
-              </div>
-            </div>
-
-            {quizHistoryError && (
-              <div className="account-inline-message error" role="alert">
-                <FontAwesomeIcon icon={faDatabase} />
-                <span>{quizHistoryError}</span>
-              </div>
-            )}
-
-            <div className="account-progress-stats" aria-label="Quiz history summary">
-              <div>
-                <strong>{quizAttempts.length}</strong>
-                <span>Saved sessions</span>
-              </div>
-              <div>
-                <strong>{averageQuizScore}%</strong>
-                <span>Average score</span>
-              </div>
-            </div>
-
-            {weakestAreas.length > 0 && (
-              <div className="account-weak-areas" aria-label="Weak areas to review">
-                <span>Review next</span>
-                <div>
-                  {weakestAreas.map((area) => (
-                    <small key={area}>{area}</small>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {isLoadingQuizHistory ? (
-              <p className="account-muted-line">Loading quiz history...</p>
-            ) : quizAttempts.length > 0 ? (
-              <div className="account-quiz-list">
-                {quizAttempts.slice(0, 5).map((attempt) => (
-                  <div className="account-quiz-card" key={attempt.id}>
-                    <div>
-                      <span>{attempt.category} / {attempt.difficulty}</span>
-                      <strong>{attempt.score_percent}%</strong>
-                    </div>
-                    <p>
-                      {attempt.correct_count}/{attempt.question_count} correct
-                      {attempt.missed_count > 0 ? ` - ${attempt.missed_count} missed` : ' - no misses'}
-                    </p>
-                    <small>{getFriendlyDate(attempt.completed_at)}</small>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="account-empty-bookmarks">
-                <strong>No quiz sessions saved yet.</strong>
-                <p>Take a Study Quiz session and use Save session after answering a few questions.</p>
-                <div>
-                  <Link to="/study-quiz">Open Study Quiz</Link>
-                </div>
-              </div>
-            )}
-          </section>
         </div>
 
         <aside className="account-card account-summary" aria-label="Account summary">
@@ -870,46 +917,7 @@ const AccountPage: React.FC = () => {
               <dt>Last updated</dt>
               <dd>{getFriendlyDate(profile?.updated_at)}</dd>
             </div>
-            <div>
-              <dt>Learner role</dt>
-              <dd>{profile?.learner_role || 'Not set yet'}</dd>
-            </div>
-            <div>
-              <dt>Hardest area</dt>
-              <dd>{profile?.hardest_topic || 'Not set yet'}</dd>
-            </div>
-            <div>
-              <dt>Email updates</dt>
-              <dd>{profile?.email_update_opt_in ? 'Opted in' : 'Not opted in'}</dd>
-            </div>
-            <div>
-              <dt>Account ID</dt>
-              <dd>{user.id}</dd>
-            </div>
           </dl>
-
-          <div className="account-next-panel">
-            <FontAwesomeIcon icon={faBullseye} />
-            <div>
-              <strong>Study loop active</strong>
-              <p>Progress, bookmarks, and quiz history now attach to this same user ID.</p>
-            </div>
-          </div>
-
-          <div className="account-next-actions" aria-label="Recommended next study actions">
-            <h3>Next best actions</h3>
-            {nextStudyActions.map((action) => (
-              <Link to={action.path} key={action.label}>
-                <span aria-hidden="true">
-                  <FontAwesomeIcon icon={action.icon} />
-                </span>
-                <div>
-                  <strong>{action.label}</strong>
-                  <small>{action.detail}</small>
-                </div>
-              </Link>
-            ))}
-          </div>
 
           <div className="account-security-panel" aria-label="Account security">
             <div className="account-security-heading">
@@ -953,6 +961,7 @@ const AccountPage: React.FC = () => {
           </button>
         </aside>
       </section>
+      )}
     </div>
   );
 };

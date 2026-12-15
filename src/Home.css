@@ -338,17 +338,6 @@ body.dark-mode .home-hero-media::after {
   border-right: 1px solid var(--rule);
 }
 
-.home-task-art--badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #1d3c78;
-  color: #ffffff;
-  font-size: var(--text-md);
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
 .home-task-copy {
   min-width: 0;
 }
@@ -721,3 +710,8 @@ body.dark-mode .home-hero-media::after {
   }
 
 }
+.home-hero-actions {flex-wrap:wrap}
+.home-access-note {display:block;width:100%;font-size:.82rem;line-height:1.5;color:inherit;margin-top:.45rem}
+@media(max-width:760px){.home-hero .home-hero-actions{order:2}.home-hero .home-search{order:3}}
+.plan-shortcut {display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;border:1px solid var(--notebook-rule);border-radius:12px;background:var(--surface);padding:.85rem 1rem;color:var(--accent-strong);font-size:.92rem;text-decoration:none;box-shadow:var(--notebook-card-shadow)}
+.lm-starter .plan-shortcut {margin-top:1rem}

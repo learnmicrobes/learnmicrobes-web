@@ -31,6 +31,7 @@ const AccountPage = lazyWithPreload(() => import("./components/Account/AccountPa
 const ASCPReviewPage = lazyWithPreload(() => import("./components/ASCPReview/ASCPReviewPage"));
 const ImageCredits = lazyWithPreload(() => import("./components/ImageCredits/ImageCredits"));
 const ProPreview = lazyWithPreload(() => import("./components/Pro/ProPreview"));
+const StudyPlan = lazyWithPreload(() => import("./components/StudyPlan"));
 const PracticePage = lazyWithPreload(() => import("./components/Practice/PracticePage"));
 const MockExam = lazyWithPreload(() => import("./tools/MockExam/MockExam"));
 const DailyQuestion = lazyWithPreload(() => import("./components/Daily/DailyQuestion"));
@@ -93,6 +94,7 @@ export default function AppRoutes() {
         <Route path="visuals" element={<VisualAtlas />} />
         <Route path="visuals/:slug" element={<VisualAtlas />} />
         <Route path="guides" element={<MicroBasics />} />
+        <Route path="study-plan" element={<StudyPlan />} />
         <Route path="practice" element={<PracticePage />} />
         <Route path="search" element={<GlobalSearch />} />
         <Route path="auth" element={<AuthPage />} />

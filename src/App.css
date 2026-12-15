@@ -1687,8 +1687,8 @@ body.dark-mode .app-container {
   background-color: #12161a;
 }
 
-/* Only Home and Review use notebook paper. Keep quiz and exam screens plain. */
-.app-container:has(.app-main :is(.home-v1, .practice-page)) {
+/* Use notebook paper on Home, Review and the case library. Keep quiz and exam screens plain. */
+.app-container:has(.app-main :is(.home-v1, .practice-page, .case-library, .planner)) {
   background-color: var(--notebook-paper);
   background-image: radial-gradient(circle, var(--notebook-dot) 0.78px, transparent 1.14px);
   background-size: 22px 22px;

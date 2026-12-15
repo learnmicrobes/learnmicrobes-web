@@ -1,3 +1,4 @@
+import { logStudy } from '../../utils/studyPlan';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -399,6 +400,7 @@ export default function MockExam() {
       return;
     }
     const correct = selected === currentQuestion.answer;
+    logStudy('mock-' + current.id, 'mock', correct);
     const answered: MockResponse = { ...current, selected, correct };
     const responses = [...exam.responses.slice(0, -1), answered];
     const ability = updateAbility(exam.ability, current.difficulty, correct);
@@ -465,6 +467,7 @@ export default function MockExam() {
             {MOCK_EXAM_LENGTH} questions in 2 hours 30 minutes. Each answer moves the next question:
             a correct answer makes it slightly harder, a miss slightly easier.
           </p>
+          {!user && <p className="mock-exam-note">One free attempt with an account. Starting the exam uses your attempt, so set aside the full time before you begin.</p>}
         </header>
 
         {user && confirmStatus !== 'idle' && (
@@ -523,7 +526,7 @@ export default function MockExam() {
                 <a
                   href={buildExamPassCheckoutUrl(user.id, user.email)}
                   className="lm-btn lm-btn--primary lm-btn--block"
-                  onClick={() => trackEvent('exam_pass_checkout_opened')}
+                  onClick={() => trackEvent('exam_pass_checkout_opened', { placement: 'exam_intro' })}
                 >
                   Get the Exam Pass{EXAM_PASS_PRICE ? `, ${EXAM_PASS_PRICE}` : ''}
                 </a>
@@ -565,6 +568,7 @@ export default function MockExam() {
         ) : (
           <>
             <Link
+              onClick={() => trackEvent('mock_registration_clicked')}
               to={buildAuthRedirectPath('/register', '/mock-exam')}
               className="lm-btn lm-btn--primary lm-btn--block mock-exam-start"
             >
@@ -858,6 +862,21 @@ export default function MockExam() {
         </ol>
       </section>
 
+      <section className="mock-exam-panel" aria-label="Next steps">
+        <h2>What to practice next</h2>
+        <p>Pick a subject from your score breakdown and review the questions you missed.</p>
+        <Link to="/practice" onClick={() => trackEvent('mock_review_practice_clicked')}>Practice by subject for free →</Link>
+        {user && freeAttemptUsed && !isPassLoading && !hasPass && EXAM_PASS_ON_SALE && !returnedFromCheckout && (
+          <>
+            <p>Ready for another timed exam? The Exam Pass includes unlimited attempts for 90 days with one payment.</p>
+            <a className="lm-btn lm-btn--primary lm-btn--block"
+              href={buildExamPassCheckoutUrl(user.id, user.email)}
+              onClick={() => trackEvent('exam_pass_checkout_opened', { placement: 'exam_results' })}>
+              Get the Exam Pass{EXAM_PASS_PRICE ? ', ' + EXAM_PASS_PRICE : ''}
+            </a>
+          </>
+        )}
+      </section>
       <button type="button" className="lm-btn lm-btn--primary lm-btn--block" onClick={restart}>
         Done
       </button>

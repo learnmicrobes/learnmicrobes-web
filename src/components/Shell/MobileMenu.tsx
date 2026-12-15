@@ -1,3 +1,4 @@
+import { MicrobeAvatar } from '../MicrobeAvatar';
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -188,7 +189,7 @@ export default function MobileMenu({
         {user ? (
           <>
             <Link to="/account" className="lm-sheet-row" onClick={onClose}>
-              <FontAwesomeIcon icon={faUser} aria-hidden="true" />
+              <MicrobeAvatar />
               Your bench
             </Link>
             <button

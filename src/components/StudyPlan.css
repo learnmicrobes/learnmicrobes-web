@@ -1,0 +1,26 @@
+.planner {width:min(92%,810px);margin:auto;text-align:left;color:var(--ink);line-height:1.5}
+.planner h1 {margin:.55rem 0;font-size:clamp(1.65rem,4vw,2.1rem)}
+.planner h2 {margin:.4rem 0;font-size:1.24rem;line-height:1.25}
+.planner .plan-days {font-size:clamp(2rem,5vw,2.6rem);letter-spacing:-.04em}
+.planner section,.planner form {background:var(--surface);border:1px solid var(--notebook-rule);border-radius:16px;box-shadow:var(--notebook-card-shadow);padding:clamp(1rem,3vw,1.45rem);margin:1rem 0}
+.planner p,.planner small {color:var(--ink-muted);margin:.45rem 0;font-size:.92rem}
+.planner small {font-size:.8rem}
+.planner a:not(.lm-btn),.planner .plan-link{color:var(--accent-strong);font-weight:600}
+.planner .plan-link {border:none;background:none;font:inherit;cursor:pointer;padding:.6rem 0;margin-right:1rem;text-decoration:underline}
+.planner section .plan-link {float:right;margin:0;padding:0;font-size:.88rem}
+.planner label,.planner legend {display:block;font-weight:600;margin-top:1rem}
+.planner fieldset {border:0;padding:0;margin:1rem 0;min-width:0}
+.planner input:not([type=checkbox]),.planner select {display:block;box-sizing:border-box;min-width:0;width:100%;border-radius:9px;font:inherit;font-weight:400;color:inherit;background:var(--surface);padding:.65rem;border:1px solid var(--rule);margin-top:.35rem}
+.plan-toggle input {accent-color:var(--accent-fill);margin-right:.6rem}
+.plan-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin:1rem 0 .45rem;font-size:.8rem;color:var(--ink-muted)}
+.plan-week button,.plan-week b {display:grid;place-items:center;color:var(--ink);border:1px solid transparent;background:var(--surface-sunken);border-radius:10px;height:44px;padding:0;font:inherit}
+.plan-week b {margin:.25rem auto 0;width:min(100%,42px);height:auto;aspect-ratio:1;border-radius:50%;font-weight:600}
+.plan-week button {cursor:pointer}
+.plan-week .planned {border-color:var(--accent)}
+.plan-week [aria-current] b,.plan-week [aria-pressed=true] {background:var(--accent-fill);color:var(--accent-fill-ink)}
+.plan-week b.studied {background:#d4eee5;color:#175845}
+.planner .lm-btn {display:flex;justify-content:center;width:100%;margin-top:.9rem}
+@media(min-width:680px){.plan-pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.plan-pair section{margin:0}.planner form{max-width:550px}}
+.planner .plan-pair > section {border:1px solid var(--notebook-rule);border-radius:16px}
+.planner .lm-btn {box-sizing:border-box}
+.planner .plan-week [aria-current] b.studied {color:white;background:var(--accent-fill)}

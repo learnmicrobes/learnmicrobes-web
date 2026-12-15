@@ -982,3 +982,60 @@ body.dark-mode .account-password-recovery {
     block-size: 1.9rem;
   }
 }
+
+.account-page { overflow-wrap: anywhere; }
+.account-page .account-avatar { border-radius: 50%; background: #185862; color: white; }
+.study-tabs {
+  display: flex;
+  gap: clamp(12px, 3vw, 34px);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 22px;
+}
+.study-tabs button, .study-overview button {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  font: inherit;
+  font-size: .91rem;
+  font-weight: 600;
+  padding: 0;
+  min-height: 40px;
+  justify-self: start;
+}
+.study-tabs button { color: var(--ink-muted); border-bottom: 3px solid transparent; }
+.study-tabs button[aria-current], .study-tabs button:hover { border-color: var(--accent); color: var(--accent); }
+.study-overview .account-main-column { align-content: start; }
+.study-overview .account-card { gap: 10px; min-width: 0; }
+.study-overview h2 { font-size: 1.22rem; color: var(--ink); margin: 0; }
+.study-overview p { margin: 0; font-size: .94rem; color: var(--ink-muted); }
+.study-overview a { color: var(--accent); font-weight: 600; text-decoration: none; padding: 8px 0; }
+.study-overview a:hover, .study-overview button:hover { text-decoration: underline; }
+.study-overview .study-go {
+  background: #185862;
+  color: white;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  margin-top: 12px;
+}
+.study-access { background: linear-gradient(var(--accent-wash), var(--accent-wash)), var(--surface-card); }
+.study-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.study-result { border-top: 1px solid var(--rule); padding: 16px 0; }
+.study-result p { margin-top: 5px; }
+.study-result b { color: var(--accent); background: var(--accent-wash); padding: 8px; border-radius: var(--radius-sm); }
+@media (max-width: 760px) {
+  .study-tabs { justify-content: space-between; gap: 4px; margin-bottom: 16px; }
+  .study-tabs button { font-size: clamp(.8rem, 3.6vw, .95rem); }
+  .study-overview .account-card { padding: 16px; }
+  .study-result { padding: 10px 0; }
+  .account-page .account-hero h1 { font-size: 1.4rem; }
+}
+.account-page .account-card { margin-block: 0; min-width: 0; }
+.account-page .account-hero h1 { font-size: clamp(1.35rem, 3vw, 2rem); }
+.study-tabs button { border-radius: 0; }
+@media (max-width: 760px) {
+  .account-page { box-sizing: border-box; padding-inline: 16px; }
+  .account-page .account-hero { grid-template-columns: auto minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
+  .account-page .account-avatar { width: 46px; height: 46px; }
+}

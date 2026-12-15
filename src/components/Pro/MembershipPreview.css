@@ -1,0 +1,28 @@
+.lm-membership {width:min(100%,680px);margin:auto;text-align:left;color:var(--ink)}
+.lm-membership section,.case-offer {padding:clamp(1rem,4vw,2rem);background:var(--surface);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--notebook-card-shadow);margin:1rem 0}
+.lm-membership h1,.case-offer h1 {font-size:clamp(1.55rem,4vw,2.15rem);line-height:1.15;margin:.7rem 0}
+.lm-membership p,.case-offer p {line-height:1.55;color:var(--ink-muted)}
+.lm-membership table {width:100%;border-collapse:collapse;margin:1rem 0;font-size:clamp(.78rem,2vw,1rem)}
+.lm-membership th,.lm-membership td {padding:.85rem .25rem;border-bottom:1px solid var(--rule)}
+.lm-membership tr>*:last-child {color:var(--accent-strong);font-weight:700;background:var(--surface-sunken)}
+.lm-membership tr>*:not(:first-child){text-align:center}
+.lm-membership small,.case-offer small {display:block;color:var(--ink-muted);line-height:1.5}
+.lm-membership .membership-cta,.case-offer .membership-cta {display:block;text-align:center;margin:1rem 0;background:var(--accent-fill);color:var(--accent-fill-ink);padding:.95rem .65rem;border:0;border-radius:11px;width:100%;box-sizing:border-box;cursor:pointer;font:inherit;font-weight:650;text-decoration:none}
+.membership-reset {background:transparent;border:0;font:inherit;cursor:pointer;color:var(--accent-strong);padding:.75rem 0;text-decoration:underline}
+.case-offer {max-width:650px;margin:1rem auto}
+.case-offer .case-kicker {display:block;margin-top:1.2rem}
+.case-offer aside {padding:1rem;background:var(--surface-sunken);border-radius:12px;line-height:1.5}
+.case-access {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:1rem;font-size:var(--text-sm);color:var(--accent-strong)}
+.case-access a {font-weight:650}
+.case-action small svg {margin-right:.3rem}
+.case-library .pilot-switch button {padding:.5rem .25rem}
+.case-access a,.lm-membership > a {color:var(--accent-strong);font-weight:650;text-underline-offset:3px}
+@media(max-width:640px){
+  .case-library .case-access,.case-library .pilot-switch {width:auto;margin-inline:1rem}
+  .case-library .case-access {gap:.6rem}
+  .case-library .case-access strong {font-size:.85rem}
+  .case-library .case-access a {font-size:.85rem}
+  .lm-membership > a {margin-left:1rem}
+  .case-offer,.lm-membership section {margin-inline:.75rem}
+  .lm-membership table {font-size:.84rem}
+}

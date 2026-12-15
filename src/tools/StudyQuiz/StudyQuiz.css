@@ -1907,3 +1907,18 @@ body.dark-mode .study-quiz-feedback.correct {
   border-color: rgba(79, 143, 103, 0.4);
   background: rgba(79, 143, 103, 0.14);
 }
+.lm-starter {max-width:680px;margin:auto;text-align:left;color:var(--ink);padding:0 .8rem;line-height:1.5}
+.lm-starter section {padding:clamp(1rem,3vw,2rem);margin-top:1rem}
+.lm-starter h1 {font-size:clamp(1.18rem,3vw,1.6rem);line-height:1.32;margin:1rem 0}
+.lm-starter a:not(.lm-btn),.lm-starter small {color:var(--accent-strong)}
+.starter-track {display:flex;gap:.4rem;margin-top:.9rem}
+.starter-track span {height:5px;background:var(--rule);flex:1;border-radius:8px}
+.starter-track .filled {background:var(--accent-fill)}
+.starter-choice {display:flex;align-items:center;text-align:left;gap:.8rem;padding:.9rem;width:100%;border:1px solid var(--rule);border-radius:12px;background:var(--surface);font:inherit;color:inherit;margin-bottom:.7rem;cursor:pointer}
+.starter-choice b {color:var(--accent-strong)}
+.starter-choice.right {border-color:#29916f;background:#29916f15}
+.starter-choice.wrong {border-color:#b75542}
+.lm-starter details {border-bottom:1px solid var(--rule);padding:.85rem 0}
+.lm-starter summary {font-weight:600;cursor:pointer}
+.lm-starter .lm-btn {display:flex;width:100%;margin-top:1rem;justify-content:center;box-sizing:border-box}
+.starter-feedback {padding:1rem;background:var(--surface-sunken);border-radius:12px;scroll-margin:90px 0 40px}

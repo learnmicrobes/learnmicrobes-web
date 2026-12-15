@@ -1,3 +1,4 @@
+import { PlanShortcut } from './components/PlanShortcut';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -49,45 +50,43 @@ type HomeTask = {
   cta: string;
   path: string;
   /** Our own drawn artwork in public/home-tasks. */
-  image?: string;
-  /** Text tile used instead of an image (no exam-board logos). */
-  badge?: string;
+  image: string;
 };
 
 const homeTasks: HomeTask[] = [
   {
-    badge: 'M(ASCP)',
-    title: 'Study for the M(ASCP) exam',
-    cta: 'Open ASCP prep',
-    path: '/ascp-microbiology-review'
-  },
-  {
     image: '/home-tasks/practice.webp',
-    title: 'Test what I remember',
+    title: 'Practice by subject',
     cta: 'Open practice',
     path: '/practice'
   },
   {
-    image: '/home-tasks/bench-tests.webp',
-    title: 'Read a bench test result',
-    cta: 'Open bench tests',
-    path: '/biochemical-tests'
-  },
-  {
-    image: '/home-tasks/atlas.webp',
-    title: 'See what it looks like',
-    cta: 'Open the atlas',
-    path: '/visuals'
+    image: '/home-tasks/ascp-prep.svg',
+    title: 'Prepare for M(ASCP)',
+    cta: 'Open ASCP prep',
+    path: '/ascp-microbiology-review'
   },
   {
     image: '/home-tasks/learn.webp',
-    title: 'Learn a topic from scratch',
+    title: 'Learn the fundamentals',
     cta: 'Open the learn hub',
     path: '/learn'
   },
   {
+    image: '/home-tasks/atlas.webp',
+    title: 'Explore the Visual Atlas',
+    cta: 'Open the atlas',
+    path: '/visuals'
+  },
+  {
+    image: '/home-tasks/bench-tests.webp',
+    title: 'Interpret a lab test',
+    cta: 'Open bench tests',
+    path: '/biochemical-tests'
+  },
+  {
     image: '/home-tasks/unknown-isolate.webp',
-    title: 'Identify an unknown isolate',
+    title: 'Work through an unknown',
     cta: 'Open the workup',
     path: '/unknown-isolate-workup'
   }
@@ -97,7 +96,7 @@ const homeTasks: HomeTask[] = [
 // nears the viewport (see isFeaturedNear), never with the home shell itself.
 const FeaturedBenchVisual = lazy(() => import('./components/Home/FeaturedBenchVisual'));
 
-type HomeQuizProgress = { answered: number; streak: number; bestStreak: number };
+type HomeQuizProgress = { starter?: number; answered: number; streak: number; bestStreak: number };
 
 // Reads the same keys StudyQuiz writes, without importing StudyQuiz (and with it
 // the question bank) into the app shell.
@@ -113,6 +112,7 @@ const readHomeQuizProgress = (): HomeQuizProgress => {
     };
 
     return {
+      starter: JSON.parse(localStorage.getItem('lm.starter.v1') || '[]')?.length ?? 0,
       answered,
       streak: readCount('learnmicrobes_study_quiz_streak'),
       bestStreak: readCount('learnmicrobes_study_quiz_best_streak')
@@ -124,6 +124,18 @@ const readHomeQuizProgress = (): HomeQuizProgress => {
 
 export default function App() {
   const location = useLocation();
+  const lastLanding = useRef('');
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const source = params.get('utm_source');
+    const content = params.get('utm_content');
+    const key = location.pathname + location.search;
+    if (params.get('utm_campaign') !== 'lm_review_week1' || !source ||
+      !['facebook','instagram','tiktok'].includes(source) ||
+      !content || !/^day[1-7]$/.test(content) || lastLanding.current === key) return;
+    lastLanding.current = key;
+    trackEvent('review_week_landing', { channel: source, creative: content });
+  }, [location.pathname, location.search]);
   const navigate = useNavigate();
   const { user } = useAuth();
   const [isMobile, setIsMobile] = useState(false);
@@ -136,6 +148,8 @@ export default function App() {
     return Number.isFinite(dismissedAt) && dismissedAt > 0
       && Date.now() - dismissedAt < HOME_SCREEN_HINT_QUIET_MS;
   });
+  // The starter results already offer registration. Keep the floating prompt off quiz controls.
+  const isStarterQuiz = location.pathname === '/study-quiz' && new URLSearchParams(location.search).get('starter') === '1';
   const [showDepthNudge, setShowDepthNudge] = useState(false);
   const [isNudgeDismissed, setIsNudgeDismissed] = useState(
     () => sessionStorage.getItem('lm_nudge_dismissed') === 'true'
@@ -764,7 +778,7 @@ export default function App() {
                 <span className="lm-kicker">Clinical microbiology &amp; ASCP review</span>
                 <h1 id="home-title">Learn the bench, not the list.</h1>
                 <p>
-                  Learn clinical microbiology the way the bench actually thinks: follow Gram stain, colony clues, media, key tests, and the next safest step.
+                  Practice clinical microbiology with short quizzes, real lab images and timed mock exams.
                 </p>
                 <div className="home-hero-actions">
                   {user ? (
@@ -776,12 +790,11 @@ export default function App() {
                     </Link>
                   ) : (
                     <>
-                      <Link className="lm-btn lm-btn--primary" to="/study-quiz">
-                        Try practice questions
+                      <Link className="lm-btn lm-btn--primary" to={homeQuizProgress.answered ? '/study-quiz' : '/study-quiz?starter=1'}>
+                        {homeQuizProgress.answered ? 'Continue practice' : homeQuizProgress.starter === 5 ? 'Review my 5 answers' : homeQuizProgress.starter ? 'Resume quick practice' : 'Try 5 free questions'}
                       </Link>
-                      <button type="button" className="lm-btn lm-btn--secondary" onClick={() => handleCreateAccountClick('home_hero')}>
-                        Create free account
-                      </button>
+                      <Link className="lm-btn lm-btn--secondary" to="/mock-exam">Take a free mock exam</Link>
+                      <small className="home-access-note">Practice as a guest · Free account for the mock exam</small>
                     </>
                   )}
                 </div>
@@ -858,6 +871,7 @@ export default function App() {
               </div>
             </section>
 
+            <PlanShortcut />
             <section className="home-tasks" aria-labelledby="home-tasks-title">
               <h2 id="home-tasks-title" className="lm-kicker home-tasks-title">What are you trying to do?</h2>
               <div className="home-task-grid">
@@ -868,11 +882,7 @@ export default function App() {
                     className="home-task"
                     onClick={() => trackEvent('tool_opened', { location: 'home_tool_card', tool_name: task.title, path: task.path })}
                   >
-                    {task.image ? (
-                      <img className="home-task-art" src={task.image} alt="" width={120} height={75} loading="lazy" decoding="async" />
-                    ) : (
-                      <span className="home-task-art home-task-art--badge" aria-hidden="true">{task.badge}</span>
-                    )}
+                    <img className="home-task-art" src={task.image} alt="" width={120} height={75} loading="lazy" decoding="async" />
                     <span className="home-task-copy">
                       <strong>{task.title}</strong>
                     </span>
@@ -948,9 +958,9 @@ export default function App() {
                 <div className="home-account-panel lm-panel">
                   <div className="home-account-copy">
                     <span className="lm-kicker">Free to use</span>
-                    <h2 id="home-account-title">Start free. Learn the patterns.</h2>
+                    <h2 id="home-account-title">Keep your quiz history</h2>
                     <p>
-                      Free to start. Try the quiz, roadmaps, and workups without an account, then create one to keep going and save your history.
+                      Answer 15 questions as a guest. A free account lets you keep practicing, review misses and take one timed mock exam.
                     </p>
                   </div>
                   <div className="home-free-actions">
@@ -1024,7 +1034,7 @@ export default function App() {
       >
         Send feedback
       </button>
-      {showDepthNudge && !isNudgeDismissed && !user && (
+      {showDepthNudge && !isStarterQuiz && !isNudgeDismissed && !user && (
         <div className="depth-nudge" role="status" aria-live="polite">
           <div className="depth-nudge-inner">
             <span>Sign in to save your quiz history, Learn progress, and bookmarks.</span>

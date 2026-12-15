@@ -1,5 +1,6 @@
+import { logStudy } from '../../utils/studyPlan';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   faArrowRight,
   faCheckCircle,
@@ -976,6 +977,7 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
       return;
     }
 
+    logStudy(currentQuestion.id, currentQuestion.category, choice === currentQuestion.answer);
     const isNewGuestAnswer = !user && !answeredIds.includes(currentQuestion.id);
     shouldRevealFeedback.current = true;
     setSelectedAnswer(choice);
@@ -1492,16 +1494,6 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
             <button
               type="button"
               className="study-quiz-guest-modal-secondary"
-              onClick={() => {
-                trackEvent('gate_cta_pro_clicked', { gate: 'quiz_gate' });
-                navigate('/pro');
-              }}
-            >
-              Get notified about Pro
-            </button>
-            <button
-              type="button"
-              className="study-quiz-guest-modal-secondary"
               onClick={() => setIsGuestLimitModalOpen(false)}
             >
               Keep reviewing this question
@@ -1664,4 +1656,95 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
   );
 };
 
-export default StudyQuiz;
+const starterIds = [
+  'mycology-012-dermatophytes-superficial-tissue',
+  'parasitology-093-nit-versus-hair-cast',
+  'bacteriology-191-mycoplasma-no-cell-wall',
+  'mycobacteriology-013-acid-fast-cell-wall',
+  'postanalytic-001-interim-report-purpose'
+];
+const starterKey = 'lm.starter.v1';
+const starterQuestions = starterIds.map((id, i) => {
+  const q = questionBank.find(item => item.id === id && item.status === 'published');
+  if (!q) return null;
+  const offset = [2, 1, 3, 0, 2][i] % q.choices.length;
+  return { ...q, choices: [...q.choices.slice(offset), ...q.choices.slice(0, offset)] };
+}).filter((q): q is NonNullable<typeof q> => !!q);
+
+function StarterRound() {
+  const { user } = useAuth();
+  const [picks, setPicks] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(starterKey) || '[]');
+      if (Array.isArray(saved) && saved.every((v, i) => starterQuestions[i]?.choices.includes(v))) return saved;
+    } catch { /* Fresh round */ }
+    return [];
+  });
+  const [index, setIndex] = useState(picks.length);
+  const [remaining, setRemaining] = useState(() => Math.max(0, GUEST_QUIZ_QUESTION_LIMIT -
+    Math.max(getSavedNumber(GUEST_QUIZ_COUNT_STORAGE_KEY), getSavedQuizState()?.answeredIds?.length ?? 0)));
+  const question = starterQuestions[index];
+  const chosen = picks[index];
+  const done = index === starterQuestions.length;
+  const blocked = !user && !remaining && !chosen;
+  const missed = starterQuestions.filter((q, i) => picks[i] && picks[i] !== q.answer);
+  const category = missed.length ? benchAreaKey[missed[0].area] : 'all';
+  const score = picks.length - missed.length;
+  const feedback = useRef<HTMLDivElement>(null);
+  function answer(choice: string) {
+    if (chosen || blocked) return;
+    logStudy(question.id, benchAreaKey[question.area], choice === question.answer);
+    const next = [...picks, choice];
+    setPicks(next);
+    if (!user) setRemaining(remaining - 1);
+    try {
+      localStorage.setItem(starterKey, JSON.stringify(next));
+      if (!user) localStorage.setItem(GUEST_QUIZ_COUNT_STORAGE_KEY, String(GUEST_QUIZ_QUESTION_LIMIT - remaining + 1));
+    } catch { /* Keep this tab usable. */ }
+    if (index === 0) trackEvent('starter_first_answer');
+    if (next.length === starterQuestions.length) trackEvent('starter_completed');
+    requestAnimationFrame(() => feedback.current?.scrollIntoView({block:'nearest'}));
+  }
+  return <main className="lm-starter">
+    <Link to="/practice">← Practice by subject</Link>
+    <section className="lm-panel">
+      <span className="lm-kicker">Quick practice · Beginner</span>
+      <div className="starter-track" aria-hidden="true">{starterIds.map((id,i) =>
+        <span key={id} className={i < picks.length ? 'filled' : ''} />)}</div>
+      {done || blocked ? <>
+        <h1>{done ? 'You scored ' + score + ' out of 5' : 'You’ve used your 15 guest questions'}</h1>
+        {done && <p>{missed.length ? 'Start your review with ' + missed[0].topic + '.' : 'All five correct. Try a mixed intermediate set next.'}</p>}
+        {picks.map((pick,i) => {
+          const q = starterQuestions[i];
+          return <details key={q.id}>
+            <summary>{pick === q.answer ? '✓ Correct' : 'Review'} · {categoryLabels[benchAreaKey[q.area]]}</summary>
+            <p>{q.prompt}</p><p>Your answer · {pick}</p><strong>Correct answer · {q.answer}</strong><p>{q.explanation}</p>
+          </details>;
+        })}
+        {done && <Link className="plan-shortcut" to="/study-plan">Set your exam countdown →</Link>}
+        {!user && <Link className="lm-btn lm-btn--primary" onClick={() => trackEvent('starter_registration_clicked')} to={buildAuthRedirectPath('/register', '/study-quiz?starter=1')}>Create a free account</Link>}
+        {!blocked && <Link className="lm-btn lm-btn--secondary" onClick={() => trackEvent('starter_continue_clicked')} to={'/study-quiz?category=' + category + '&difficulty=' + (missed.length ? 'beginner' : 'intermediate')}>
+          {missed.length ? 'Practice ' + categoryLabels[category] : 'Try intermediate questions'}</Link>}
+        {!user && <p>{remaining} guest questions left. <Link to={buildAuthRedirectPath('/login', '/study-quiz?starter=1')}>Sign in</Link></p>}
+      </> : <>
+        <p>Question {index + 1} of 5 · {categoryLabels[benchAreaKey[question.area]]}</p>
+        <h1>{question.prompt}</h1>
+        {question.choices.map((choice,i) => <button key={choice} className={'starter-choice ' + (chosen && choice === question.answer ? 'right' : chosen === choice ? 'wrong' : '')}
+          disabled={!!chosen} onClick={() => answer(choice)}><b>{String.fromCharCode(65+i)}</b>{choice}</button>)}
+        {!chosen && !user && <small>{remaining} guest questions left, including this one.</small>}
+        {chosen && <div ref={feedback} className="starter-feedback">
+          <strong>{chosen === question.answer ? 'Correct' : 'Correct answer · ' + question.answer}</strong>
+          <p>{question.explanation}</p>
+          <button className="lm-btn lm-btn--primary" onClick={() => { setIndex(index + 1); window.scrollTo(0,0); }}>
+            {index === 4 ? 'See my results' : !user && !remaining ? 'Review my answers' : 'Next question'} →</button>
+        </div>}
+      </>}
+    </section>
+  </main>;
+}
+
+export default function QuizEntry(props: StudyQuizProps) {
+  const location = useLocation();
+  return !props.embedded && new URLSearchParams(location.search).get('starter') === '1' && starterQuestions.length === starterIds.length
+    ? <StarterRound /> : <StudyQuiz {...props} />;
+}

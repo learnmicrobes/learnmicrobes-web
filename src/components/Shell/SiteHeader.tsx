@@ -1,3 +1,4 @@
+import { MicrobeAvatar } from '../MicrobeAvatar';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -6,8 +7,7 @@ import {
   faChevronDown,
   faMoon,
   faRightFromBracket,
-  faSun,
-  faUser
+  faSun
 } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../context/AuthContext';
 import brandMark from '../../assets/brand-mark-knockout.svg';
@@ -17,7 +17,6 @@ import HeaderSearch from './HeaderSearch';
 import MobileMenu from './MobileMenu';
 import {
   getDisplayName,
-  getInitials,
   getNavSection,
   learnGroups,
   type ToolGroup
@@ -246,7 +245,7 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
                 aria-haspopup="menu"
                 aria-label="Open account menu"
               >
-                <span className="lm-avatar" aria-hidden="true">{getInitials(displayName)}</span>
+                <span className="lm-avatar" aria-hidden="true"><MicrobeAvatar /></span>
                 <span className="lm-account-name">{displayName}</span>
               </button>
               {isAccountOpen && (
@@ -256,7 +255,7 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
                     <strong>{user.email ?? displayName}</strong>
                   </div>
                   <Link to="/account" role="menuitem">
-                    <FontAwesomeIcon icon={faUser} aria-hidden="true" />
+                    <MicrobeAvatar />
                     Your bench
                   </Link>
                   <button type="button" role="menuitem" onClick={handleSignOut}>

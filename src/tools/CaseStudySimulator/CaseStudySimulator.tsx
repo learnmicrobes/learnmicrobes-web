@@ -1,7 +1,9 @@
-import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { logStudy } from '../../utils/studyPlan';
+import React, { useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
+  faLock,
   faArrowRight,
   faCheckCircle,
   faCircleQuestion,
@@ -11,10 +13,13 @@ import {
   faXmarkCircle
 } from '@fortawesome/free-solid-svg-icons';
 import {
-  caseStudies,
+  type CaseImage,
   type CaseDifficulty,
   type CaseStudy
 } from '../../data/caseStudies';
+import { previewEnabled, freeCase, catalog, freeCount, earlierAccess, useDemo } from '../../components/Pro/MembershipPreview';
+import { useExamPass } from '../../hooks/useExamPass';
+import { pilotReading } from '../../data/pilotCases';
 import { trackEvent } from '../../utils/analytics';
 import { subjectStainClass } from '../../data/subjectStains';
 import { benchAreaKey, benchAreaLabel, benchAreaOrder } from '../../data/benchAreas';
@@ -82,6 +87,70 @@ const orderChoices = <T extends { correct: boolean }>(choices: T[], target: numb
 // above it. The DPDx malaria frames are 300px; the India ink frame is 700.
 const COMPACT_IMAGE_WIDTH = 480;
 
+function CasePhoto({ image }: { image: CaseImage }) {
+  const viewer = useRef<HTMLDialogElement>(null);
+  const field = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+
+  function resize(next: number) {
+    const box = field.current;
+    if (!box) return;
+    const x = (box.scrollLeft + box.clientWidth / 2) / box.scrollWidth;
+    const y = (box.scrollTop + box.clientHeight / 2) / box.scrollHeight;
+    setZoom(next);
+    requestAnimationFrame(() => {
+      box.scrollLeft = x * box.scrollWidth - box.clientWidth / 2;
+      box.scrollTop = y * box.scrollHeight - box.clientHeight / 2;
+    });
+  }
+
+  return <>
+    <figure
+      className={`case-image${
+        image.width < COMPACT_IMAGE_WIDTH ? ' case-image--compact' : ''
+      }`}
+    >
+      <button type="button" className="case-open-photo" aria-label="Enlarge photograph" onClick={() => viewer.current?.showModal()}>
+      <img
+        src={image.src}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        loading="lazy"
+        decoding="async"
+      />
+        <span>⤢ Enlarge</span>
+      </button>
+      <figcaption>
+        <p>{image.caption}</p>
+        <span className="case-image-credit">
+          {image.credit} | {image.license} |{' '}
+          <a
+            href={image.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Original
+          </a>
+        </span>
+      </figcaption>
+    </figure>
+    <dialog ref={viewer} className="case-viewer" aria-label="Photograph viewer" onClose={() => setZoom(1)}>
+      <div className="case-viewer-bar">
+        <button type="button" disabled={zoom === 1} aria-label="Zoom out" onClick={() => resize(zoom - 1)}>−</button>
+        <output>{zoom}×</output>
+        <button type="button" disabled={zoom === 3} aria-label="Zoom in" onClick={() => resize(zoom + 1)}>+</button>
+        <button type="button" onClick={() => viewer.current?.close()}>Close</button>
+      </div>
+      <div className="case-field" ref={field} tabIndex={0} role="region" aria-label="Scrollable photograph">
+        <img src={image.src} alt={image.alt} style={{width: zoom * 100 + '%'}} />
+      </div>
+      <p>{image.caption}</p>
+      <small>{image.credit} · {image.license}</small>
+    </dialog>
+  </>;
+}
+
 const difficultyOrder: CaseDifficulty[] = ['beginner', 'intermediate', 'advanced'];
 
 const difficultyLabels: Record<CaseDifficulty, string> = {
@@ -101,11 +170,61 @@ type StageAnswer = {
   correct: boolean;
 };
 
+
+type Bookmark = { scores?: number[]; index: number; choices: string[]; completed: boolean };
+type Library = Record<string, Bookmark>;
+
+const storageKey = 'lm.caseLibrary.v1';
+
+function readLibrary(): Library {
+  const library: Library = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    for (const item of catalog) {
+      const entry: Bookmark = raw?.[item.id];
+      if (!entry || !Array.isArray(entry.choices) || !Number.isInteger(entry.index)
+        || entry.index < 0 || entry.index > item.stages.length
+        || entry.choices.length < entry.index || entry.choices.length > entry.index + 1
+        || !entry.choices.every((id, i) => item.stages[i]?.choices.some(c => c.id === id))) continue;
+      const scores = Array.isArray(entry.scores)
+        ? entry.scores.filter(score => Number.isInteger(score) && score >= 0 && score <= item.stages.length) : [];
+      if (!scores.length && entry.index === item.stages.length) {
+        scores.push(entry.choices.filter((id, i) => item.stages[i].choices.some(c => c.id === id && c.correct)).length);
+      }
+      library[item.id] = { ...entry, scores };
+    }
+  } catch { /* Storage can be unavailable in private browsing. */ }
+  return library;
+}
+
 export default function CaseStudySimulator() {
+  return previewEnabled ? <PassLibrary /> : <CaseLibrary paid={false} />;
+}
+
+function PassLibrary() {
+  const { activeUntil, isLoading } = useExamPass();
+  if (isLoading) return <p>Checking your pass…</p>;
+  return <CaseLibrary paid={!!activeUntil} />;
+}
+
+function CaseLibrary({ paid }: { paid: boolean }) {
+  const [params, setParams] = useSearchParams();
+  const {member, change} = useDemo();
+  const [prior] = useState(earlierAccess);
+  const pro = previewEnabled && (member || paid);
+  const canOpen = (item: CaseStudy) => pro || freeCase(item.id) || prior.has(item.id);
+  const [offer, setOffer] = useState<CaseStudy | null>(null);
+  const [tier, setTier] = useState('All');
+  const [library, setLibrary] = useState(readLibrary);
+  const requested = catalog.find(item => item.id === params.get('start') && canOpen(item) && previewEnabled);
+  const bookmark = requested ? library[requested.id] : undefined;
+  const resumeAt = requested && bookmark && bookmark.index < requested.stages.length ? bookmark : undefined;
   const [difficulty, setDifficulty] = useState<CaseDifficulty | 'all'>('all');
-  const [activeCase, setActiveCase] = useState<CaseStudy | null>(null);
-  const [stageIndex, setStageIndex] = useState(0);
-  const [answers, setAnswers] = useState<StageAnswer[]>([]);
+  const [activeCase, setActiveCase] = useState<CaseStudy | null>(requested ?? null);
+  const [stageIndex, setStageIndex] = useState(resumeAt?.index ?? 0);
+  const [answers, setAnswers] = useState<StageAnswer[]>(() => resumeAt?.choices.map((choiceId, i) => ({
+    choiceId, correct: !!requested?.stages[i].choices.find(c => c.id === choiceId)?.correct
+  })) ?? []);
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
 
   // Bench order, then difficulty - the same order the Practice page drills in.
@@ -115,38 +234,74 @@ export default function CaseStudySimulator() {
   // Case numbers come from that full order, before any filter, so "Case 7" is
   // the same case whichever difficulty is showing.
   const numberedCases = useMemo(() => (
-    [...caseStudies]
+    [...catalog]
       .sort((first, second) => (
-        benchAreaOrder.indexOf(first.area) - benchAreaOrder.indexOf(second.area)
+        Number(freeCase(second.id)) - Number(freeCase(first.id)) || benchAreaOrder.indexOf(first.area) - benchAreaOrder.indexOf(second.area)
         || difficultyOrder.indexOf(first.difficulty) - difficultyOrder.indexOf(second.difficulty)
       ))
       .map((item, index) => ({ item, number: index + 1 }))
   ), []);
 
-  const visibleCases = useMemo(() => (
-    difficulty === 'all'
-      ? numberedCases
-      : numberedCases.filter(({ item }) => item.difficulty === difficulty)
-  ), [difficulty, numberedCases]);
 
-  // One section per bench area, in bench order, beginner to advanced inside
-  // each. An area with nothing at the chosen difficulty is left out.
-  const caseGroups = useMemo(() => (
-    benchAreaOrder
-      .map((area) => ({ area, cases: visibleCases.filter(({ item }) => item.area === area) }))
-      .filter((group) => group.cases.length > 0)
-  ), [visibleCases]);
+  const collection = catalog;
+  const [subject, setSubject] = useState('all');
+  const [photos, setPhotos] = useState(false);
+  const [saved, setSaved] = useState(true);
+  const visibleCases = numberedCases.filter(({item}) =>
+    (tier === 'All' || (tier === 'Free' ? freeCase(item.id) : !freeCase(item.id))) &&
+    (difficulty === 'all' || difficulty === item.difficulty)
+    && (subject === 'all' || subject === item.area)
+    && (!photos || item.stages.some(stage => stage.image))
+  );
 
-  const startCase = (caseStudy: CaseStudy) => {
-    trackEvent('case_study_started', { caseId: caseStudy.id, difficulty: caseStudy.difficulty });
+  function saveStep(index: number, responses: StageAnswer[]) {
+    if (!activeCase) return;
+    const id = activeCase.id;
+    const entry = {
+      index,
+      choices: responses.map(answer => answer.choiceId),
+      scores: [
+        ...(library[id]?.scores ?? []),
+        ...(index === activeCase.stages.length ? [responses.filter(answer => answer.correct).length] : [])
+      ].slice(-20),
+      completed: index === activeCase.stages.length || !!library[id]?.completed
+    };
+    const next = { ...library, ...readLibrary(), [id]: entry };
+    setLibrary(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      setSaved(true);
+    } catch { setSaved(false); }
+  }
+
+  const completed = collection.filter(item => library[item.id]?.scores?.length);
+  const latest = (item: CaseStudy) => {
+    const scores = library[item.id]?.scores ?? [];
+    return scores[scores.length - 1] ?? 0;
+  };
+  const latestTotal = completed.reduce((n, item) => n + latest(item), 0);
+  const possible = completed.reduce((n, item) => n + item.stages.length, 0);
+
+  const startCase = (caseStudy: CaseStudy, bookmark?: Bookmark) => {
+    if (!canOpen(caseStudy)) {
+      setOffer(caseStudy);
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (!bookmark) trackEvent('case_study_started', { caseId: caseStudy.id, difficulty: caseStudy.difficulty });
     setActiveCase(caseStudy);
-    setStageIndex(0);
-    setAnswers([]);
-    setSelectedChoice(null);
+    const index = bookmark?.index ?? 0;
+    setStageIndex(index);
+    setAnswers(bookmark?.choices.map((choiceId, i) => ({
+      choiceId, correct: !!caseStudy.stages[i].choices.find(c => c.id === choiceId)?.correct
+    })) ?? []);
+    setSelectedChoice(bookmark?.choices[index] ?? null);
     window.scrollTo(0, 0);
   };
 
   const exitCase = () => {
+    window.scrollTo(0, 0);
+    if (params.has('start')) setParams({}, {replace: true});
     setActiveCase(null);
     setStageIndex(0);
     setAnswers([]);
@@ -172,11 +327,15 @@ export default function CaseStudySimulator() {
     }
 
     setSelectedChoice(choiceId);
-    setAnswers((current) => {
-      const next = [...current];
-      next[stageIndex] = { choiceId, correct: choice.correct };
-      return next;
+    requestAnimationFrame(() => {
+      const feedback = document.querySelector<HTMLElement>('.case-runner .case-feedback');
+      feedback?.focus({ preventScroll: true });
+      feedback?.scrollIntoView({ block: 'nearest' });
     });
+    if (activeCase) logStudy(activeCase.id + '/' + currentStage.id, benchAreaKey[activeCase.area], choice.correct);
+    const next = [...answers, { choiceId, correct: choice.correct }];
+    setAnswers(next);
+    saveStep(stageIndex, next);
 
     trackEvent('case_study_answered', {
       caseId: activeCase?.id ?? '',
@@ -186,6 +345,8 @@ export default function CaseStudySimulator() {
   };
 
   const advance = () => {
+    if (activeCase && stageIndex + 1 === activeCase.stages.length) trackEvent('case_study_completed');
+    saveStep(stageIndex + 1, answers);
     setSelectedChoice(null);
     setStageIndex((current) => current + 1);
     window.scrollTo(0, 0);
@@ -193,22 +354,63 @@ export default function CaseStudySimulator() {
 
   const correctCount = answers.filter((item) => item?.correct).length;
 
+  if (offer) return (
+    <main className="case-page">
+      <section className="case-offer">
+        <button className="case-exit" onClick={() => setOffer(null)}>← Case library</button>
+        <span className="case-kicker"><FontAwesomeIcon icon={faLock} /> Pro · Case preview</span>
+        <h1>{offer.title}</h1>
+        <small>{difficultyLabels[offer.difficulty]} · {offer.stages.length} decisions</small>
+        <h2>Case introduction</h2>
+        <p>{offer.presentation}</p>
+        <aside><strong>Continue with Pro</strong><br />Explore all {catalog.length} cases and repeat mock exams for 90 days.</aside>
+        <Link className="membership-cta" to={'/pro?case=' + encodeURIComponent(offer.id)}>Compare Free and Pro →</Link>
+        <button className="membership-reset" onClick={() => {
+          setOffer(null); setTier('Free'); setDifficulty('all'); setSubject('all'); setPhotos(false);
+        }}>Browse {freeCount} free cases</button>
+      </section>
+    </main>
+  );
+
   // ---- Case picker ----
   if (!activeCase) {
+    const completedCount = collection.filter(c => library[c.id]?.completed).length;
     return (
-      <main className="case-page">
-        <section className="case-hero" aria-labelledby="case-title">
-          <span className="case-kicker">Case Studies</span>
-          <h1 id="case-title">Work a case the way the bench does.</h1>
-          <p>
-            Start from the specimen, read what comes back at each step, and choose the next move.
-            Every answer explains itself, including the wrong ones.
-          </p>
-        </section>
 
-        <section className="case-picker" aria-labelledby="case-picker-title">
+      <main className="case-page case-library">
+        <section className="case-hero" aria-labelledby="case-title">
+          <div>
+            <Link className="case-kicker" to="/practice">← Review</Link>
+            <h1 id="case-title">Clinical case studies</h1>
+            <p>Follow a patient story, make decisions and see why each answer matters.</p>
+          </div>
+          <div className="case-meter">
+            <strong>{completedCount} of {collection.length} completed</strong>
+            <progress max={collection.length} value={completedCount} aria-label="Cases completed" />
+            {possible > 0 && <small>Latest scores · {latestTotal}/{possible} decisions correct</small>}
+            <small>{saved ? 'Progress on this browser' : 'Progress available only until reload'}</small>
+          </div>
+        </section>
+        {previewEnabled && <>
+          <div className="case-access">
+            <strong>{pro ? 'Pro · All cases unlocked' : freeCount + ' free · ' + (catalog.length - freeCount) + ' additional cases with Pro'}</strong>
+            {member ? <button className="membership-reset" onClick={() => change(false)}>End simulation</button> :
+              <Link to="/pro">{paid ? 'My pass' : 'Compare plans →'}</Link>}
+          </div>
+          <div className="case-difficulty pilot-switch" role="group" aria-label="Case access">
+            {['All','Free','Pro'].map(value => (
+              <button type="button" key={value} aria-pressed={tier === value}
+                className={tier === value ? 'active' : ''} onClick={() => setTier(value)}>{value}</button>
+            ))}
+          </div>
+        </>}
+        <section aria-label="Case library">
           <div className="case-picker-heading">
-            <h2 id="case-picker-title">Choose a clinical case</h2>
+            <select aria-label="Subject" value={subject} onChange={e => setSubject(e.target.value)}>
+              <option value="all">All subjects</option>
+              {benchAreaOrder.filter(area => collection.some(c => c.area === area)).map(area =>
+                <option key={area} value={area}>{previewEnabled && area === 'postanalytic-procedures' ? 'Lab operations' : benchAreaLabel[area]}</option>)}
+            </select>
             <div className="case-difficulty" role="group" aria-label="Filter cases by difficulty">
               <button
                 type="button"
@@ -225,42 +427,49 @@ export default function CaseStudySimulator() {
                   className={difficulty === level ? 'active' : ''}
                   onClick={() => setDifficulty(level)}
                   aria-pressed={difficulty === level}
-                  title={difficultyDescriptions[level]}
+                  title={previewEnabled ? undefined : difficultyDescriptions[level]}
                 >
                   {difficultyLabels[level]}
                 </button>
               ))}
             </div>
+
+            <label><input type="checkbox" checked={photos} onChange={e => setPhotos(e.target.checked)} /> With photos</label>
           </div>
-
-          {difficulty !== 'all' && (
-            <p className="case-difficulty-note">{difficultyDescriptions[difficulty]}</p>
-          )}
-
-          {caseGroups.map(({ area, cases }) => (
-            <div className="case-group" key={area} role="group" aria-labelledby={`case-group-${area}`}>
-              <h3 id={`case-group-${area}`}>
-                {benchAreaLabel[area]}
-              </h3>
-              <div className="case-grid">
-                {cases.map(({ item, number }) => (
-                  <button
-                    type="button"
-                    className="case-card"
-                    key={item.id}
-                    onClick={() => startCase(item)}
-                    aria-label={`Case ${number}: ${item.title}. ${difficultyLabels[item.difficulty]}, ${item.stages.length} steps.`}
-                  >
-                    <span className="case-card-number">Case {number}</span>
-                    <strong>{item.title}</strong>
-                    <span className="case-card-meta">
-                      {difficultyLabels[item.difficulty]} · {item.stages.length} steps
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+          <div className="case-summary">
+            <strong aria-live="polite">{visibleCases.length} {visibleCases.length === 1 ? 'case' : 'cases'}</strong>
+            {(tier !== 'All' || photos || subject !== 'all' || difficulty !== 'all') &&
+              <button onClick={() => { setPhotos(false); setSubject('all'); setDifficulty('all'); setTier('All'); }}>Clear filters</button>}
+          </div>
+          {!visibleCases.length && <p>No cases match this combination. Clear filters to see the full library.</p>}
+          <div className="case-grid">
+            {visibleCases.map(({item, number}) => {
+              const photo = item.stages.find(stage => stage.image)?.image;
+              const mark = library[item.id];
+              const resume = mark && mark.index < item.stages.length;
+              const art = item.area.replace(/^analytic-/, '').replace('-procedures', 's');
+              return (
+                <button type="button" className="case-card" key={item.id}
+                  onClick={() => startCase(item, resume ? mark : undefined)}>
+                  <span className="case-card-number">Case {String(number).padStart(2, '0')} · {item.id === 'pilot-ppv' ? 'Laboratory math' : benchAreaLabel[item.area]}</span>
+                  <img className={photo ? 'case-thumb photo' : 'case-thumb'} alt="" loading="lazy"
+                    src={photo?.src || '/review-tasks/' + art + '.webp'} />
+                  <strong>{item.title}</strong>
+                  <span className="case-card-meta">{difficultyLabels[item.difficulty]} · {item.stages.length} steps · ~{Math.ceil(item.stages.length * 1.5)} min</span>
+                  {!!mark?.scores?.length && <span className="case-card-meta">Latest score · {latest(item)}/{item.stages.length}</span>}
+                  <span className="case-action">
+                    {!canOpen(item) ? 'Preview case' : resume ? 'Resume step ' + (mark.index + 1) : mark?.completed ? '✓ Completed · Retry' : 'Start case'} →
+                    <small>{!canOpen(item) && <FontAwesomeIcon icon={faLock} />}{!freeCase(item.id) ? (prior.has(item.id) && !pro ? 'Retained' : 'Pro') : previewEnabled ? 'Free' : photo ? 'Photo case' : ''}</small>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="case-foot">Times are estimates. <Link to="/image-credits">Photo credits</Link></p>
+          {!previewEnabled && <aside className="case-future"><span className="case-kicker">Pro · In development</span>
+            <h2>More photo cases</h2>
+            <p>We’re planning new challenges with multiple views of each case. All {catalog.length} cases above remain free.</p>
+          </aside>}
         </section>
       </main>
     );
@@ -268,14 +477,52 @@ export default function CaseStudySimulator() {
 
   // ---- Case complete ----
   if (isCaseComplete) {
+    const total = activeCase.stages.length;
+    const scores = library[activeCase.id]?.scores ?? [];
+    const previous = scores[scores.length - 2];
+    const missed = answers.filter(a => !a.correct).length;
+    const available = collection.filter(canOpen);
+    const next = available.find(item => item.area === activeCase.area && !library[item.id]?.completed && !library[item.id]?.index && !library[item.id]?.choices.length)
+      ?? available.find(item => !library[item.id]);
+    const reading = previewEnabled ? pilotReading[activeCase.id] : undefined;
+
     return (
       <main className="case-page">
         <section className="case-result" aria-labelledby="case-result-title">
           <span className="case-label">Case complete</span>
           <h1 id="case-result-title">{activeCase.title}</h1>
-          <p className="case-score">
-            {correctCount} of {activeCase.stages.length} decisions correct on the first try.
-          </p>
+          <div className="case-performance">
+            <div className="case-ratio" style={{background: 'conic-gradient(var(--accent-fill) ' + (correctCount / total * 100) + '%, var(--rule) 0)'}}>
+              <strong>{correctCount}/{total}</strong>
+            </div>
+            <div>
+              <strong>{missed ? (missed === 1 ? 'One decision to review' : missed + ' decisions to review') : 'All decisions correct'}</strong>
+              <p>{previous === undefined ? 'First recorded attempt' : 'Previous score · ' + previous + '/' + total}</p>
+              <small>{completed.length} of {collection.length} cases completed</small>
+            </div>
+          </div>
+          <div className="case-review-list">
+            <h2>Review your decisions</h2>
+            {activeCase.stages.map((stage, i) => {
+              const answer = answers[i];
+              const choice = stage.choices.find(c => c.id === answer.choiceId);
+              const correct = stage.choices.find(c => c.correct);
+              return (
+                <details key={stage.id} open={i === answers.findIndex(a => !a.correct)}>
+                  <summary>
+                    {i + 1} · {stage.stageLabel}
+                    <span className={answer.correct ? 'passed' : 'missed'}>{answer.correct ? 'Correct' : 'Review'}</span>
+                  </summary>
+                  <p><strong>{stage.question}</strong></p>
+                  {stage.image && <CasePhoto image={stage.image} />}
+                  {!stage.image && <ul>{stage.findings.map(note => <li key={note}>{note}</li>)}</ul>}
+                  <p>Your answer · {choice?.label}</p>
+                  <p>{choice?.feedback}</p>
+                  {!answer.correct && <div className="case-key"><strong>Correct answer · {correct?.label}</strong><p>{correct?.feedback}</p></div>}
+                </details>
+              );
+            })}
+          </div>
 
           <div className="case-answer-block">
             <span className="case-label">Final answer</span>
@@ -296,9 +543,20 @@ export default function CaseStudySimulator() {
             </ul>
           </div>
 
+          {!next && previewEnabled && !pro && <Link to="/pro">Explore more cases with Pro →</Link>}
+          {next && <button className="case-next" type="button" onClick={() => startCase(next)}>
+            <span className="case-label">Next case →</span>
+            <strong>{next.title}</strong>
+          </button>}
           <div className="case-related">
             <span className="case-label">Go deeper</span>
             <div>
+              {reading && <a href={reading[1]} target="_blank" rel="noopener noreferrer">{reading[0]}</a>}
+              {previewEnabled && activeCase.stages.map(stage => stage.image && (
+                <a key={stage.id} href={stage.image.sourceUrl} target="_blank" rel="noopener noreferrer">
+                  {stage.image.caption} · {stage.image.credit}
+                </a>
+              ))}
               {activeCase.relatedLinks.map((link) => (
                 <Link key={link.path} to={link.path}>{link.label}</Link>
               ))}
@@ -322,9 +580,14 @@ export default function CaseStudySimulator() {
   return (
     <main className="case-page">
       <section className="case-runner" aria-labelledby="case-runner-title">
-        <button type="button" className="case-exit" onClick={exitCase}>
-          Leave case
-        </button>
+        <div className="case-nav">
+          <button type="button" className="case-exit" onClick={exitCase}>← Cases</button>
+          <strong>Step {stageIndex + 1} of {activeCase.stages.length}</strong>
+        </div>
+        <div className="case-track" aria-hidden="true">
+          {activeCase.stages.map((stage, index) =>
+            <span key={stage.id} className={index <= stageIndex ? 'filled' : ''} />)}
+        </div>
 
         <div className="case-runner-head">
           <span className="case-label">
@@ -334,10 +597,27 @@ export default function CaseStudySimulator() {
                 aria-hidden="true"
               />
             )}
-            {benchAreaLabel[activeCase.area]} / {difficultyLabels[activeCase.difficulty]}
+            {activeCase.id === 'pilot-ppv' ? 'Laboratory math' : benchAreaLabel[activeCase.area]} / {difficultyLabels[activeCase.difficulty]}
           </span>
+          {!freeCase(activeCase.id) && <span className="case-label pilot-tag">Pro</span>}
           <h1 id="case-runner-title">{activeCase.title}</h1>
-          <p className="case-presentation">{activeCase.presentation}</p>
+          <details className="case-history" key={stageIndex} open={stageIndex === 0}>
+            <summary>Patient history</summary>
+            <p className="case-presentation">{activeCase.presentation}</p>
+          </details>
+          {stageIndex > 0 && (
+            <details className="case-history" key={'notes-' + stageIndex}>
+              <summary>Earlier findings ({stageIndex})</summary>
+              {activeCase.stages.slice(0, stageIndex).map((stage, index) => (
+                <div className="case-note" key={stage.id}>
+                  <strong>{index + 1} · {stage.stageLabel}</strong>
+                  <ul>{stage.findings.map(text => <li key={text}>{text}</li>)}</ul>
+                  {stage.image && <CasePhoto image={stage.image} />}
+                  <p>Your choice · {stage.choices.find(c => c.id === answers[index]?.choiceId)?.label}</p>
+                </div>
+              ))}
+            </details>
+          )}
         </div>
 
         {currentStage && (
@@ -346,7 +626,7 @@ export default function CaseStudySimulator() {
               <div className="case-findings-head">
                 <span className="case-label">
                   <FontAwesomeIcon icon={faFlaskVial} aria-hidden="true" />
-                  What came back
+                  {currentStage.stageLabel}
                 </span>
                 <span className="case-specimen-chip">
                   <FontAwesomeIcon icon={faVial} aria-hidden="true" />
@@ -360,35 +640,7 @@ export default function CaseStudySimulator() {
               </ul>
             </div>
 
-            {currentStage.image && (
-              <figure
-                className={`case-image${
-                  currentStage.image.width < COMPACT_IMAGE_WIDTH ? ' case-image--compact' : ''
-                }`}
-              >
-                <img
-                  src={currentStage.image.src}
-                  alt={currentStage.image.alt}
-                  width={currentStage.image.width}
-                  height={currentStage.image.height}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <figcaption>
-                  <p>{currentStage.image.caption}</p>
-                  <span className="case-image-credit">
-                    {currentStage.image.credit} | {currentStage.image.license} |{' '}
-                    <a
-                      href={currentStage.image.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Original
-                    </a>
-                  </span>
-                </figcaption>
-              </figure>
-            )}
+            {currentStage.image && <CasePhoto key={currentStage.id} image={currentStage.image} />}
 
             <div className="case-question">
               <span className="case-label">
@@ -433,14 +685,14 @@ export default function CaseStudySimulator() {
             </div>
 
             {currentAnswer && (
-              <div className={`case-feedback ${currentAnswer.correct ? 'correct' : 'incorrect'}`} role="status">
+              <div className={`case-feedback ${currentAnswer.correct ? 'correct' : 'incorrect'}`} role="status" tabIndex={-1}>
                 <strong>{currentAnswer.correct ? 'Correct' : 'Not quite'}</strong>
                 <p>
                   {currentStage.choices.find((c) => c.id === currentAnswer.choiceId)?.feedback}
                 </p>
-                <p className="case-teaching">
+                {currentStage.teachingPoint !== currentStage.findings.join(' · ') && <p className="case-teaching">
                   <em>{currentStage.teachingPoint}</em>
-                </p>
+                </p>}
                 <button type="button" className="primary" onClick={advance}>
                   {stageIndex + 1 < activeCase.stages.length ? 'Next step' : 'See the wrap-up'}
                   <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
@@ -448,19 +700,6 @@ export default function CaseStudySimulator() {
               </div>
             )}
 
-            <div
-              className="case-stepper"
-              aria-label={`Step ${stageIndex + 1} of ${activeCase.stages.length}`}
-            >
-              {activeCase.stages.map((stage, i) => (
-                <span
-                  key={stage.id}
-                  className={i < stageIndex ? 'done' : i === stageIndex ? 'current' : ''}
-                >
-                  {stage.stageLabel}
-                </span>
-              ))}
-            </div>
           </>
         )}
       </section>

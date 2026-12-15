@@ -1,0 +1,20 @@
+svg.microbe-icon { display: block; width: 100%; height: 100%; flex: none; }
+.account-page button.account-avatar { padding: 0; cursor: pointer; border: none; background: transparent; width: 48px; height: 48px; }
+.account-page .microbe-picker { margin-bottom: 18px; gap: 12px; padding: 16px; }
+.microbe-picker small { color: var(--ink-muted); }
+.microbe-options { display: grid; grid-template-columns: repeat(12, 52px); gap: 10px; }
+.microbe-options button {
+  display: grid; place-items: center; background: transparent; cursor: pointer;
+  padding: 3px; border: 2px solid transparent; border-radius: 50%; width: 52px; height: 52px;
+}
+.microbe-options button:hover { background: var(--accent-wash); }
+.microbe-options button[aria-pressed=true] { border-color: var(--accent); }
+.microbe-options svg.microbe-icon { width: 42px; height: 42px; }
+.lm-menu a svg.microbe-icon, .lm-sheet a svg.microbe-icon { width: 26px; height: 26px; }
+@media(max-width:900px) {
+  .microbe-options { grid-template-columns: repeat(6,52px); }
+}
+@media(max-width:520px) {
+  .microbe-options { grid-template-columns: repeat(4,52px); gap: 6px; justify-content: space-between; }
+  .account-page .microbe-picker { padding: 12px; }
+}

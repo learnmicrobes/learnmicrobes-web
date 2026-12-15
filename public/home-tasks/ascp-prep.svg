@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="ASCP exam prep">
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#eaf0f2"/><stop offset="1" stop-color="#d9e3e6"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h320v200H0z"/>
+  <g text-anchor="middle">
+    <text x="158" y="108" font-family="Georgia,Times New Roman,serif" font-size="89" font-weight="700" letter-spacing="-4" fill="#203e64">ASCP</text>
+    <text x="164" y="150" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="8" fill="#206569">PREP</text>
+  </g>
+  <path stroke="#428486" stroke-width="3" d="M53 141h45m124 0h45"/>
+</svg>
