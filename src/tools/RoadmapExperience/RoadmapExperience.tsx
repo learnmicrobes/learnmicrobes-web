@@ -340,8 +340,6 @@ const getEndpointStudyTakeaways = (conclusion: string, tests: string[]) => {
     takeaways.push('Focus on the feature pattern that made this endpoint different from its closest lookalikes.');
   }
 
-  takeaways.push(`Likely endpoint: ${conclusion}.`);
-
   return Array.from(new Set(takeaways)).slice(0, 4);
 };
 
@@ -831,10 +829,6 @@ const RoadmapExperience: React.FC<RoadmapExperienceProps> = ({
             </div>
             {renderWorkingShortlist()}
             <div className="endpoint-summary-grid">
-              <section className="endpoint-summary-card">
-                <span className="guidance-label">Likely ID</span>
-                <p>{currentConclusion}</p>
-              </section>
               <section className="endpoint-summary-card">
                 <span className="guidance-label">{detailMode === 'exam' ? 'Study takeaway' : 'Next best actions'}</span>
                 <ul>

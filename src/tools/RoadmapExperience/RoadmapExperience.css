@@ -843,7 +843,7 @@
 
 .roadmap-experience .endpoint-summary-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 0.8rem;
   margin: 0 0 1rem;
 }
@@ -1313,6 +1313,8 @@ body.dark .roadmap-guest-modal {
 }
 
 @media (max-width: 768px) {
+  body:has(.roadmap-experience .conclusion-panel) .lm-back-fab { display: none; }
+  .tool-box-content:has(> .roadmap-experience .conclusion-panel),
   .roadmap-container.roadmap-experience:has(.conclusion-panel) {
     padding-inline: .5rem;
   }
@@ -1338,8 +1340,7 @@ body.dark .roadmap-guest-modal {
     margin-bottom: .75rem;
   }
   .roadmap-experience .endpoint-summary-card { margin: 0; }
-  /* The first card repeats the result heading verbatim. */
-  .roadmap-experience .endpoint-summary-card:first-child { display: none; }
+  .roadmap-experience .conclusion-panel ul { text-align: left; padding-inline-start: 1.25rem; }
   .roadmap-experience .endpoint-summary-card .guidance-label {
     display: block;
     margin-bottom: .375rem;

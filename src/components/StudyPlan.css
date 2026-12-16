@@ -49,6 +49,8 @@
 }
 .planner form input::-webkit-date-and-time-value { text-align: left; }
 @media (max-width: 768px) {
+  .planner { width: calc(100% - 2rem); }
+  .planner form input:is([type=date], [type=time]) { -webkit-min-logical-width: 0; }
   body:has(.planner form) .lm-back-fab { display: none; }
 }
 .planner form label:hover { color: var(--ink); }
