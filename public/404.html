@@ -14,7 +14,8 @@
         var cleanedParams = new URLSearchParams();
 
         params.forEach(function (value, key) {
-          if (ignoredParams[key] || key.indexOf('utm_') === 0) {
+          if (ignoredParams[key] || (key.indexOf('utm_') === 0 &&
+              (!/^utm_(source|medium|campaign|content)$/.test(key) || !/^[a-zA-Z0-9_-]{1,64}$/.test(value)))) {
             return;
           }
           cleanedParams.append(key, value);

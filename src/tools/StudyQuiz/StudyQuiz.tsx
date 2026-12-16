@@ -110,6 +110,23 @@ const TIMED_MODE_STORAGE_KEY = 'learnmicrobes_study_quiz_timed_mode';
 const GUEST_QUIZ_COUNT_STORAGE_KEY = 'learnmicrobes_study_quiz_guest_answer_count';
 const QUIZ_TIMER_SECONDS = 60;
 const GUEST_QUIZ_QUESTION_LIMIT = 15;
+
+export function guestQuestionsLeft() {
+  try {
+    return Math.max(0, GUEST_QUIZ_QUESTION_LIMIT - Math.max(
+      getSavedNumber(GUEST_QUIZ_COUNT_STORAGE_KEY), getSavedQuizState()?.answeredIds?.length ?? 0
+    ));
+  } catch { return 0; }
+}
+
+export function consumeGuestQuestion() {
+  const left = guestQuestionsLeft();
+  if (!left) return false;
+  try {
+    localStorage.setItem(GUEST_QUIZ_COUNT_STORAGE_KEY, String(GUEST_QUIZ_QUESTION_LIMIT - left + 1));
+    return true;
+  } catch { return false; }
+}
 const CONFETTI_PIECES = 20;
 const LEADERBOARD_ROW_LIMIT = 10;
 // A guest who answers this many questions has a session worth keeping, so the
@@ -455,7 +472,7 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
   const navigate = useNavigate();
   const location = useLocation();
   const currentAuthRedirect = `${location.pathname}${location.search}`;
-  const { isAuthReady, user } = useAuth();
+  const { user } = useAuth();
   const { quizHistoryError, saveQuizAttempt } = useQuizHistory();
 
   const shuffleChoices = (question: QuizQuestion): QuizQuestion => {
@@ -804,16 +821,6 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
     setLeaderboardLoading(false);
   }, [leaderboardScope, user]);
 
-  useEffect(() => {
-    if (!isAuthReady || hasTrackedQuizStart.current) {
-      return;
-    }
-
-    hasTrackedQuizStart.current = true;
-    trackEvent('quiz_started', {
-      is_guest: !user
-    });
-  }, [isAuthReady, user]);
 
   useEffect(() => {
     localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify({
@@ -977,6 +984,14 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
       return;
     }
 
+    if (!hasTrackedQuizStart.current) {
+      hasTrackedQuizStart.current = true;
+      trackEvent('quiz_started', { is_guest: !user, entry: location.state?.fromAtlas ? 'atlas' : 'study' });
+    }
+    if (!reviewMissedOnly && !answeredIds.includes(currentQuestion.id) &&
+        visibleAnsweredCount + 1 === visibleQuestions.length) {
+      trackEvent('quiz_completed', { is_guest: !user, question_count: visibleQuestions.length });
+    }
     logStudy(currentQuestion.id, currentQuestion.category, choice === currentQuestion.answer);
     const isNewGuestAnswer = !user && !answeredIds.includes(currentQuestion.id);
     shouldRevealFeedback.current = true;
@@ -1062,6 +1077,7 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
   };
 
   const handleRestart = () => {
+    hasTrackedQuizStart.current = false;
     setQuestionIndex(0);
     setSelectedAnswer('');
     setAnsweredIds([]);

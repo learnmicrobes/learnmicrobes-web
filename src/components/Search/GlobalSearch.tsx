@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowRight, faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { bestSnippet, runSearch, type SearchIndex } from '../../search/searchEngine';
@@ -73,7 +73,8 @@ const letterId = (letter: string) => (/^[A-Z]$/.test(letter) ? letter : 'digits'
 
 const GlobalSearch: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const urlQuery = searchParams.get('q') ?? '';
+  const stateQuery = useLocation().state?.query;
+  const urlQuery = searchParams.get('q') ?? (typeof stateQuery === 'string' ? stateQuery : '');
   const urlKind = searchParams.get('type');
   const [query, setQuery] = useState(urlQuery);
   const [kind, setKind] = useState<KindFilter>(isKindFilter(urlKind) ? urlKind : 'all');
@@ -94,15 +95,13 @@ const GlobalSearch: React.FC = () => {
     }
   }, [urlQuery]);
 
-  // Keep the URL in step with the box so a search can be shared, refreshed, or
-  // returned to with the back button. replace: one history entry, not one per key.
+  // Preserve back navigation without exposing typed searches in URLs.
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const next: Record<string, string> = {};
-      if (trimmedQuery) next.q = trimmedQuery;
       if (kind !== 'all') next.type = kind;
-      lastWrittenQuery.current = next.q ?? '';
-      setSearchParams(next, { replace: true });
+      lastWrittenQuery.current = trimmedQuery;
+      setSearchParams(next, { replace: true, state: { query: trimmedQuery } });
     }, 250);
 
     return () => window.clearTimeout(timer);
@@ -144,9 +143,8 @@ const GlobalSearch: React.FC = () => {
     const timer = window.setTimeout(() => {
       trackEvent('search_used', {
         location: 'search_page',
-        search_term: trimmedQuery.toLowerCase(),
         results_count: response.hits.length + (response.answer ? 1 : 0),
-        corrected_to: response.correctedQuery ?? ''
+        was_corrected: Boolean(response.correctedQuery)
       });
     }, 1200);
 
@@ -161,7 +159,6 @@ const GlobalSearch: React.FC = () => {
   const trackResultClick = (doc: SearchDoc, position: number) => {
     trackEvent('search_used', {
       location: 'search_page',
-      search_term: trimmedQuery.toLowerCase(),
       result_title: doc.title,
       result_path: doc.path,
       result_position: position + 1

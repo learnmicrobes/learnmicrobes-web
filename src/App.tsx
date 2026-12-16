@@ -10,7 +10,7 @@ import {
   faTrophy
 } from '@fortawesome/free-solid-svg-icons';
 import { FEEDBACK_FORM_URL } from './config/forms';
-import { trackEvent } from './utils/analytics';
+import { socialLanding, trackEvent, trackReturnVisit } from './utils/analytics';
 import { buildAuthRedirectPath } from './utils/authRedirect';
 import { useAuth } from './context/AuthContext';
 import { learnIndex, visualIndex } from './data/contentIndex.generated';
@@ -137,16 +137,12 @@ export default function App() {
   const location = useLocation();
   const lastLanding = useRef('');
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const source = params.get('utm_source');
-    const content = params.get('utm_content');
-    const key = location.pathname + location.search;
-    if (params.get('utm_campaign') !== 'lm_review_week1' || !source ||
-      !['facebook','instagram','tiktok'].includes(source) ||
-      !content || !/^day[1-7]$/.test(content) || lastLanding.current === key) return;
-    lastLanding.current = key;
-    trackEvent('review_week_landing', { channel: source, creative: content });
-  }, [location.pathname, location.search]);
+    trackReturnVisit();
+    const landing = socialLanding(location.search);
+    if (!landing || lastLanding.current === location.key) return;
+    lastLanding.current = location.key;
+    trackEvent('review_week_landing', landing);
+  }, [location.key, location.search]);
   const navigate = useNavigate();
   const { user } = useAuth();
   const [isMobile, setIsMobile] = useState(false);
@@ -321,7 +317,6 @@ export default function App() {
   const handleDashboardSearchSelect = (item: SearchDoc) => {
     trackEvent('search_used', {
       location: 'home_hero_search',
-      search_term: dashboardSearchQuery.trim(),
       result_title: item.title,
       result_path: item.path
     });
@@ -336,7 +331,7 @@ export default function App() {
       // Nothing close enough to list: the search page can still suggest a way in.
       if (event.key === 'Enter' && dashboardSearchQuery.trim()) {
         event.preventDefault();
-        navigate(`/search?q=${encodeURIComponent(dashboardSearchQuery.trim())}`);
+        navigate('/search', { state: { query: dashboardSearchQuery.trim() } });
       }
       return;
     }
@@ -608,12 +603,14 @@ export default function App() {
         description: 'Sources, licences and terms for every photograph used in the Learn Microbes Visual Atlas, alongside our original bench-card artwork.'
       },
       '/mock-exam': {
-        title: 'Adaptive M(ASCP) Microbiology Mock Exam | Learn Microbes',
-        description: 'A timed 100-question clinical microbiology mock exam in 2 hours 30 minutes. Questions adapt to your answers, with a per-area breakdown and explanations at the end. Free account required.'
+        title: 'M(ASCP) Microbiology Mock Exam | Learn Microbes',
+        description: 'Take one free 100-question adaptive microbiology mock exam with an account. See your scores by subject, review explanations and choose what to practice next.'
       },
       '/pro': {
-        title: "What's Next for Learn Microbes | Learn Microbes",
-        description: 'Every learning resource on Learn Microbes is free today. Learn Microbes Pro is in development: see the optional extras we are considering and tell us which would help.'
+        title: process.env.REACT_APP_CASE_PASS_ENABLED === 'true' ? 'Exam Pass | Learn Microbes Pro' : "What's Next for Learn Microbes | Learn Microbes",
+        description: process.env.REACT_APP_CASE_PASS_ENABLED === 'true'
+          ? 'Compare a free Learn Microbes account with the 90-day Exam Pass for additional clinical cases and unlimited adaptive mock exams.'
+          : 'Explore upcoming Learn Microbes study tools and tell us which features would help you.'
       },
       '/about': {
         title: 'About Learn Microbes | Clinical Microbiology Study Platform',
@@ -651,6 +648,10 @@ export default function App() {
         title: 'M(ASCP) and SM(ASCP) Microbiology Study Paths | Learn Microbes',
         description: 'Map ASCP microbiology content areas into practical study passes for M(ASCP), SM(ASCP), MLS coursework, weak-area review, and clinical microbiology certification prep.'
       },
+      '/study-plan': {
+        title: 'Microbiology Exam Countdown and Study Plan | Learn Microbes',
+        description: 'Set an exam date and organize your microbiology review. Track study days and see how much time remains before your exam.'
+      },
       '/study-quiz': {
         title: 'Clinical Microbiology Study Quiz | ASCP Review Practice | Learn Microbes',
         description: 'Practice clinical microbiology questions for ASCP review, MLS coursework, organism identification, bench tests, safety, mycology, parasitology, virology, and weak-area tracking.'
@@ -660,8 +661,8 @@ export default function App() {
         description: 'Practice clinical microbiology with the Study Quiz, flashcards, and case studies for MLS students, ASCP review, and certification prep.'
       },
       '/case-study-simulator': {
-        title: 'Case Study Simulator | ASCP Microbiology Practice | Learn Microbes',
-        description: 'Work through scenario-based clinical microbiology case studies for ASCP-style practice, one stage at a time.'
+        title: 'Clinical Microbiology Case Studies | Learn Microbes',
+        description: 'Practice clinical microbiology with patient cases, step-by-step decisions and answer explanations. Browse free cases or filter by subject, difficulty and photos.'
       },
       '/flashcards': {
         title: 'Clinical Microbiology Flashcards | ASCP Review | Learn Microbes',
@@ -732,6 +733,7 @@ export default function App() {
         description: 'Review clinical microbiology safety escalation traps, special pathogens, and do-not-routine-culture workflows for bench learners and ASCP microbiology review.'
       },
       '/search': {
+        noIndex: true,
         title: 'Search Clinical Microbiology Review Content | Learn Microbes',
         description: 'Search Learn Microbes for clinical microbiology Learn pages, biochemical tests, organism ID roadmaps, ASCP review topics, visual cards, and study tools.'
       },

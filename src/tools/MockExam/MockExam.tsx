@@ -1,4 +1,5 @@
-import { casePassEnabled } from '../../data/caseCatalog.generated';
+import { practiceFocus } from './practiceFocus';
+import { catalog, casePassEnabled } from '../../data/caseCatalog.generated';
 import { logStudy } from '../../utils/studyPlan';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -12,7 +13,7 @@ import { useExamPass } from '../../hooks/useExamPass';
 import { EXAM_PASS_ON_SALE, EXAM_PASS_PRICE, buildExamPassCheckoutUrl, formatPassDate } from '../../config/examPass';
 import { SUPPORT_EMAIL } from '../../config/contact';
 import { supabase } from '../../lib/supabaseClient';
-import { trackEvent } from '../../utils/analytics';
+import { observeOffer, trackEvent } from '../../utils/analytics';
 import { buildAuthRedirectPath } from '../../utils/authRedirect';
 import {
   MOCK_AREA_LABELS,
@@ -511,22 +512,23 @@ export default function MockExam() {
           <button type="button" className="lm-btn lm-btn--secondary" onClick={() => refreshPass()}>Could not verify your pass. Retry</button>
         ) : user && freeAttemptUsed && !hasPass ? (
           <section className="mock-exam-panel mock-exam-used" aria-labelledby="mock-exam-used-title">
-            <h2 id="mock-exam-used-title">You have used your free mock exam</h2>
+            <h2 id="mock-exam-used-title">You’ve used your free attempt</h2>
             {EXAM_PASS_ON_SALE ? (
               <p>
-                Each account includes one full attempt, and your result is saved in your quiz history.
-                The Exam Pass gives you unlimited mock exams{casePassEnabled && ' and all 19 clinical cases'} for 90 days{EXAM_PASS_PRICE ? ` for ${EXAM_PASS_PRICE}` : ''}.
-                It is a one-time payment, not a subscription, with a full refund within 14 days.
+                Keep practicing by subject for free.
+                The Exam Pass gives you unlimited mock exams{casePassEnabled && ' and all ' + catalog.length + ' clinical cases'} for 90 days.
+                Pay once. Access ends automatically.
               </p>
             ) : (
               <p>
-                Each account includes one full attempt. The Exam Pass, for unlimited mock exams over
-                3 months, is coming soon. Your result is saved in your quiz history.
+                You can still review your quiz history and practice by subject for free.
               </p>
             )}
             <div className="mock-exam-used-actions">
+              {casePassEnabled && <Link to="/case-study-simulator?tier=free">Browse free clinical cases</Link>}
               {EXAM_PASS_ON_SALE && !returnedFromCheckout && (
                 <a
+                  ref={observeOffer} data-offer="exam_intro"
                   href={buildExamPassCheckoutUrl(user.id, user.email)}
                   className="lm-btn lm-btn--primary lm-btn--block"
                   onClick={() => trackEvent('exam_pass_checkout_opened', { placement: 'exam_intro' })}
@@ -541,7 +543,7 @@ export default function MockExam() {
                 See my quiz history
               </Link>
               <Link to="/study-quiz" className="lm-btn lm-btn--secondary lm-btn--block">
-                Keep practicing in the Study Quiz
+                Practice for free
               </Link>
             </div>
             {EXAM_PASS_ON_SALE && (
@@ -769,6 +771,7 @@ export default function MockExam() {
   }
 
   const duration = (exam.finishedAt ?? Date.now()) - exam.startedAt;
+  const focus = practiceFocus(exam.responses);
   const reviewed = exam.responses.filter((response) => !missedOnly || !response.correct);
 
   return (
@@ -811,6 +814,28 @@ export default function MockExam() {
           Questions by level: {summary.byDifficulty.beginner} foundation, {summary.byDifficulty.intermediate} intermediate,{' '}
           {summary.byDifficulty.advanced} advanced. More advanced questions means the exam kept moving you up.
         </p>
+      </section>
+
+      <section className="mock-exam-panel mock-next" aria-label="Next steps">
+        <h2>What to practice next</h2>
+        <p>{focus ? <>You missed {focus.count} {focus.count === 1 ? 'question' : 'questions'} in <strong>{focus.label}</strong>. Review the explanations below or practice that subject now.</>
+          : 'Review your answers below or choose a subject for your next study session.'}</p>
+        <Link className="lm-btn lm-btn--secondary" to={focus?.path ?? '/practice'}
+          onClick={() => trackEvent('mock_review_practice_clicked')}>
+          {focus ? 'Practice ' + focus.label + ' for free' : 'Practice by subject for free'}
+        </Link>
+        {user && freeAttemptUsed && !isPassLoading && !passFailed && !hasPass && EXAM_PASS_ON_SALE && !returnedFromCheckout && (
+          <div className="mock-next-pass">
+            <h3>Want another timed attempt?</h3>
+            <p>The Exam Pass includes unlimited mock exams{casePassEnabled && ' and all ' + catalog.length + ' clinical cases'} for 90 days. One payment, no automatic renewal.</p>
+            <a className="lm-btn lm-btn--primary" ref={observeOffer} data-offer="exam_results"
+              href={buildExamPassCheckoutUrl(user.id, user.email)}
+              onClick={() => trackEvent('exam_pass_checkout_opened', { placement: 'exam_results' })}>
+              Get the Exam Pass{EXAM_PASS_PRICE ? ' · ' + EXAM_PASS_PRICE : ''}
+            </a>
+            {casePassEnabled && <Link to="/pro" onClick={() => trackEvent('mock_compare_clicked')}>Compare plans</Link>}
+          </div>
+        )}
       </section>
 
       <section className="mock-exam-panel" aria-labelledby="mock-exam-review-title">
@@ -866,21 +891,7 @@ export default function MockExam() {
         </ol>
       </section>
 
-      <section className="mock-exam-panel" aria-label="Next steps">
-        <h2>What to practice next</h2>
-        <p>Pick a subject from your score breakdown and review the questions you missed.</p>
-        <Link to="/practice" onClick={() => trackEvent('mock_review_practice_clicked')}>Practice by subject for free →</Link>
-        {user && freeAttemptUsed && !isPassLoading && !passFailed && !hasPass && EXAM_PASS_ON_SALE && !returnedFromCheckout && (
-          <>
-            <p>Ready for another timed exam? The Exam Pass includes unlimited attempts for 90 days with one payment.</p>
-            <a className="lm-btn lm-btn--primary lm-btn--block"
-              href={buildExamPassCheckoutUrl(user.id, user.email)}
-              onClick={() => trackEvent('exam_pass_checkout_opened', { placement: 'exam_results' })}>
-              Get the Exam Pass{EXAM_PASS_PRICE ? ', ' + EXAM_PASS_PRICE : ''}
-            </a>
-          </>
-        )}
-      </section>
+
       <button type="button" className="lm-btn lm-btn--primary lm-btn--block" onClick={restart}>
         Done
       </button>

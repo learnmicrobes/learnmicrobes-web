@@ -10,7 +10,7 @@ const socialLinks = [
 ];
 
 const pageLinks = [
-  { label: "What's next", path: '/pro' },
+  { label: process.env.REACT_APP_CASE_PASS_ENABLED === 'true' ? 'Exam Pass' : "What's next", path: '/pro' },
   { label: 'About', path: '/about' },
   { label: 'Mission', path: '/mission' },
   { label: 'FAQ', path: '/faq' },

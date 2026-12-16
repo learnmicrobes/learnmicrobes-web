@@ -242,7 +242,7 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
   const pro = paid;
   const canOpen = (item: CaseStudy) => pro || freeCase(item.id);
   const [offer, setOffer] = useState<CaseStudy | null>(null);
-  const [tier, setTier] = useState('All');
+  const [tier, setTier] = useState(casePassEnabled && params.get('tier') === 'free' ? 'Free' : 'All');
   const [library, setLibrary] = useState(() => readLibrary(catalog));
   const requested = catalog.find(item => item.id === params.get('start') && canOpen(item) && casePassEnabled);
   const bookmark = requested ? library[requested.id] : undefined;
@@ -314,6 +314,7 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
 
   const startCase = (caseStudy: CaseStudy, bookmark?: Bookmark) => {
     if (!canOpen(caseStudy)) {
+      trackEvent('case_preview_opened', { caseId: caseStudy.id });
       setOffer(caseStudy);
       window.scrollTo(0, 0);
       return;
@@ -393,9 +394,10 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
         <small>{difficultyLabels[offer.difficulty]} · {offer.stages.length} decisions</small>
         <h2>Case introduction</h2>
         <p>{offer.presentation}</p>
-        <aside><strong>Continue with Pro</strong><br />Explore all {catalog.length} cases and repeat mock exams for 90 days.</aside>
-        <Link className="membership-cta" to={'/pro?case=' + encodeURIComponent(offer.id)}>Compare Free and Pro →</Link>
+        <aside><strong>Continue with Pro</strong><br />Finish this case with feedback at each decision. The 90-day Exam Pass includes all {catalog.length} cases and unlimited mock exams.</aside>
+        <Link className="membership-cta" onClick={() => trackEvent('case_compare_clicked')} to={'/pro?case=' + encodeURIComponent(offer.id)}>Compare the free account and Exam Pass</Link>
         <button className="membership-reset" onClick={() => {
+          trackEvent('case_preview_free_clicked');
           setOffer(null); setTier('Free'); setDifficulty('all'); setSubject('all'); setPhotos(false);
         }}>Browse {freeCount} free cases</button>
       </section>

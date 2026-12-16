@@ -15,7 +15,8 @@
   position: relative;
 }
 
-.tool-box-header h2 {
+.tool-box-header h1 {
+  font-size: var(--text-xl);
   margin: 0;
   display: flex;
   align-items: center;

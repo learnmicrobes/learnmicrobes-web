@@ -597,3 +597,17 @@ body.mock-exam-focus .mock-exam-bar {
     grid-row: 2;
   }
 }
+
+.mock-next p { line-height: 1.55; margin: 0 0 .85rem; }
+.mock-next .lm-btn { white-space: normal; text-align: center; max-width: 100%; }
+.mock-next-pass {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+}
+.mock-next-pass h3 { margin: 0 0 .4rem; font-size: var(--text-md); }
+.mock-next-pass > a + a { display: inline-block; padding: .8rem; color: var(--accent-strong); }
+@media (max-width: 480px) {
+  .mock-next .lm-btn { width: 100%; justify-content: center; }
+  .mock-next-pass > a + a { display: block; text-align: center; }
+}

@@ -72,7 +72,6 @@ export default function HeaderSearch() {
   const selectResult = (doc: SearchDoc) => {
     trackEvent('search_used', {
       location: 'header_search',
-      search_term: trimmedQuery,
       result_title: doc.title,
       result_path: doc.path
     });
@@ -84,7 +83,7 @@ export default function HeaderSearch() {
   const openFullSearch = () => {
     setIsOpen(false);
     setQuery('');
-    navigate(trimmedQuery ? `/search?q=${encodeURIComponent(trimmedQuery)}` : '/search');
+    navigate('/search', { state: { query: trimmedQuery } });
   };
 
   const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {

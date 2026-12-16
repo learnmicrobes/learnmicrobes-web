@@ -378,6 +378,18 @@
     <lastmod>2026-05-31</lastmod>
   </url>
   <url>
+    <loc>https://learnmicrobes.com/visuals/bacteriology</loc>
+  </url>
+  <url>
+    <loc>https://learnmicrobes.com/visuals/parasitology</loc>
+  </url>
+  <url>
+    <loc>https://learnmicrobes.com/visuals/mycology</loc>
+  </url>
+  <url>
+    <loc>https://learnmicrobes.com/visuals/virology</loc>
+  </url>
+  <url>
     <loc>https://learnmicrobes.com/visuals/lysine-iron-agar</loc>
     <lastmod>2026-05-31</lastmod>
   </url>
@@ -1870,7 +1882,30 @@
     <lastmod>2026-05-25</lastmod>
   </url>
   <url>
-    <loc>https://learnmicrobes.com/search</loc>
-    <lastmod>2026-05-25</lastmod>
+    <loc>https://learnmicrobes.com/biochemical-calculator</loc>
+  </url>
+  <url>
+    <loc>https://learnmicrobes.com/daily</loc>
+  </url>
+  <url>
+    <loc>https://learnmicrobes.com/do-not-routine-culture</loc>
+  </url>
+  <url>
+    <loc>https://learnmicrobes.com/learn/blood-cultures-and-sterile-fluids</loc>
+  </url>
+  <url>
+    <loc>https://learnmicrobes.com/learn/urine-culture-basics</loc>
+  </url>
+  <url>
+    <loc>https://learnmicrobes.com/obligate-anaerobe-roadmap</loc>
+  </url>
+  <url>
+    <loc>https://learnmicrobes.com/study-plan</loc>
+  </url>
+  <url>
+    <loc>https://learnmicrobes.com/study-quiz</loc>
+  </url>
+  <url>
+    <loc>https://learnmicrobes.com/syndrome-diagnostic-path</loc>
   </url>
 </urlset>

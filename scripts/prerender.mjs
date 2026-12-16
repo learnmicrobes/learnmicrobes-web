@@ -31,9 +31,9 @@ const NAV_TIMEOUT_MS = 45000;
 // Not in the sitemap and linked from no page, so crawling cannot reach them:
 // auth routes arrive from emails and shared links, /atlas, /review and /tools
 // are the nav-label aliases (see routeAliases in src/components/Shell/navigation.ts),
-// and /daily is linked only from social posts. Without a file of its own each
+// and /search stays out of the public sitemap. Without a file of its own each
 // one is a real 404 before React ever boots.
-const EXTRA_ROUTES = ['/auth', '/login', '/register', '/account', '/atlas', '/review', '/tools', '/daily'];
+const EXTRA_ROUTES = ['/auth', '/login', '/register', '/account', '/atlas', '/review', '/tools', '/search'];
 
 // Keep analytics out of GA4, and skip assets that never change the markup.
 const BLOCKED_REQUEST = /googletagmanager\.com|google-analytics\.com|doubleclick\.net/;
@@ -132,6 +132,8 @@ const renderRoute = async (browser, origin, route, shellScriptSrcs) => {
         robots: document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? '',
         canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '',
         title: document.title,
+        atlasCards: document.querySelectorAll('.visual-index-card').length,
+        heading: document.querySelector('h1')?.textContent,
         links: Array.from(document.querySelectorAll('a[href]'), (anchor) => anchor.href),
         html: `<!DOCTYPE html>\n${document.documentElement.outerHTML}`
       };
@@ -229,17 +231,18 @@ const main = async () => {
   // real 404 on the other form. The prerendered canonical is absolute and
   // slash-free, so Google folds the trailing-slash copy into the bare route
   // rather than indexing both.
-  await Promise.all(pages.flatMap(({ route, html }) => {
+  // Serialize writes so sibling routes never race to create the same parent directory on Windows.
+  for (const { route, html } of pages) {
     const files = route === '/'
       ? ['index.html']
       : [`${route.slice(1)}.html`, `${route.slice(1)}/index.html`];
 
-    return files.map(async (file) => {
+    for (const file of files) {
       const target = path.join(BUILD_DIR, file);
       await fs.mkdir(path.dirname(target), { recursive: true });
       await fs.writeFile(target, html);
-    });
-  }));
+    }
+  }
 
   // A page that points its canonical elsewhere is a duplicate, not a page to list.
   const indexable = pages.filter((page) => (
@@ -272,6 +275,23 @@ const main = async () => {
   printList('Added to the deployed sitemap.xml (not in public/sitemap.xml)', missingFromSitemap);
   printList('Titles shared by more than one page', duplicateTitles.map(([title, routes]) => `"${title}": ${routes.join(', ')}`));
   printList('Pages with runtime errors', withErrors);
+
+  const missingHeadings = indexable.filter(page => !page.heading?.trim()).map(page => page.route);
+  if (brokenSitemapEntries.length || missingHeadings.length) {
+    throw new Error('Missing indexable sitemap pages or main headings: ' +
+      [...brokenSitemapEntries, ...missingHeadings].join(', '));
+  }
+
+  const atlas = pages.find(page => page.route === '/visuals');
+  for (const subject of ['bacteriology', 'parasitology', 'mycology', 'virology']) {
+    const route = '/visuals/' + subject;
+    const page = indexable.find(p => p.route === route);
+    if (!sitemapSet.has(route) || !atlas?.links.includes(origin + route) ||
+        !page?.atlasCards || page.canonical !== SITE_ORIGIN + route ||
+        !page.heading?.toLowerCase().includes(subject)) {
+      throw new Error('Atlas subject missing links, cards, heading or canonical: ' + route);
+    }
+  }
 
   if (!pages.some(({ route }) => route === '/')) {
     throw new Error('The homepage did not pre-render; refusing to ship a partial build.');

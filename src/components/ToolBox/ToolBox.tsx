@@ -30,10 +30,10 @@ const ToolBox: React.FC<ToolBoxProps> = ({
             ←
           </button>
         )}
-        <h2>
+        <h1>
           <span className="tool-box-title-icon" aria-hidden="true">{icon}</span>
           {title}
-        </h2>
+        </h1>
         {showCloseButton && onClose && (
           <button className="close-btn" onClick={onClose} aria-label="Close panel">
             ×

@@ -268,7 +268,7 @@ const AuthPage: React.FC = () => {
     }
 
     if (mode === 'sign-up' && !data.session) {
-      trackEvent('account_created', {
+      trackEvent('signup_submitted', {
         method: 'email',
         confirmation_required: true
       });
@@ -278,7 +278,7 @@ const AuthPage: React.FC = () => {
     }
 
     if (mode === 'sign-up') {
-      trackEvent('account_created', {
+      trackEvent('signup_submitted', {
         method: 'email',
         confirmation_required: false
       });

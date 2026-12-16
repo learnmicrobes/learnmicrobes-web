@@ -5895,6 +5895,8 @@ function getVisualCategory(page: AtlasPage) {
   return 'Biochemical tests';
 }
 
+const AtlasCheck = React.lazy(() => import('./AtlasCheck'));
+
 type VisualDiscipline = 'bacteriology' | 'parasitology' | 'mycology' | 'virology';
 
 const visualDisciplineLabels: Record<VisualDiscipline, string> = {
@@ -6016,9 +6018,15 @@ function groupPagesByFirstLetter(pages: AtlasPage[]) {
   }, []);
 }
 
-function VisualAtlasHub({ initialDiscipline = 'bacteriology' }: { initialDiscipline?: VisualDiscipline }) {
-  const navigate = useNavigate();
-  const [discipline, setDiscipline] = useState<VisualDiscipline>(initialDiscipline);
+const subjectIntroductions: Record<VisualDiscipline, string> = {
+  bacteriology: 'Compare stains, culture media and biochemical reactions side by side. Choose a card to review the visual clues and try a question.',
+  parasitology: 'Browse images of eggs, cysts and blood parasites. Compare similar forms and check what distinguishes them.',
+  mycology: 'Compare yeasts, molds and dermatophytes. Review microscopic features alongside clinical photographs where available.',
+  virology: 'Review viral inclusions, cell changes and patterns in serology results with illustrated comparisons.'
+};
+
+function VisualAtlasHub({ initialDiscipline }: { initialDiscipline?: VisualDiscipline }) {
+  const discipline = initialDiscipline ?? 'bacteriology';
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -6085,39 +6093,32 @@ function VisualAtlasHub({ initialDiscipline = 'bacteriology' }: { initialDiscipl
   }, [benchCardGroups, disciplinePages]);
 
   useEffect(() => {
-    setDiscipline(initialDiscipline);
     setActiveCategory('All');
     setSearchQuery('');
   }, [initialDiscipline]);
 
-  const handleDisciplineChange = (nextDiscipline: VisualDiscipline) => {
-    navigate(`/visuals/${nextDiscipline}`);
-  };
 
   return (
     <div className="visual-atlas-shell">
       <header className="visual-atlas-hero">
-        <span className="visual-kicker">Visual Atlas / Bench Cards</span>
-        <h1>Bench Cards for visual microbiology review</h1>
-        <p>
-          Original Learn Microbes cards for media reactions, biochemical patterns, stains, growth clues, and practical interpretation anchors.
-        </p>
+        <span className="visual-kicker">{initialDiscipline ? <Link to="/visuals">Visual Atlas</Link> : 'Visual Atlas'} / Bench cards</span>
+        <h1>{initialDiscipline ? visualDisciplineLabels[discipline] + ' Visual Atlas' : 'Bench cards for visual microbiology review'}</h1>
+        <p>{initialDiscipline ? subjectIntroductions[discipline] : 'Browse ' + sortedAtlasPages.length + ' illustrated cards across four subjects. Choose a subject, compare images and try a practice question.'}</p>
       </header>
 
-      <div className="visual-discipline-tabs" role="tablist" aria-label="Visual section">
+      <nav className="visual-discipline-tabs" aria-label="Atlas subjects">
         {visualDisciplineSlugs.map((d) => (
-          <button
+          <Link
             key={d}
-            role="tab"
-            aria-selected={discipline === d}
+            to={'/visuals/' + d}
+            aria-current={initialDiscipline === d ? 'page' : undefined}
             className={`${discipline === d ? 'active' : ''} ${subjectStainClass(d)}`.trim()}
-            onClick={() => handleDisciplineChange(d)}
           >
             <i className="subject-stain-drop" aria-hidden="true" />
             {visualDisciplineLabels[d]}
-          </button>
+          </Link>
         ))}
-      </div>
+      </nav>
 
       <section className="bench-card-strip" aria-label="Bench card collections">
         {benchCardGroups.map((group) => (
@@ -6358,7 +6359,8 @@ function VisualAtlasPage({ page }: { page: AtlasPage }) {
     </nav>
   );
 
-  const disciplineKicker = `Visual Atlas / ${visualDisciplineLabels[getDiscipline(page)]}`;
+  const [openedCard, setOpenedCard] = useState('');
+  const subject = getDiscipline(page);
   const isLongBoardNote = page.boardNote.length > 230;
   const boardNoteText = isLongBoardNote && !isBoardNoteExpanded
     ? `${page.boardNote.slice(0, 230).trim()}...`
@@ -6375,7 +6377,7 @@ function VisualAtlasPage({ page }: { page: AtlasPage }) {
   return (
     <div className="visual-atlas-shell">
       <header className="visual-atlas-hero">
-        <span className="visual-kicker">{disciplineKicker}</span>
+        <span className="visual-kicker"><Link to="/visuals">Visual Atlas</Link> / <Link to={'/visuals/' + subject}>{visualDisciplineLabels[subject]}</Link></span>
         <h1>{page.title}</h1>
         {page.alsoCalled && page.alsoCalled.length > 0 && (
           <p className="visual-also-called">
@@ -6446,6 +6448,19 @@ function VisualAtlasPage({ page }: { page: AtlasPage }) {
           </div>
         </div>
         {renderVisualSequence('board')}
+        <details key={page.slug} className="atlas-check" onToggle={event => {
+          if (event.currentTarget.open && openedCard !== page.slug) {
+            setOpenedCard(page.slug);
+            trackEvent('atlas_check_opened', { visual_slug: page.slug, subject });
+          }
+        }}>
+          <summary>Try one {subject} question</summary>
+          {openedCard === page.slug && (
+            <React.Suspense fallback={<p role="status">Loading question…</p>}>
+              <AtlasCheck slug={page.slug} title={page.title} subject={subject} />
+            </React.Suspense>
+          )}
+        </details>
         <div className="visual-result-anchors" aria-label="Visual result anchors">
           {page.tubes.map((tube) => {
             const isAnchorExpanded = expandedAnchorIds.includes(tube.id);

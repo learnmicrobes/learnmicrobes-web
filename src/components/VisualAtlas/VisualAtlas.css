@@ -373,7 +373,13 @@
   margin-bottom: 0.75rem;
 }
 
-.visual-discipline-tabs button {
+.visual-atlas-hero .visual-kicker { flex-wrap: wrap; column-gap: .3rem; }
+.visual-kicker a { color: inherit; text-underline-offset: 3px; }
+
+.visual-discipline-tabs a {
+  text-decoration: none;
+  justify-content: center;
+  box-sizing: border-box;
   min-height: 2.75rem;
   padding: 0.55rem 1.1rem;
   border: 1px solid var(--va-border);
@@ -387,26 +393,26 @@
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.visual-discipline-tabs button.active {
+.visual-discipline-tabs a.active {
   border-color: var(--va-primary);
   background: var(--va-primary);
   color: #ffffff;
 }
 
-.visual-discipline-tabs button:not(.active):hover {
+.visual-discipline-tabs a:not(.active):hover {
   border-color: var(--va-border-strong);
   color: var(--va-ink);
 }
 
 /* Each discipline tab carries its subject stain as a drop; the active tab stays
    teal because teal means "you can tap this". */
-.visual-discipline-tabs button.subject-stain {
+.visual-discipline-tabs a.subject-stain {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.visual-discipline-tabs button.active .subject-stain-drop {
+.visual-discipline-tabs a.active .subject-stain-drop {
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
 }
 
@@ -1193,14 +1199,14 @@ body.dark-mode .visual-alpha-jump a:focus-visible {
    so "selected" still reads at a glance; a button that takes you somewhere uses
    the dark teal, the same one the next-step link uses, and keeps a light label.
    Neither can inherit the light-mode pairing, which is white on mint in dark. */
-body.dark-mode .visual-discipline-tabs button.active {
+body.dark-mode .visual-discipline-tabs a.active {
   border-color: var(--va-primary);
   background: var(--va-primary);
   color: #10212b;
 }
 
 /* The ring around the subject drop was white, to sit on the light-mode teal. */
-body.dark-mode .visual-discipline-tabs button.active .subject-stain-drop {
+body.dark-mode .visual-discipline-tabs a.active .subject-stain-drop {
   box-shadow: 0 0 0 2px rgba(16, 33, 43, 0.75);
 }
 
@@ -1908,3 +1914,48 @@ body.dark-mode .visual-photo-card {
     border-radius: 0;
   }
 }
+
+.visual-board .atlas-check {
+  margin: 1rem 0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.atlas-check summary {
+  padding: .85rem 1rem;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent-strong);
+  background: var(--accent-wash);
+  border-radius: inherit;
+}
+.atlas-check-body {
+  display: grid;
+  gap: .65rem;
+  padding: 1rem;
+  line-height: 1.55;
+}
+.atlas-check > p { padding: 0 1rem; }
+.atlas-check-body button {
+  display: flex;
+  gap: .8rem;
+  text-align: left;
+  padding: .75rem;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.atlas-check-body button:disabled { cursor: default; opacity: 1; }
+.atlas-check-body button:enabled:hover, .atlas-check-body button.right {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+.atlas-check-body button.miss { border-style: dashed; }
+.atlas-check-body [role="status"] { scroll-margin: 6rem 0; }
+.atlas-check-body [role="status"]:empty { display: none; }
+.atlas-check-body .lm-btn { white-space: normal; text-align: center; }

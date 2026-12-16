@@ -26,3 +26,43 @@
   .case-offer,.lm-membership section {margin-inline:.75rem}
   .lm-membership table {font-size:.84rem}
 }
+
+.lm-membership .membership-selection,
+.lm-membership .membership-terms {
+  display: grid;
+  gap: .3rem;
+  padding: 1rem;
+  border-radius: 10px;
+  line-height: 1.45;
+  background: var(--accent-wash);
+  color: var(--accent-strong);
+}
+.lm-membership .membership-selection {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+.lm-membership .membership-selection > span:last-child,
+.lm-membership .membership-terms span { font-size: var(--text-sm); }
+.lm-membership .membership-terms strong { font-size: var(--text-lg); }
+.lm-membership .membership-free {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .8rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.lm-membership section a:not(.membership-cta) {
+  color: var(--accent-strong);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.lm-membership .membership-cta { white-space: normal; overflow-wrap: anywhere; }
+.lm-membership th:first-child { text-align: left; }
+.lm-membership section { overflow-wrap: anywhere; }
+.lm-membership td { overflow-wrap: normal; }
+@media (max-width: 350px) {
+  .lm-membership section { padding-inline: .65rem; margin-inline: .4rem; }
+  .lm-membership th, .lm-membership td { padding-inline: .15rem; }
+}
