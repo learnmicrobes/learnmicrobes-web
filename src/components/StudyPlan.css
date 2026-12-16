@@ -24,3 +24,32 @@
 .planner .plan-pair > section {border:1px solid var(--notebook-rule);border-radius:16px}
 .planner .lm-btn {box-sizing:border-box}
 .planner .plan-week [aria-current] b.studied {color:white;background:var(--accent-fill)}
+
+/* Keep the planner independent of the calculator's global form grid. */
+.planner form {
+  display: block;
+  box-sizing: border-box;
+}
+.planner form h2 { margin: 0; color: var(--ink); }
+.planner form label { min-width: 0; padding: 0; }
+.planner form legend { margin: 0; padding: 0; }
+.planner form .plan-week { margin: .5rem 0 0; }
+.planner form .plan-toggle {
+  display: flex;
+  gap: .6rem;
+  min-height: 44px;
+  align-items: center;
+}
+.planner .plan-toggle input { flex: none; margin: 0; }
+.planner form p { margin: .25rem 0 0; font-size: var(--text-md); }
+.planner form input:is([type=date], [type=time]) {
+  appearance: none;
+  max-width: 100%;
+  min-height: 46px;
+}
+.planner form input::-webkit-date-and-time-value { text-align: left; }
+@media (max-width: 768px) {
+  body:has(.planner form) .lm-back-fab { display: none; }
+}
+.planner form label:hover { color: var(--ink); }
+body.dark-mode .planner form { color-scheme: dark; }

@@ -1311,3 +1311,45 @@ body.dark .roadmap-guest-modal {
   color: var(--c-muted);
   box-shadow: none;
 }
+
+@media (max-width: 768px) {
+  .roadmap-container.roadmap-experience:has(.conclusion-panel) {
+    padding-inline: .5rem;
+  }
+  .roadmap-container.roadmap-experience .conclusion-panel {
+    text-align: left;
+    padding: .875rem;
+    margin-block: 1rem;
+  }
+  .roadmap-experience .conclusion-panel .result-text {
+    display: block;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: .25rem 0 1rem;
+    color: var(--ink);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .roadmap-experience .endpoint-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+    margin-bottom: .75rem;
+  }
+  .roadmap-experience .endpoint-summary-card { margin: 0; }
+  /* The first card repeats the result heading verbatim. */
+  .roadmap-experience .endpoint-summary-card:first-child { display: none; }
+  .roadmap-experience .endpoint-summary-card .guidance-label {
+    display: block;
+    margin-bottom: .375rem;
+    font-size: var(--text-md);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--ink);
+  }
+}
+.roadmap-experience .conclusion-panel .result-kicker { color: var(--accent); }
+.roadmap-experience .conclusion-panel .endpoint-summary-card ul,
+.roadmap-experience .conclusion-panel .endpoint-summary-card p { color: var(--ink-muted); }
