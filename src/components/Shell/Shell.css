@@ -869,11 +869,6 @@ body.dark-mode .lm-footer {
   cursor: pointer;
 }
 
-/* The Study Quiz pins Previous / Next to the bottom of the screen; lift the
-   floating buttons above that bar so neither sits on top of a quiz button. */
-body:has(.study-quiz-actions) .app-container .persistent-feedback-btn {
-  bottom: 5.75rem;
-}
 
 /* The sign-in nudge covered the takeaway mid-question. A quiz already offers
    sign-in at its guest limit, so the nudge waits for the next non-quiz page.

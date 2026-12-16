@@ -20,7 +20,7 @@ const EmailSentPanel: React.FC<EmailSentPanelProps> = ({ email, onTryAgain, onGo
   <div className="auth-page">
     <section className="auth-card auth-card--confirmation" aria-labelledby="auth-title">
       <div className="auth-card-copy">
-        <span className="auth-kicker">Learn Microbes</span>
+        <span className="auth-kicker"><img src="/favicon.svg" width="30" height="30" alt="" />Learn Microbes</span>
         <h1 id="auth-title">Check your email</h1>
         <p>
           We sent a confirmation link to <strong>{email}</strong>. Open it to activate your
@@ -131,13 +131,13 @@ const AuthPage: React.FC = () => {
   const authTitle = mode === 'update-password'
     ? 'Choose a new password.'
     : isCreatingAccount
-      ? 'Create your Learn Microbes account.'
-      : 'Sign in to your study account.';
+      ? 'Create your account'
+      : 'Welcome back';
   const authBody = mode === 'update-password'
     ? 'Enter a new password to finish account recovery and return to your study account.'
     : isCreatingAccount
     ? 'Save progress, bookmarks, quiz history, and profile details as you study clinical microbiology.'
-    : 'Access your saved progress, bookmarks, quiz history, and profile details.';
+    : 'Sign in to continue studying.';
 
   // Show what the provider said, then tidy the error out of the address bar.
   useEffect(() => {
@@ -389,7 +389,7 @@ const AuthPage: React.FC = () => {
     <div className="auth-page">
       <section className="auth-card" aria-labelledby="auth-title">
         <div className="auth-card-copy">
-          <span className="auth-kicker">Learn Microbes</span>
+          <span className="auth-kicker"><img src="/favicon.svg" width="30" height="30" alt="" />Learn Microbes</span>
           <h1 id="auth-title">{authTitle}</h1>
           <p>{authBody}</p>
         </div>
@@ -530,7 +530,7 @@ const AuthPage: React.FC = () => {
         {(mode === 'sign-in' || mode === 'sign-up') && (
           <>
             <div className="auth-divider" role="separator">
-              <span>or continue with</span>
+              <span>or</span>
             </div>
 
             <button
@@ -540,7 +540,7 @@ const AuthPage: React.FC = () => {
               disabled={isGoogleSubmitting || !isSupabaseConfigured}
             >
               <span className="auth-google-mark" aria-hidden="true">G</span>
-              {isGoogleSubmitting ? 'Opening Google...' : 'Google'}
+              {isGoogleSubmitting ? 'Opening Google...' : 'Continue with Google'}
             </button>
 
             <div className="auth-mode-footer">

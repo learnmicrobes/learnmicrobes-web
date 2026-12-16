@@ -610,3 +610,66 @@ body.dark-mode .flashcards-rating button.got { color: #8fd6a8; }
     display: none;
   }
 }
+
+/* Ruled index stock, with a separate header rule on each face. */
+.flashcards-card {
+  --stock: #fffef8;
+  --ruling: rgba(64, 130, 158, .29);
+  --header-rule: rgba(191, 78, 76, .45);
+  --edge: #e1dfd4;
+  margin-bottom: .45rem;
+}
+body.dark-mode .flashcards-card {
+  --stock: #202e38;
+  --ruling: rgba(148, 191, 210, .26);
+  --header-rule: rgba(233, 143, 136, .54);
+  --edge: #354550;
+}
+.flashcards-card .flashcards-card-face {
+  border-radius: 5px;
+  background: var(--stock);
+  border: 1px solid var(--edge);
+  box-shadow: 0 3px var(--stock), 0 4px var(--edge), 0 7px var(--stock),
+              0 8px var(--edge), 0 11px 16px rgba(22, 45, 48, .1);
+  padding: 0;
+  gap: 0;
+  overflow-wrap: anywhere;
+}
+.flashcards-card-inner {min-height: clamp(16rem, 30vw, 21rem)}
+.flashcards-card-meta {
+  align-items:center;
+  justify-content:space-between;
+  padding: .95rem 1.2rem;
+  border-bottom: 2px solid var(--header-rule);
+}
+.flashcards-card-meta small {padding:0;background:none;letter-spacing:.08em}
+.flashcards-card-front, .flashcards-card-back {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  padding: 1rem clamp(1rem, 4vw, 2.5rem);
+  overflow: hidden;
+  line-height: 2rem;
+}
+/* Anchor each rule to its line box, even when the paragraph wraps. */
+.flashcards-card-front > span, .flashcards-card-back > span {
+  position: relative;
+  min-width: 0;
+}
+.flashcards-card-front > span::before, .flashcards-card-back > span::before {
+  content: "";
+  position: absolute;
+  inset: -20rem -3rem;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 1.72rem, var(--ruling) 1.72rem calc(1.72rem + 1px), transparent calc(1.72rem + 1px) 2rem);
+}
+.flashcards-card-front {
+  font-family: Georgia, serif;
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+.flashcards-flip-cue {padding:.75rem 1rem;text-align:center;font-size:.75rem;letter-spacing:.08em}
+.flashcards-card:focus-visible {outline: 2px solid var(--accent-strong);outline-offset: 4px}
+.flashcards-card-face .flashcards-hint {padding:.55rem 1.2rem;overflow-wrap:anywhere}

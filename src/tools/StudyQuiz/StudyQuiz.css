@@ -1922,3 +1922,8 @@ body.dark-mode .study-quiz-feedback.correct {
 .lm-starter summary {font-weight:600;cursor:pointer}
 .lm-starter .lm-btn {display:flex;width:100%;margin-top:1rem;justify-content:center;box-sizing:border-box}
 .starter-feedback {padding:1rem;background:var(--surface-sunken);border-radius:12px;scroll-margin:90px 0 40px}
+
+/* Keep the fixed feedback link clear of the quiz controls on small tablets. */
+@media (min-width: 621px) and (max-width: 800px) {
+  .study-quiz-actions {padding-right: 11rem}
+}

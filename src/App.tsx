@@ -94,6 +94,17 @@ const homeTasks: HomeTask[] = [
 
 // Pulls in the Visual Atlas renderer, so it loads only when the featured card
 // nears the viewport (see isFeaturedNear), never with the home shell itself.
+const DailyPreview = lazy(() => import('./data/dailyQuestion').then(({ getDailyQuestion }) => ({
+  default: function DailyPreview() {
+    const daily = getDailyQuestion(getLocalDateStamp());
+    return <>
+      <p className="home-question">{daily.question.prompt}</p>
+      <ol className="home-options" type="A">
+        {daily.choices.map((choice, index) => <li key={index}>{choice}</li>)}
+      </ol>
+    </>;
+  }
+})));
 const FeaturedBenchVisual = lazy(() => import('./components/Home/FeaturedBenchVisual'));
 
 type HomeQuizProgress = { starter?: number; answered: number; streak: number; bestStreak: number };
@@ -299,7 +310,7 @@ export default function App() {
   const [selectedDashboardSearchIndex, setSelectedDashboardSearchIndex] = useState(0);
   const dashboardSearchRef = useRef<HTMLDivElement | null>(null);
   // Date maths only — no question bank in the shell. See data/dailyRotation.ts.
-  const todaysSubject = useMemo(() => getDailyRotation(getLocalDateStamp()).poolLabel.toLowerCase(), []);
+  const todaysSubject = useMemo(() => getDailyRotation(getLocalDateStamp()).poolLabel, []);
 
   const dashboardSearch = useMemo(
     () => (homeSearchIndex ? quickSearch(homeSearchIndex, dashboardSearchQuery) : null),
@@ -976,16 +987,11 @@ export default function App() {
             </section>
 
             <section className="home-daily-grid" aria-label="Question of the day and featured bench card">
-              {/* A doorway, not the question. Rendering the real question here
-                  would mean importing the 530KB question bank into the shell,
-                  on the page most people land on. /daily owns the question. */}
               <div className="home-daily lm-panel">
                 <span className="lm-kicker">Question of the day</span>
-                <h2>Today&rsquo;s is {todaysSubject}</h2>
-                <p className="home-daily-prompt">
-                  One question a day from the review bank, with the explanation and the
-                  bench card behind it. No account needed.
-                </p>
+                <h2>{todaysSubject}</h2>
+                <p className="home-daily-prompt">Pick an answer, then see the explanation. No sign-up needed.</p>
+                {isFeaturedNear && <Suspense fallback={null}><DailyPreview /></Suspense>}
                 <Link className="lm-btn lm-btn--primary" to="/daily">Answer today&rsquo;s question</Link>
               </div>
 

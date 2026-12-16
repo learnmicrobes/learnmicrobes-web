@@ -6218,7 +6218,6 @@ function VisualAtlasPage({ page }: { page: AtlasPage }) {
   const [bookmarkStatusMessage, setBookmarkStatusMessage] = useState('');
   const [isBoardNoteExpanded, setIsBoardNoteExpanded] = useState(false);
   const [expandedAnchorIds, setExpandedAnchorIds] = useState<string[]>([]);
-  const visualSequenceRef = useRef<HTMLElement>(null);
   const visualBoardRef = useRef<HTMLElement>(null);
   const isVisualBookmarked = isBookmarked('visual', page.slug);
   const shouldFocusVisual = Boolean((location.state as VisualNavigationState | null)?.focusVisual);
@@ -6256,7 +6255,20 @@ function VisualAtlasPage({ page }: { page: AtlasPage }) {
     let timeoutId: number | undefined;
     const animationFrameId = window.requestAnimationFrame(() => {
       timeoutId = window.setTimeout(() => {
-        (visualSequenceRef.current ?? visualBoardRef.current)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        const board = visualBoardRef.current;
+        if (!board) return;
+        // Keep the heading when space permits. On short screens, prioritize
+        // the drawing and its controls without scrolling past the drawing.
+        const stage = board.querySelector('.lia-stage');
+        const controls = board.querySelector('.visual-sequence-board');
+        const header = parseFloat(getComputedStyle(board).scrollMarginTop) || 76;
+        let offset = board.getBoundingClientRect().top - header;
+        if (stage && controls) {
+          const clearance = window.innerWidth > 620 && window.innerWidth < 1500 ? 80 : 16;
+          const fitControls = controls.getBoundingClientRect().bottom + clearance - window.innerHeight;
+          offset = Math.max(offset, Math.min(stage.getBoundingClientRect().top - header, fitControls));
+        }
+        window.scrollBy({ top: offset, behavior: 'auto' });
       }, 0);
     });
 
@@ -6298,9 +6310,8 @@ function VisualAtlasPage({ page }: { page: AtlasPage }) {
     navigate(buildAuthRedirectPath('/register', returnPath));
   };
 
-  const renderVisualSequence = (placement: 'top' | 'bottom') => (
+  const renderVisualSequence = (placement: 'board' | 'bottom') => (
     <nav
-      ref={placement === 'top' ? visualSequenceRef : undefined}
       className={`visual-sequence visual-sequence-${placement}`}
       aria-label="Previous and next Visual Atlas cards"
     >
@@ -6406,8 +6417,6 @@ function VisualAtlasPage({ page }: { page: AtlasPage }) {
         )}
       </header>
 
-      {renderVisualSequence('top')}
-
       <section ref={visualBoardRef} className="visual-board" aria-labelledby="visual-board-title">
         <div className="visual-board-heading">
           <div>
@@ -6436,6 +6445,7 @@ function VisualAtlasPage({ page }: { page: AtlasPage }) {
             Learn Microbes | learnmicrobes.com
           </div>
         </div>
+        {renderVisualSequence('board')}
         <div className="visual-result-anchors" aria-label="Visual result anchors">
           {page.tubes.map((tube) => {
             const isAnchorExpanded = expandedAnchorIds.includes(tube.id);

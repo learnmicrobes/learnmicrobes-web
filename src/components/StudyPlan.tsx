@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dayKey, getLog, getPlan, Plan, remaining, reminderDue, savePlan } from '../utils/studyPlan';
 import { useExamPass } from '../hooks/useExamPass';
-import { useDemo } from './Pro/MembershipPreview';
 import { useClock } from './PlanShortcut';
 import './StudyPlan.css';
 
@@ -21,9 +20,8 @@ export default function StudyPlan() {
   const [editing, edit] = useState(!plan);
   const [draft, change] = useState<Plan>(plan || {exam:exams[0],date:'',days:[0,2,4,5],reminder:''});
   const [error, fail] = useState('');
-  const {member} = useDemo();
   const {activeUntil} = useExamPass();
-  const pro = member || !!activeUntil;
+  const pro = !!activeUntil;
   const log = getLog();
   const monday = -((now.getDay()+6)%7);
   const week = days.map((_,i) => dayKey(now, monday+i));

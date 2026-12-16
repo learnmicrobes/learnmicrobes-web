@@ -1,5 +1,5 @@
 import { logStudy } from '../../utils/studyPlan';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -17,9 +17,11 @@ import {
   type CaseDifficulty,
   type CaseStudy
 } from '../../data/caseStudies';
-import { previewEnabled, freeCase, catalog, freeCount, earlierAccess, useDemo } from '../../components/Pro/MembershipPreview';
+import { casePassEnabled, freeCase, freeCount } from '../../components/Pro/MembershipPreview';
 import { useExamPass } from '../../hooks/useExamPass';
-import { pilotReading } from '../../data/pilotCases';
+import { catalog as publicCases } from '../../data/caseCatalog.generated';
+import { useAuth } from '../../context/AuthContext';
+import { supabase } from '../../lib/supabaseClient';
 import { trackEvent } from '../../utils/analytics';
 import { subjectStainClass } from '../../data/subjectStains';
 import { benchAreaKey, benchAreaLabel, benchAreaOrder } from '../../data/benchAreas';
@@ -176,7 +178,7 @@ type Library = Record<string, Bookmark>;
 
 const storageKey = 'lm.caseLibrary.v1';
 
-function readLibrary(): Library {
+function readLibrary(catalog: CaseStudy[]): Library {
   const library: Library = {};
   try {
     const raw = JSON.parse(localStorage.getItem(storageKey) || '{}');
@@ -197,26 +199,52 @@ function readLibrary(): Library {
   return library;
 }
 
+type LibraryCase = CaseStudy & {reading?: [string, string]};
+
 export default function CaseStudySimulator() {
-  return previewEnabled ? <PassLibrary /> : <CaseLibrary paid={false} />;
+  const { user, isAuthReady } = useAuth();
+  if (!casePassEnabled || !user) return <CaseLibrary catalog={publicCases} paid={false} />;
+  if (!isAuthReady) return <p>Checking your pass…</p>;
+  return <PassLibrary key={user.id} />;
 }
 
 function PassLibrary() {
-  const { activeUntil, isLoading } = useExamPass();
-  if (isLoading) return <p>Checking your pass…</p>;
-  return <CaseLibrary paid={!!activeUntil} />;
+  const { activeUntil, isLoading, failed } = useExamPass();
+  const expires = activeUntil?.getTime();
+  const [loaded, setLoaded] = useState<{expires:number; cases:LibraryCase[] | null}>();
+  useEffect(() => {
+    if (!expires || !supabase) {
+      setLoaded(undefined);
+      return;
+    }
+    let cancelled = false;
+    const load = async () => {
+      const result = await supabase!.from('pro_cases').select('id,content');
+      if (cancelled) return;
+      const rows = new Map<string, LibraryCase>((result.data ?? []).map(r => [r.id, r.content]));
+      const complete = !result.error && publicCases.every(c => freeCase(c.id) ||
+        (rows.get(c.id)?.id === c.id && rows.get(c.id)?.stages?.length === c.stages.length));
+      setLoaded({ expires, cases: complete ? publicCases.map(c => freeCase(c.id) ? c : rows.get(c.id)!) : null });
+    };
+    void load();
+    return () => { cancelled = true; };
+  }, [expires]);
+  if (isLoading || (expires && loaded?.expires !== expires)) return <p>Checking your pass…</p>;
+  const unlocked = expires && loaded?.expires === expires ? loaded.cases : null;
+  return <>
+    {(failed || (expires && !unlocked)) && <p role="alert">We couldn't load your pass. Your free cases are available. <button onClick={() => window.location.reload()}>Retry</button></p>}
+    <CaseLibrary key={unlocked ? 'paid' : 'free'} catalog={unlocked || publicCases} paid={!!unlocked} />
+  </>;
 }
 
-function CaseLibrary({ paid }: { paid: boolean }) {
+function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] }) {
   const [params, setParams] = useSearchParams();
-  const {member, change} = useDemo();
-  const [prior] = useState(earlierAccess);
-  const pro = previewEnabled && (member || paid);
-  const canOpen = (item: CaseStudy) => pro || freeCase(item.id) || prior.has(item.id);
+  const pro = paid;
+  const canOpen = (item: CaseStudy) => pro || freeCase(item.id);
   const [offer, setOffer] = useState<CaseStudy | null>(null);
   const [tier, setTier] = useState('All');
-  const [library, setLibrary] = useState(readLibrary);
-  const requested = catalog.find(item => item.id === params.get('start') && canOpen(item) && previewEnabled);
+  const [library, setLibrary] = useState(() => readLibrary(catalog));
+  const requested = catalog.find(item => item.id === params.get('start') && canOpen(item) && casePassEnabled);
   const bookmark = requested ? library[requested.id] : undefined;
   const resumeAt = requested && bookmark && bookmark.index < requested.stages.length ? bookmark : undefined;
   const [difficulty, setDifficulty] = useState<CaseDifficulty | 'all'>('all');
@@ -240,7 +268,7 @@ function CaseLibrary({ paid }: { paid: boolean }) {
         || difficultyOrder.indexOf(first.difficulty) - difficultyOrder.indexOf(second.difficulty)
       ))
       .map((item, index) => ({ item, number: index + 1 }))
-  ), []);
+  ), [catalog]);
 
 
   const collection = catalog;
@@ -266,10 +294,12 @@ function CaseLibrary({ paid }: { paid: boolean }) {
       ].slice(-20),
       completed: index === activeCase.stages.length || !!library[id]?.completed
     };
-    const next = { ...library, ...readLibrary(), [id]: entry };
+    const next = { ...library, ...readLibrary(catalog), [id]: entry };
     setLibrary(next);
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      // Keep inaccessible bookmarks so a renewal can resume previous work.
+      const previous = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      localStorage.setItem(storageKey, JSON.stringify({ ...previous, ...next }));
       setSaved(true);
     } catch { setSaved(false); }
   }
@@ -391,11 +421,10 @@ function CaseLibrary({ paid }: { paid: boolean }) {
             <small>{saved ? 'Progress on this browser' : 'Progress available only until reload'}</small>
           </div>
         </section>
-        {previewEnabled && <>
+        {casePassEnabled && <>
           <div className="case-access">
             <strong>{pro ? 'Pro · All cases unlocked' : freeCount + ' free · ' + (catalog.length - freeCount) + ' additional cases with Pro'}</strong>
-            {member ? <button className="membership-reset" onClick={() => change(false)}>End simulation</button> :
-              <Link to="/pro">{paid ? 'My pass' : 'Compare plans →'}</Link>}
+            <Link to="/pro">{paid ? 'My pass' : 'Compare plans →'}</Link>
           </div>
           <div className="case-difficulty pilot-switch" role="group" aria-label="Case access">
             {['All','Free','Pro'].map(value => (
@@ -409,7 +438,7 @@ function CaseLibrary({ paid }: { paid: boolean }) {
             <select aria-label="Subject" value={subject} onChange={e => setSubject(e.target.value)}>
               <option value="all">All subjects</option>
               {benchAreaOrder.filter(area => collection.some(c => c.area === area)).map(area =>
-                <option key={area} value={area}>{previewEnabled && area === 'postanalytic-procedures' ? 'Lab operations' : benchAreaLabel[area]}</option>)}
+                <option key={area} value={area}>{casePassEnabled && area === 'postanalytic-procedures' ? 'Lab operations' : benchAreaLabel[area]}</option>)}
             </select>
             <div className="case-difficulty" role="group" aria-label="Filter cases by difficulty">
               <button
@@ -427,7 +456,7 @@ function CaseLibrary({ paid }: { paid: boolean }) {
                   className={difficulty === level ? 'active' : ''}
                   onClick={() => setDifficulty(level)}
                   aria-pressed={difficulty === level}
-                  title={previewEnabled ? undefined : difficultyDescriptions[level]}
+                  title={casePassEnabled ? undefined : difficultyDescriptions[level]}
                 >
                   {difficultyLabels[level]}
                 </button>
@@ -459,14 +488,14 @@ function CaseLibrary({ paid }: { paid: boolean }) {
                   {!!mark?.scores?.length && <span className="case-card-meta">Latest score · {latest(item)}/{item.stages.length}</span>}
                   <span className="case-action">
                     {!canOpen(item) ? 'Preview case' : resume ? 'Resume step ' + (mark.index + 1) : mark?.completed ? '✓ Completed · Retry' : 'Start case'} →
-                    <small>{!canOpen(item) && <FontAwesomeIcon icon={faLock} />}{!freeCase(item.id) ? (prior.has(item.id) && !pro ? 'Retained' : 'Pro') : previewEnabled ? 'Free' : photo ? 'Photo case' : ''}</small>
+                    <small>{!canOpen(item) && <FontAwesomeIcon icon={faLock} />}{!freeCase(item.id) ? 'Pro' : casePassEnabled ? 'Free' : photo ? 'Photo case' : ''}</small>
                   </span>
                 </button>
               );
             })}
           </div>
           <p className="case-foot">Times are estimates. <Link to="/image-credits">Photo credits</Link></p>
-          {!previewEnabled && <aside className="case-future"><span className="case-kicker">Pro · In development</span>
+          {!casePassEnabled && <aside className="case-future"><span className="case-kicker">Pro · In development</span>
             <h2>More photo cases</h2>
             <p>We’re planning new challenges with multiple views of each case. All {catalog.length} cases above remain free.</p>
           </aside>}
@@ -484,7 +513,7 @@ function CaseLibrary({ paid }: { paid: boolean }) {
     const available = collection.filter(canOpen);
     const next = available.find(item => item.area === activeCase.area && !library[item.id]?.completed && !library[item.id]?.index && !library[item.id]?.choices.length)
       ?? available.find(item => !library[item.id]);
-    const reading = previewEnabled ? pilotReading[activeCase.id] : undefined;
+    const reading = (activeCase as LibraryCase).reading;
 
     return (
       <main className="case-page">
@@ -543,7 +572,7 @@ function CaseLibrary({ paid }: { paid: boolean }) {
             </ul>
           </div>
 
-          {!next && previewEnabled && !pro && <Link to="/pro">Explore more cases with Pro →</Link>}
+          {!next && casePassEnabled && !pro && <Link to="/pro">Explore more cases with Pro →</Link>}
           {next && <button className="case-next" type="button" onClick={() => startCase(next)}>
             <span className="case-label">Next case →</span>
             <strong>{next.title}</strong>
@@ -552,7 +581,7 @@ function CaseLibrary({ paid }: { paid: boolean }) {
             <span className="case-label">Go deeper</span>
             <div>
               {reading && <a href={reading[1]} target="_blank" rel="noopener noreferrer">{reading[0]}</a>}
-              {previewEnabled && activeCase.stages.map(stage => stage.image && (
+              {casePassEnabled && activeCase.stages.map(stage => stage.image && (
                 <a key={stage.id} href={stage.image.sourceUrl} target="_blank" rel="noopener noreferrer">
                   {stage.image.caption} · {stage.image.credit}
                 </a>

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { SUPPORT_EMAIL } from '../config/contact';
+import { casePassEnabled, catalog, freeIds } from '../data/caseCatalog.generated';
+import { EXAM_PASS_PRICE } from '../config/examPass';
 import './About.css';
 
 type InfoPageKey = 'disclaimer' | 'terms' | 'privacy' | 'refund' | 'faq' | 'mission';
@@ -139,20 +141,44 @@ const infoPages: Record<InfoPageKey, {
   },
   faq: {
     kicker: 'FAQ',
-    title: 'Common Learn Microbes questions',
-    intro: 'Quick answers for students, reviewees, and clinical microbiology learners.',
+    title: 'Frequently asked questions',
+    intro: 'Getting started, tracking your progress and managing your Exam Pass.',
     sections: [
       {
-        title: 'Is Learn Microbes official ASCP content?',
-        body: 'No. Learn Microbes is independent educational review. Use official ASCP resources for final certification requirements and exam policies.'
+        title: 'Where should I start?',
+        body: 'Open Review and choose Quick start for a mixed quiz. Read the explanations for the questions you miss, then choose a subject for a focused round. For a shorter session, try the question of the day on Home.'
       },
       {
-        title: 'Do I need a username?',
-        body: 'No separate username is used. Sign in with your email/password account or Google sign-in.'
+        title: 'What can I use for free?',
+        body: 'You can explore the Visual Atlas, practice quizzes and use flashcards without paying. ' + (casePassEnabled ? freeIds.length + ' clinical cases are free. ' : '') + 'Sign in to take one free mock exam and review your answers.'
       },
       {
-        title: 'What is still being built?',
-        body: 'Learn Microbes is actively developed. New Learn pages, bench cards, and practice questions are added regularly, and saved-progress features are still growing. Tell us what is confusing or missing.'
+        title: 'Do I need an account to save my progress?',
+        body: 'Sign in before you start a quiz to save your quiz history and track weak areas. Use Google or your email and password. You do not need a separate username.'
+      },
+      {
+        title: 'Will I get exam reminders by email or text?',
+        body: 'No. Set your exam date from Home to see your countdown and study reminders on the site. Your plan stays in this browser. Clearing site data or switching devices means you will need to set it up again.'
+      },
+      {
+        title: 'What does the Exam Pass include? Does it renew?',
+        body: 'The Exam Pass gives you 90 days of unlimited mock exams' + (casePassEnabled ? ' and access to all ' + catalog.length + ' clinical cases' : '') + '. You pay once' + (EXAM_PASS_PRICE ? ' (' + EXAM_PASS_PRICE + ')' : '') + '. There is no automatic renewal. When the pass expires, you keep access to the free features.'
+      },
+      {
+        title: 'I paid but my pass is still locked. What should I do?',
+        body: 'Check that you are signed in to the same Learn Microbes account you used when you started checkout. Refresh the page after a minute. If access is still locked, email ' + SUPPORT_EMAIL + ' with your receipt. Please avoid paying again or sending card details.'
+      },
+      {
+        title: 'Can I get a refund?',
+        body: 'Yes. Email ' + SUPPORT_EMAIL + ' within 14 days of purchase for a full refund. Include your checkout email address or receipt. You do not need to give a reason. A full refund ends your pass.'
+      },
+      {
+        title: 'Is Learn Microbes affiliated with ASCP?',
+        body: 'No. Learn Microbes is an independent study resource. Practice scores cannot predict your exam result. Check the ASCP Board of Certification website for current eligibility requirements and exam policies.'
+      },
+      {
+        title: 'How do I report an error in a question or image?',
+        body: 'Use Send feedback or email ' + SUPPORT_EMAIL + '. Include the page link, the question or image title and what looks wrong. Please leave out patient information.'
       }
     ]
   },
@@ -183,7 +209,7 @@ export default function InfoPage({ page }: InfoPageProps) {
 
   if (page === 'faq') {
     return (
-      <div className="about-container">
+      <div className="about-container info-page">
         <div className="about-header-card">
           <div className="about-subtitle">{content.kicker}</div>
           <h1 className="about-title">{content.title}</h1>
@@ -218,7 +244,7 @@ export default function InfoPage({ page }: InfoPageProps) {
   }
 
   return (
-    <div className="about-container">
+    <div className="about-container info-page">
       <div className="about-header-card">
         <div className="about-subtitle">{content.kicker}</div>
         <h1 className="about-title">{content.title}</h1>
@@ -228,7 +254,7 @@ export default function InfoPage({ page }: InfoPageProps) {
       <div className="about-statement-card">
         {content.sections.map((section) => (
           <div className="about-statement" key={section.title}>
-            <h3>{section.title}</h3>
+            <h2>{section.title}</h2>
             <p>{section.body}</p>
           </div>
         ))}

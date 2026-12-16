@@ -224,8 +224,8 @@
   margin-bottom: 1rem;
 }
 
-.visual-sequence-top {
-  scroll-margin-top: calc(4.75rem + env(safe-area-inset-top));
+.visual-sequence-board {
+  margin: 1rem 0 .75rem;
 }
 
 .visual-sequence-bottom {

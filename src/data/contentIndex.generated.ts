@@ -1123,5 +1123,5 @@ export const contentCounts: ContentCounts = {
   "learnTopics": 82,
   "atlasCards": 123,
   "reviewedQuestions": 460,
-  "caseStudies": 12
+  "caseStudies": 19
 };

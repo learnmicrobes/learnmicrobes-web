@@ -9,11 +9,13 @@
 // changes nothing. stripe_events records which events were already handled.
 //
 // Secrets this function reads:
+//   EXAM_PASS_PAYMENT_LINK_ID   Stripe plink_ identifier for this environment
 //   STRIPE_WEBHOOK_SECRET      set by Franz in Supabase -> Edge Functions -> Secrets
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   provided by Supabase automatically
 //
 // No Stripe API key is needed: every event carries the data used here.
 
+import { matchesExamPass } from './matchesExamPass.ts';
 import Stripe from 'npm:stripe@23.3.0';
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 
@@ -48,6 +50,9 @@ const idOf = (value: unknown): string | null => {
 async function grantPass(session: Stripe.Checkout.Session, paidAtSeconds: number) {
   if (session.mode !== 'payment' || session.payment_status !== 'paid') {
     return 'not_paid_yet';
+  }
+  if (!matchesExamPass(session.payment_link, Deno.env.get('EXAM_PASS_PAYMENT_LINK_ID'))) {
+    return 'unrelated_payment_link';
   }
   const ref = session.client_reference_id ?? '';
   const { data, error } = await supabase.rpc('grant_exam_pass', {

@@ -154,7 +154,7 @@ const AccountPage: React.FC = () => {
     quizHistoryError,
     weakestAreas
   } = useQuizHistory();
-  const { activeUntil: passActiveUntil, isLoading: checkingPass } = useExamPass();
+  const { activeUntil: passActiveUntil, isLoading: checkingPass, failed: passFailed } = useExamPass();
   const tabs = ['Overview', 'History', 'Saved', 'Settings'] as const;
   const [tab, select] = useState<typeof tabs[number]>(isPasswordRecoveryMode ? 'Settings' : 'Overview');
   const now = useClock();
@@ -608,8 +608,9 @@ const AccountPage: React.FC = () => {
           <div className="account-main-column">
             <section className="account-card study-access">
               <span className="account-kicker">Membership</span>
-              {checkingPass ? <p>Checking access…</p> : passActiveUntil ? <>
+              {checkingPass ? <p>Checking access…</p> : passFailed ? <p>Could not verify membership. <Link to="/pro">Check access</Link></p> : passActiveUntil ? <>
                 <h2>Exam Pass active</h2><p>Access through {formatPassDate(passActiveUntil)}</p>
+                <Link to="/case-study-simulator">Open case library →</Link>
               </> : <><h2>Free access</h2><Link to="/pro">Explore Pro features →</Link></>}
             </section>
             <section className="account-card">

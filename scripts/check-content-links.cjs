@@ -155,7 +155,8 @@ const checkRelatedLinks = (kind, owner, links) => {
 for (const topic of learnTopics) {
   checkRelatedLinks('Learn topic', topic.slug, topic.relatedLinks);
 }
-for (const study of caseStudies) {
+const { pilotCases } = require(path.join(ROOT, 'src', 'data', 'pilotCases.ts'));
+for (const study of [...caseStudies, ...pilotCases]) {
   checkRelatedLinks('Case study', study.id, study.relatedLinks);
 }
 

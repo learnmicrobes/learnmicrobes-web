@@ -43,7 +43,7 @@
      */
     --ground: #faf7f0;          /* page background */
     --notebook-paper: #f8f4e9;
-    --notebook-dot: rgba(44, 84, 87, 0.105);
+    --notebook-dot: rgba(44, 84, 87, 0.135);
     --notebook-rule: rgba(36, 79, 87, 0.22);
     --notebook-card-shadow: 0 2px 3px rgba(33, 60, 63, 0.065), 0 5px 12px rgba(33, 60, 63, 0.055);
     --notebook-hover-shadow: 0 3px 4px rgba(33, 60, 63, 0.08), 0 7px 15px rgba(33, 60, 63, 0.10);
@@ -128,7 +128,7 @@
 body.dark-mode {
     --ground: #12161a;
     --notebook-paper: #181b1c;
-    --notebook-dot: rgba(166, 216, 212, 0.095);
+    --notebook-dot: rgba(166, 216, 212, 0.12);
     --notebook-rule: rgba(198, 223, 223, 0.24);
     --surface: #22313f;
     --surface-card: #1b2733;

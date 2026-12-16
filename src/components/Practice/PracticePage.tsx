@@ -273,7 +273,7 @@ export default function PracticePage() {
                   ? 'A mixed set from every area, or pick one subject below.'
                   : <>A mixed set from every area. <span>No sign-up needed.</span></>}
               </p>
-              <Link to="/case-study-simulator">Explore case studies →</Link>
+              <Link className="practice-cases-link" to="/case-study-simulator">Explore case studies</Link>
             </div>
 
             <div className="practice-start-controls">
@@ -308,33 +308,28 @@ export default function PracticePage() {
             </div>
           </div>
 
-          {(hasStats || !user) && (
+          {hasStats && (
             <div className="practice-start-foot">
-              {hasStats && (
-                <div className="practice-streak-row" aria-label="Your practice stats">
-                  {streak > 0 && (
-                    <span>
-                      <FontAwesomeIcon icon={faFire} aria-hidden="true" />
-                      {streak} answer streak
-                    </span>
-                  )}
-                  {bestStreak > 0 && (
-                    <span>
-                      <FontAwesomeIcon icon={faTrophy} aria-hidden="true" />
-                      Best {bestStreak}
-                    </span>
-                  )}
-                  {lastAttempt && (
-                    <span>
-                      <FontAwesomeIcon icon={faClockRotateLeft} aria-hidden="true" />
-                      Last score {Math.round(lastAttempt.score_percent)}%
-                    </span>
-                  )}
-                </div>
-              )}
-              {!user && (
-                <small className="practice-signin-note">Sign in later to save history and track weak areas.</small>
-              )}
+              <div className="practice-streak-row" aria-label="Your practice stats">
+                {streak > 0 && (
+                  <span>
+                    <FontAwesomeIcon icon={faFire} aria-hidden="true" />
+                    {streak} answer streak
+                  </span>
+                )}
+                {bestStreak > 0 && (
+                  <span>
+                    <FontAwesomeIcon icon={faTrophy} aria-hidden="true" />
+                    Best {bestStreak}
+                  </span>
+                )}
+                {lastAttempt && (
+                  <span>
+                    <FontAwesomeIcon icon={faClockRotateLeft} aria-hidden="true" />
+                    Last score {Math.round(lastAttempt.score_percent)}%
+                  </span>
+                )}
+              </div>
             </div>
           )}
         </div>

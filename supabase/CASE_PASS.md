@@ -1,0 +1,11 @@
+# Exam Pass case rollout
+
+The existing one-time 90-day pass controls both mock exams and cases. Do not enable the case flag before installing the content. The existing webhook handles pass creation, full refunds and disputes. Before deploying stripe-webhook, set EXAM_PASS_PAYMENT_LINK_ID in Supabase Edge Function secrets to the exact plink_ identifier for that environment. Use separate staging and live projects. Verify the endpoint grants access only for that link. A missing setting causes grant events to return an error so they can be retried.
+
+1. Run `node scripts/build-content-index.cjs --case-sql` from the project root. The ignored file `.private/install-cases.sql` contains the migration and 14 case bodies. Keep this out of Git, public assets and build artifacts. Running the schema migration alone leaves the catalog empty.
+2. In the Supabase project that holds `exam_passes`, run the installer as project owner. Verify `select count(*) from public.pro_cases;` returns 14. Repeat in staging before production. Re-running the installer updates rows by ID.
+3. Build staging with `REACT_APP_CASE_PASS_ENABLED=true`, the staging Supabase URL and anon key, and a Stripe test payment link plus display price. Keep the webhook secret and service role key server-side. Check that the existing success redirect points to the mock exam confirmation page.
+4. Verify five free cases in a guest session. Sign in and buy a test pass. Confirm all 19 cases and unlimited mock attempts for the buying account only. A second account should receive zero rows from pro_cases. Confirm full refund or expiry restores five free cases. Do not use live charges for QA.
+5. After approval, set the GitHub Actions repository variable `REACT_APP_CASE_PASS_ENABLED` to `true` and run the normal main build. No change to the existing payment link or price is required. Set the flag to false and rebuild to restore the previous 12-case free library. Leave purchase records intact.
+
+The original editorial source is in public Git history. The production bundle omits premium stages when enabled. For new proprietary content, publish only curated teaser metadata in this repository and manage full content in a private source and Supabase. Previously delivered content cannot be recalled.

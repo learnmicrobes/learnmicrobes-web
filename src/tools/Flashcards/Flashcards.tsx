@@ -366,7 +366,7 @@ export default function Flashcards() {
                   </span>
 
                   <p className="flashcards-card-front" id={isFlipped ? undefined : 'flashcards-card-title'}>
-                    {currentCard.front}
+                    <span>{currentCard.front}</span>
                   </p>
 
                   {currentCard.hint && (
@@ -386,7 +386,7 @@ export default function Flashcards() {
                   </span>
 
                   <p className="flashcards-card-back" id={isFlipped ? 'flashcards-card-title' : undefined}>
-                    {currentCard.back}
+                    <span>{currentCard.back}</span>
                   </p>
 
                   <span className="flashcards-flip-cue">Tap to see the question again</span>
@@ -427,10 +427,6 @@ export default function Flashcards() {
                 Read the full reference
               </Link>
             )}
-
-            <p className="flashcards-shortcut-note">
-              Keyboard: space flips, then 1 missed, 2 almost, 3 got it.
-            </p>
           </section>
         )}
       </div>

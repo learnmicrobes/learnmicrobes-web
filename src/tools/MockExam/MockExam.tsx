@@ -1,3 +1,4 @@
+import { casePassEnabled } from '../../data/caseCatalog.generated';
 import { logStudy } from '../../utils/studyPlan';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -160,7 +161,7 @@ export default function MockExam() {
   const fullscreenSupported = useMemo(canFullscreen, []);
   // One free attempt per account. null while the check is still loading.
   const [freeAttemptUsed, setFreeAttemptUsed] = useState<boolean | null>(null);
-  const { activeUntil: passActiveUntil, isLoading: isPassLoading, refresh: refreshPass } = useExamPass();
+  const { activeUntil: passActiveUntil, isLoading: isPassLoading, failed: passFailed, refresh: refreshPass } = useExamPass();
   // Stripe sends buyers back to /mock-exam?pass=success. The webhook usually
   // lands within seconds, so the page checks again for about 30 seconds.
   const [searchParams] = useSearchParams();
@@ -506,13 +507,15 @@ export default function MockExam() {
           </ul>
         </section>
 
-        {!isAuthReady || (user && (freeAttemptUsed === null || isPassLoading || confirmStatus === 'waiting')) ? null : user && freeAttemptUsed && !hasPass ? (
+        {!isAuthReady || (user && (freeAttemptUsed === null || isPassLoading || confirmStatus === 'waiting')) ? null : user && passFailed ? (
+          <button type="button" className="lm-btn lm-btn--secondary" onClick={() => refreshPass()}>Could not verify your pass. Retry</button>
+        ) : user && freeAttemptUsed && !hasPass ? (
           <section className="mock-exam-panel mock-exam-used" aria-labelledby="mock-exam-used-title">
             <h2 id="mock-exam-used-title">You have used your free mock exam</h2>
             {EXAM_PASS_ON_SALE ? (
               <p>
                 Each account includes one full attempt, and your result is saved in your quiz history.
-                The Exam Pass gives you unlimited mock exams for 90 days{EXAM_PASS_PRICE ? ` for ${EXAM_PASS_PRICE}` : ''}.
+                The Exam Pass gives you unlimited mock exams{casePassEnabled && ' and all 19 clinical cases'} for 90 days{EXAM_PASS_PRICE ? ` for ${EXAM_PASS_PRICE}` : ''}.
                 It is a one-time payment, not a subscription, with a full refund within 14 days.
               </p>
             ) : (
@@ -558,6 +561,7 @@ export default function MockExam() {
                 ? `Exam Pass active until ${formatPassDate(passActiveUntil)}. Start as many mock exams as you like until then.`
                 : 'This is your one free full attempt, so start when you have 2 hours 30 minutes.'}
             </p>
+            {passActiveUntil && casePassEnabled && <Link to="/case-study-simulator">Open your unlocked cases →</Link>}
             {fullscreenSupported && (
               <button type="button" className="mock-exam-link mock-exam-fullscreen" onClick={toggleFullscreen}>
                 <FontAwesomeIcon icon={isFullscreen ? faCompress : faExpand} aria-hidden="true" />
@@ -866,7 +870,7 @@ export default function MockExam() {
         <h2>What to practice next</h2>
         <p>Pick a subject from your score breakdown and review the questions you missed.</p>
         <Link to="/practice" onClick={() => trackEvent('mock_review_practice_clicked')}>Practice by subject for free →</Link>
-        {user && freeAttemptUsed && !isPassLoading && !hasPass && EXAM_PASS_ON_SALE && !returnedFromCheckout && (
+        {user && freeAttemptUsed && !isPassLoading && !passFailed && !hasPass && EXAM_PASS_ON_SALE && !returnedFromCheckout && (
           <>
             <p>Ready for another timed exam? The Exam Pass includes unlimited attempts for 90 days with one payment.</p>
             <a className="lm-btn lm-btn--primary lm-btn--block"

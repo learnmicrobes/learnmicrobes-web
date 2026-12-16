@@ -31,12 +31,6 @@ const testimonials: Testimonial[] = [
     rating: 5
   },
   {
-    quote: 'Working through the case studies is what finally made everything click for my exam. They mirror the exact multi-step thinking ASCP questions test.',
-    name: 'Jessica',
-    role: 'M(ASCP) Candidate',
-    rating: 5
-  },
-  {
     quote: 'The quizzes are hands-down the most helpful part. Being able to drill weak areas quickly without digging through dense textbooks saved my study schedule.',
     name: 'Jam',
     role: 'MLS Student',

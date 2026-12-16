@@ -1,17 +1,17 @@
 .auth-page {
   width: 100%;
-  max-width: 720px;
+  max-width: 460px;
   margin: 0 auto;
 }
 
 .auth-card {
   display: grid;
   gap: 1.05rem;
-  padding: 1.4rem;
+  padding: clamp(1.25rem, 4vw, 2.2rem);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: 16px;
   background: #ffffff;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 16px 42px rgba(21, 55, 64, .08), 0 2px 6px rgba(21, 55, 64, .04);
   text-align: left;
 }
 
@@ -28,7 +28,7 @@
 .auth-card h1 {
   margin: 0 0 0.55rem;
   color: var(--dark-color);
-  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  font-size: clamp(1.55rem, 3vw, 1.85rem);
   line-height: 1.12;
 }
 
@@ -262,7 +262,7 @@
   opacity: 0.72;
 }
 
-.auth-remember-me {
+.auth-form label.auth-remember-me {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -566,3 +566,33 @@ body.dark-mode .auth-confirmation-steps li {
 body.dark-mode .auth-confirmation-hint {
   color: #8fa999;
 }
+
+.auth-card-copy {text-align:center}
+.auth-card-copy .auth-kicker {
+  align-items:center;
+  gap:.5rem;
+  font-size:1rem;
+  font-weight:700;
+  text-transform:none;
+  margin-bottom:1rem;
+  color:var(--accent-strong);
+}
+.auth-page .auth-card {grid-template-columns:minmax(0,1fr);box-sizing:border-box}
+.auth-page .auth-form {grid-template-columns:minmax(0,1fr);gap:1rem}
+.auth-page .auth-form input:not([type=checkbox]) {
+  box-sizing:border-box;
+  min-width:0;
+  font-size:1rem;
+  font-weight:400;
+  border-radius:8px;
+  box-shadow:0 1px 3px rgb(25 57 66 / 5%);
+}
+.auth-page .auth-form input:not([type=checkbox]):focus {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgb(36 92 105 / 14%);
+}
+.auth-form .auth-label-row {flex-wrap:wrap;gap:.3rem}
+.auth-form label.auth-remember-me {font-size:.9rem;font-weight:500;width:fit-content}
+.auth-card .auth-submit-btn, .auth-card .auth-google-btn {border-radius:8px;min-height:46px;box-shadow:0 2px 4px rgb(25 57 66 / 7%)}
+.auth-card .auth-mode-footer {flex-wrap:wrap}
+.auth-card .auth-footer-note {font-size:.875rem}

@@ -1,4 +1,4 @@
-import MembershipPreview, { previewEnabled } from './MembershipPreview';
+import MembershipPreview, { casePassEnabled } from './MembershipPreview';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CONSENT_TEXT } from '../EmailCapture/EmailCaptureForm';
@@ -42,7 +42,7 @@ const NOTE_LIMIT = 1000;
 type Status = 'idle' | 'sending' | 'done' | 'error';
 
 export default function ProPreview() {
-  return previewEnabled ? <MembershipPreview /> : <InterestPreview />;
+  return casePassEnabled ? <MembershipPreview /> : <InterestPreview />;
 }
 
 function InterestPreview() {

@@ -33,7 +33,7 @@ require.extensions['.ts'] = (module, filename) => {
 const { learnTopics } = require(path.join(ROOT, 'src', 'data', 'learnTopics.ts'));
 const { atlasPages } = require(path.join(ROOT, 'src', 'data', 'atlasPages.ts'));
 const { questionBank } = require(path.join(ROOT, 'src', 'data', 'questionBank.ts'));
-const { caseStudies } = require(path.join(ROOT, 'src', 'data', 'caseStudies.ts'));
+const caseCount = require('./case-catalog.cjs');
 
 // "Reviewed" questions are the published ones: the same filter StudyQuiz uses
 // to choose what a student is served. Drafts are hidden rewrites of live
@@ -43,7 +43,7 @@ const contentCounts = {
   learnTopics: learnTopics.length,
   atlasCards: atlasPages.length,
   reviewedQuestions: questionBank.filter((question) => question.status === 'published').length,
-  caseStudies: caseStudies.length
+  caseStudies: caseCount
 };
 
 // Only the fields the app shell needs. searchTitle/searchDescription are
