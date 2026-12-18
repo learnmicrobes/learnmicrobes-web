@@ -110,6 +110,7 @@ export default function MobileMenu({
             {learnGroups.map((group) => (
               <div className="lm-sheet-sub-group" key={group.label}>
                 <span className="lm-sheet-sub-label">{group.label}</span>
+                    {group === learnGroups[0] && <Link to="/lab-run" className="lm-sheet-sub-link" onClick={onClose}>Lab Run</Link>}
                 {group.categories.map((category) => {
                   const stain = subjectStainClass(category);
 

@@ -7,7 +7,7 @@
  * naturally. Everything else is served stale-while-revalidate, so it self-heals
  * within a single visit instead of pinning users to an old build.
  */
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const SHELL_CACHE = `learn-microbes-shell-${CACHE_VERSION}`;
 const ASSET_CACHE = `learn-microbes-assets-${CACHE_VERSION}`;
 const CURRENT_CACHES = [SHELL_CACHE, ASSET_CACHE];
@@ -44,7 +44,7 @@ const isHashedBuildAsset = (url) => url.pathname.startsWith('/static/');
 self.addEventListener('fetch', (event) => {
   const request = event.request;
 
-  if (request.method !== 'GET') {
+  if (request.method !== 'GET' || request.destination === 'video' || request.headers.has('range')) {
     return;
   }
 

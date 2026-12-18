@@ -22,6 +22,7 @@ const CaseStudySimulator = lazyWithPreload(() => import("./tools/CaseStudySimula
 const Flashcards = lazyWithPreload(() => import("./tools/Flashcards/Flashcards"));
 const CertificationStudyPaths = lazyWithPreload(() => import("./tools/CertificationStudyPaths/CertificationStudyPaths"));
 const MicroBasics = lazyWithPreload(() => import("./components/Guides/MicroBasics"));
+const LabRun = lazyWithPreload(() => import("./components/LabRun/LabRun"));
 const LearnHub = lazyWithPreload(() => import("./components/Learn/LearnHub").then((module) => ({ default: module.LearnHub })));
 const LearnArticle = lazyWithPreload(() => import("./components/Learn/LearnHub").then((module) => ({ default: module.LearnArticle })));
 const VisualAtlas = lazyWithPreload(() => import("./components/VisualAtlas/VisualAtlas"));
@@ -38,6 +39,7 @@ const DailyQuestion = lazyWithPreload(() => import("./components/Daily/DailyQues
 
 // First path segment -> the lazy pages that route can render.
 const pagesBySection: Record<string, Array<{ preload: () => Promise<unknown> }>> = {
+  "lab-run": [LabRun],
   learn: [LearnHub, LearnArticle],
   visuals: [VisualAtlas],
   guides: [MicroBasics],
@@ -89,6 +91,7 @@ export default function AppRoutes() {
         <Route path="refund-policy" element={<InfoPage page="refund" />} />
         <Route path="faq" element={<InfoPage page="faq" />} />
         <Route path="mission" element={<InfoPage page="mission" />} />
+        <Route path="lab-run/:slug?" element={<LabRun />} />
         <Route path="learn" element={<LearnHub />} />
         <Route path="learn/:slug" element={<LearnArticle />} />
         <Route path="visuals" element={<VisualAtlas />} />

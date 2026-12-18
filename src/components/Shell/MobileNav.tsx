@@ -49,7 +49,7 @@ export function MobileBackButton() {
     setIsTucked(false);
   }, [pathname]);
 
-  if (isTabRoot(pathname)) {
+  if (isTabRoot(pathname) || pathname === '/lab-run' || pathname.startsWith('/lab-run/')) {
     return null;
   }
 

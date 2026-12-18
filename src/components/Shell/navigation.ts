@@ -69,7 +69,7 @@ export type NavSection = 'home' | 'learn' | 'atlas' | 'tools' | 'review';
 export const getNavSection = (pathname: string): NavSection | null => {
   const path = resolveRouteAlias(pathname);
   if (path === '/') return 'home';
-  if (matchesPath(path, '/learn')) return 'learn';
+  if (matchesPath(path, '/learn') || matchesPath(path, '/lab-run')) return 'learn';
   if (matchesPath(path, '/visuals')) return 'atlas';
   if (isReviewPath(path)) return 'review';
   if (toolGroups.some((group) => group.items.some((item) => matchesPath(path, item.path)))) return 'tools';
@@ -86,6 +86,7 @@ export const isTabRoot = (pathname: string) => (
 
 /** Where "Back" goes when there is no in-app history to return to. */
 export const getParentPath = (pathname: string) => {
+  if (matchesPath(pathname, '/lab-run')) return pathname === '/lab-run' ? '/learn' : '/lab-run';
   if (matchesPath(pathname, '/learn')) return '/learn';
   if (matchesPath(pathname, '/visuals')) return '/visuals';
   if (isReviewPath(pathname)) return '/practice';

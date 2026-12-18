@@ -1,3 +1,4 @@
+import { labRuns, runPath } from '../data/labRun';
 import type { DirectoryEntry } from './searchTypes';
 
 /**
@@ -777,6 +778,12 @@ export const toolDirectory: DirectoryEntry[] = [
     path: '/study-quiz',
     keywords: 'study quiz flashcards practice questions best next test organism profile qc expected result biochemical test roadmap safety escalation exam mode bench mode'
   },
+  {
+    id: 'lab-run', title: 'Lab Run', kind: 'guide', snippet: 'Animated microbiology lessons with Maya.', path: '/lab-run', keywords: 'videos animation episodes Maya'
+  },
+  ...labRuns.map((e): DirectoryEntry => ({
+    id: 'lab-run-' + e.slug, title: 'Lab Run · ' + e.name, kind: 'guide', snippet: e.question, path: runPath(e), keywords: 'video animation Maya ' + e.topic
+  })),
   {
     id: 'mock-exam',
     title: 'Adaptive Mock Exam',

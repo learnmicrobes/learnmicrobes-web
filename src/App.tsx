@@ -1,3 +1,4 @@
+import Maya from "./components/LabRun/Maya";
 import { PlanShortcut } from './components/PlanShortcut';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -27,6 +28,8 @@ import { searchKindLabels, type SearchDoc } from './search/searchTypes';
 import { getDailyRotation, getDateDayNumber, getLocalDateStamp } from './data/dailyRotation';
 import './App.css';
 import './Home.css';
+import './components/LabRun/LabRun.css';
+import { labRuns, runPath } from './data/labRun';
 
 const getDailyFeaturedBenchCard = () => {
   const dayNumber = getDateDayNumber(getLocalDateStamp());
@@ -602,6 +605,8 @@ export default function App() {
         title: 'Image Credits | Learn Microbes',
         description: 'Sources, licences and terms for every photograph used in the Learn Microbes Visual Atlas, alongside our original bench-card artwork.'
       },
+      '/lab-run': { title: 'Lab Run | Learn Microbes', description: 'Follow Maya through animated microbiology lessons and test your understanding.' },
+      ...Object.fromEntries(labRuns.map(e => [runPath(e), {title: e.name + ' | Lab Run | Learn Microbes', description: e.question}])),
       '/mock-exam': {
         title: 'M(ASCP) Microbiology Mock Exam | Learn Microbes',
         description: 'Take one free 100-question adaptive microbiology mock exam with an account. See your scores by subject, review explanations and choose what to practice next.'
@@ -884,6 +889,11 @@ export default function App() {
               </div>
             </section>
 
+            <Link to="/lab-run" className="lr-home">
+              <Maya />
+              <span><small>Lab Run · Animated series</small><strong>Every specimen has a story.</strong></span>
+              <span>Watch</span>
+            </Link>
             <PlanShortcut />
             <section className="home-tasks" aria-labelledby="home-tasks-title">
               <h2 id="home-tasks-title" className="lm-kicker home-tasks-title">What are you trying to do?</h2>
