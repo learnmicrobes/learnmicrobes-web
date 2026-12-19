@@ -1,4 +1,3 @@
-import Maya from "./components/LabRun/Maya";
 import { PlanShortcut } from './components/PlanShortcut';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -7,6 +6,7 @@ import {
   faArrowRight,
   faChevronRight,
   faFire,
+  faPlay,
   faSearch,
   faTrophy
 } from '@fortawesome/free-solid-svg-icons';
@@ -20,6 +20,7 @@ import StudentTestimonials from './components/Testimonials/StudentTestimonials';
 import SiteHeader from './components/Shell/SiteHeader';
 import SiteFooter from './components/Shell/SiteFooter';
 import { MobileBackButton } from './components/Shell/MobileNav';
+import AppPhone from './components/Shell/AppPhone';
 import { toolGroups, resolveRouteAlias } from './components/Shell/navigation';
 import { bestSnippet } from './search/searchEngine';
 import { quickSearch, useSearchIndex } from './search/useSiteSearch';
@@ -28,8 +29,10 @@ import { searchKindLabels, type SearchDoc } from './search/searchTypes';
 import { getDailyRotation, getDateDayNumber, getLocalDateStamp } from './data/dailyRotation';
 import './App.css';
 import './Home.css';
-import './components/LabRun/LabRun.css';
 import { labRuns, runPath } from './data/labRun';
+
+// The newest released episode, shown on the bench in the home hero.
+const latestLabRun = labRuns[labRuns.length - 1];
 
 const getDailyFeaturedBenchCard = () => {
   const dayNumber = getDateDayNumber(getLocalDateStamp());
@@ -815,6 +818,28 @@ export default function App() {
                       <small className="home-access-note">Practice as a guest · Free account for the mock exam</small>
                     </>
                   )}
+                  {latestLabRun && (
+                    <Link
+                      to={runPath(latestLabRun)}
+                      className="home-hero-watch"
+                      onClick={() => trackEvent('tool_opened', { location: 'home_hero_lab_run', tool_name: 'Lab Run', path: runPath(latestLabRun) })}
+                    >
+                      <span className="home-hero-watch-maya" aria-hidden="true">
+                        <img src={`${process.env.PUBLIC_URL}/lab-run/maya.png`} alt="" width="330" height="516" />
+                      </span>
+                      <span className="home-hero-watch-copy">
+                        <span className="home-hero-watch-kicker">Lab Run · New episode</span>
+                        <strong>{latestLabRun.hook}</strong>
+                        <span>{latestLabRun.question} · {latestLabRun.duration}</span>
+                      </span>
+                      <span className="home-hero-watch-play" aria-hidden="true"><FontAwesomeIcon icon={faPlay} /></span>
+                    </Link>
+                  )}
+                  <p className="home-hero-app">
+                    <AppPhone />
+                    <span>Learn Microbes app</span>
+                    <span className="lm-footer-app-tag">In development</span>
+                  </p>
                 </div>
 
                 <div className="home-search" ref={dashboardSearchRef}>
@@ -889,11 +914,6 @@ export default function App() {
               </div>
             </section>
 
-            <Link to="/lab-run" className="lr-home">
-              <Maya />
-              <span><small>Lab Run · Animated series</small><strong>Every specimen has a story.</strong></span>
-              <span>Watch</span>
-            </Link>
             <PlanShortcut />
             <section className="home-tasks" aria-labelledby="home-tasks-title">
               <h2 id="home-tasks-title" className="lm-kicker home-tasks-title">What are you trying to do?</h2>
@@ -921,7 +941,8 @@ export default function App() {
 
             {isMobile && !isHomeScreenHintDismissed && (
               <section className="dashboard-home-screen-hint" aria-label="Add Learn Microbes to your phone">
-                <div>
+                <div className="dashboard-home-screen-hint-copy">
+                  <AppPhone className="dashboard-home-screen-hint-phone" />
                   <span className="dashboard-kicker">Mobile study shortcut</span>
                   <h2>Save Learn Microbes to your phone.</h2>
                   <p>

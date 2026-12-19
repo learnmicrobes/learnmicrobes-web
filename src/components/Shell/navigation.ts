@@ -58,7 +58,7 @@ const matchesPath = (pathname: string, path: string) => pathname === path || pat
 
 const isReviewPath = (pathname: string) => reviewPaths.some((path) => matchesPath(pathname, path));
 
-export type NavSection = 'home' | 'learn' | 'atlas' | 'tools' | 'review';
+export type NavSection = 'home' | 'learn' | 'atlas' | 'tools' | 'review' | 'lab-run';
 
 /**
  * The one section a page belongs to, or null (search, account, about...).
@@ -69,7 +69,8 @@ export type NavSection = 'home' | 'learn' | 'atlas' | 'tools' | 'review';
 export const getNavSection = (pathname: string): NavSection | null => {
   const path = resolveRouteAlias(pathname);
   if (path === '/') return 'home';
-  if (matchesPath(path, '/learn') || matchesPath(path, '/lab-run')) return 'learn';
+  if (matchesPath(path, '/learn')) return 'learn';
+  if (matchesPath(path, '/lab-run')) return 'lab-run';
   if (matchesPath(path, '/visuals')) return 'atlas';
   if (isReviewPath(path)) return 'review';
   if (toolGroups.some((group) => group.items.some((item) => matchesPath(path, item.path)))) return 'tools';
@@ -80,13 +81,16 @@ const isAccountPath = (pathname: string) => ['/account', '/login', '/register', 
 
 // Top-level destinations of the phone tab bar. Everything else is a page inside
 // one of them and gets the floating back button.
-export const isTabRoot = (pathname: string) => (
-  ['/', '/learn', '/visuals', '/practice', '/search'].includes(pathname) || isAccountPath(pathname)
-);
+// GitHub Pages answers /lab-run with /lab-run/ because public/lab-run is a
+// folder, so a trailing slash is ignored here.
+export const isTabRoot = (pathname: string) => {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  return ['/', '/learn', '/visuals', '/practice', '/lab-run', '/search'].includes(path) || isAccountPath(path);
+};
 
 /** Where "Back" goes when there is no in-app history to return to. */
 export const getParentPath = (pathname: string) => {
-  if (matchesPath(pathname, '/lab-run')) return pathname === '/lab-run' ? '/learn' : '/lab-run';
+  if (matchesPath(pathname, '/lab-run')) return '/lab-run';
   if (matchesPath(pathname, '/learn')) return '/learn';
   if (matchesPath(pathname, '/visuals')) return '/visuals';
   if (isReviewPath(pathname)) return '/practice';

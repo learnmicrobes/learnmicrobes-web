@@ -617,6 +617,28 @@
   font-size: 1rem;
 }
 
+/* The app note's status tag and drawn phone, used in the home hero. */
+.lm-footer-app-tag {
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--sage-200);
+  color: #14343b;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.lm-app-phone {
+  display: block;
+  flex: none;
+  width: 34px;
+  height: auto;
+  transform: rotate(-6deg);
+}
+
 .lm-footer-note {
   display: none;
   margin: 0;

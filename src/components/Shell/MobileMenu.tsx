@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faBook,
+  faCirclePlay,
   faChevronDown,
   faGraduationCap,
   faHouse,
@@ -110,7 +111,6 @@ export default function MobileMenu({
             {learnGroups.map((group) => (
               <div className="lm-sheet-sub-group" key={group.label}>
                 <span className="lm-sheet-sub-label">{group.label}</span>
-                    {group === learnGroups[0] && <Link to="/lab-run" className="lm-sheet-sub-link" onClick={onClose}>Lab Run</Link>}
                 {group.categories.map((category) => {
                   const stain = subjectStainClass(category);
 
@@ -173,6 +173,11 @@ export default function MobileMenu({
         <Link to="/practice" className={`lm-sheet-row ${section === 'review' ? 'active' : ''}`} onClick={onClose}>
           <FontAwesomeIcon icon={faBook} aria-hidden="true" />
           Review
+        </Link>
+
+        <Link to="/lab-run" className={`lm-sheet-row ${section === 'lab-run' ? 'active' : ''}`} onClick={onClose}>
+          <FontAwesomeIcon icon={faCirclePlay} aria-hidden="true" />
+          Lab Run
         </Link>
 
         <Link to="/search" className={`lm-sheet-row ${pathname === '/search' ? 'active' : ''}`} onClick={onClose}>
