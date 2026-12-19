@@ -774,11 +774,9 @@ body.dark-mode .home-hero-media::after {
 
 /* ---------- App note in the hero ----------
    One quiet line under the Lab Run card: drawn phone, name, status tag.
-   Not a link: the app is not out yet. It replaces the footer badge on the
-   home page so the note shows once. */
+   Not a link: the app is not out yet. It appears only here. */
 .home-hero-app { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: 100%; margin: 4px 0 0; color: var(--ink-muted); font-size: var(--text-sm); font-weight: 600; }
 .home-hero-app .lm-app-phone { width: 20px; transform: rotate(-6deg); }
-body:has(.home-hero-app) .lm-footer-app { display: none; }
 @media (max-width: 900px) {
   .home-hero-app { margin: -6px 0 18px; color: #f6fbf8; }
 }
