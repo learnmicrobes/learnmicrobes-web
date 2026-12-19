@@ -21,14 +21,14 @@ const render = (slug:string) => renderToStaticMarkup(
 );
 
 test('free episodes are determined by topic position', () => {
-  expect([0,1,2,3,4].map(isFreeRun)).toEqual([false,true,true,true,false]);
+  expect([0,1,2,3,4,5].map(isFreeRun)).toEqual([false,true,true,true,true,false]);
   for (const e of labRuns.filter(e => isFreeRun(e.position))) {
     expect(render(e.slug)).toContain('/lab-run/'+e.slug+'.mp4');
   }
 });
 
-test('direct visits to a fourth episode never expose media without a pass', () => {
-  labRuns.push({...labRuns[0],slug:'test-only',number:'04',position:4});
+test('direct visits to a fifth episode never expose media without a pass', () => {
+  labRuns.push({...labRuns[0],slug:'test-only',number:'05',position:5});
   try {
     expect(render('test-only')).toContain('Sign in');
     expect(render('test-only')).not.toContain('.mp4');
