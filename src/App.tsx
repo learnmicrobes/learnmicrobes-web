@@ -824,11 +824,15 @@ export default function App() {
                       className="home-hero-watch"
                       onClick={() => trackEvent('tool_opened', { location: 'home_hero_lab_run', tool_name: 'Lab Run', path: runPath(latestLabRun) })}
                     >
-                      <span className="home-hero-watch-icon" aria-hidden="true"><FontAwesomeIcon icon={faPlay} /></span>
+                      <span className="home-hero-watch-maya" aria-hidden="true">
+                        <img src={`${process.env.PUBLIC_URL}/lab-run/maya.png`} alt="" width="330" height="516" />
+                      </span>
                       <span className="home-hero-watch-copy">
-                        <strong>Watch Lab Run</strong>
+                        <span className="home-hero-watch-kicker">Lab Run · New episode</span>
+                        <strong>Watch Maya solve it</strong>
                         <span>{latestLabRun.question} · {latestLabRun.duration}</span>
                       </span>
+                      <span className="home-hero-watch-play" aria-hidden="true"><FontAwesomeIcon icon={faPlay} /></span>
                     </Link>
                   )}
                 </div>
@@ -1057,6 +1061,15 @@ export default function App() {
 
       <SiteFooter />
       <MobileBackButton />
+      {isHomeRoute && (
+        <div className="home-app-badge" role="note">
+          <AppPhone />
+          <span>
+            <strong>Learn Microbes app</strong>
+            <span className="lm-footer-app-tag">In development</span>
+          </span>
+        </div>
+      )}
       <button
         type="button"
         className="persistent-feedback-btn"
