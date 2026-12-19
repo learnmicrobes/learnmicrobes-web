@@ -54,4 +54,4 @@ coverage/
 /.private/
 /src/data/caseCatalog.generated.ts
 
-/public/lab-run/sputum.mp4
+/public/lab-run/*.mp4

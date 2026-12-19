@@ -236,39 +236,44 @@
   gap: 12px;
 }
 
-.lr-future-panel {
+.lr-future-group {
   display: grid;
-  gap: 6px;
-  padding: 16px 20px;
+  gap: 8px;
 }
 
-.lr-upcoming {
-  display: grid;
-  margin: 0 0 10px;
+.lr-locked-list {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.lr-upcoming:last-child {
-  margin-bottom: 0;
+/* Locked cards are not links: no hover lift, no teal. */
+.lr-card--locked {
+  box-shadow: none;
 }
 
-.lr-upcoming li {
-  display: grid;
-  gap: 2px;
-  padding: 10px 0;
-  border-top: 1px solid var(--rule);
+.lr-card--locked:hover {
+  transform: none;
+  border-color: var(--rule);
+  box-shadow: none;
 }
 
-.lr-upcoming strong {
-  color: var(--ink);
-  font-size: var(--text-md);
-  font-weight: 600;
+.lr-art--locked img {
+  filter: blur(3px) saturate(0.8);
+  transform: scale(1.12);
 }
 
-.lr-upcoming span {
+.lr-lock {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--surface-card);
   color: var(--ink-muted);
-  font-size: var(--text-sm);
+  transform: translate(-50%, -50%);
 }
 
 /* ---------- Episode page ---------- */
