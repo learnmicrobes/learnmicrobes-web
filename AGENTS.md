@@ -135,7 +135,7 @@ Never imply official ASCP affiliation, guaranteed exam outcomes, medical advice,
 ### Navigation labels
 
 A section is called the same thing everywhere. The phone menu mirrors the desktop
-header: **Home, Learn, Atlas, Tools, Review** (the phone menu adds Search, which
+header: **Home, Learn, Atlas, Tools, Review, Lab Run** (the phone menu adds Search, which
 the desktop header keeps as the magnifier). Routes keep their original paths —
 `/visuals` is labelled Atlas and `/practice` is labelled Review — so changing a
 label never changes a URL. Rename in both `SiteHeader.tsx` and `MobileMenu.tsx`

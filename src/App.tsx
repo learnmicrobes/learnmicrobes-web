@@ -1,4 +1,3 @@
-import Maya from "./components/LabRun/Maya";
 import { PlanShortcut } from './components/PlanShortcut';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -28,7 +27,6 @@ import { searchKindLabels, type SearchDoc } from './search/searchTypes';
 import { getDailyRotation, getDateDayNumber, getLocalDateStamp } from './data/dailyRotation';
 import './App.css';
 import './Home.css';
-import './components/LabRun/LabRun.css';
 import { labRuns, runPath } from './data/labRun';
 
 const getDailyFeaturedBenchCard = () => {
@@ -889,11 +887,6 @@ export default function App() {
               </div>
             </section>
 
-            <Link to="/lab-run" className="lr-home">
-              <Maya />
-              <span><small>Lab Run · Animated series</small><strong>Every specimen has a story.</strong></span>
-              <span>Watch</span>
-            </Link>
             <PlanShortcut />
             <section className="home-tasks" aria-labelledby="home-tasks-title">
               <h2 id="home-tasks-title" className="lm-kicker home-tasks-title">What are you trying to do?</h2>

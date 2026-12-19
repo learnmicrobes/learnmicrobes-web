@@ -147,7 +147,6 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
                 {learnGroups.map((group) => (
                   <div className="lm-menu-group" key={group.label}>
                     <span className="lm-menu-label">{group.label}</span>
-                    {group === learnGroups[0] && <Link to="/lab-run" role="menuitem" onClick={() => setIsLearnOpen(false)}>Lab Run</Link>}
                     {group.categories.map((category) => {
                       const stain = subjectStainClass(category);
 
@@ -218,6 +217,13 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
             aria-current={section === 'review' ? 'page' : undefined}
           >
             Review
+          </Link>
+          <Link
+            to="/lab-run"
+            className={`lm-nav-link ${section === 'lab-run' ? 'active' : ''}`}
+            aria-current={section === 'lab-run' ? 'page' : undefined}
+          >
+            Lab Run
           </Link>
         </nav>
 
