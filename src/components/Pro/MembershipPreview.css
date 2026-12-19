@@ -89,3 +89,11 @@
 }
 /* In the centered price box the circle carries the pencil look; the arrow would float. */
 .lm-membership .membership-terms .founding-arrow { display: none; }
+/* Whole card on one center line: kicker, heading, intro, and the bottom links. */
+.lm-membership section > .lm-kicker,
+.lm-membership section > h1,
+.lm-membership section > p { text-align: center; }
+.lm-membership section > h1 { margin: .5rem auto .6rem; max-width: 20ch; }
+.lm-membership section > p { max-width: 36rem; margin-inline: auto; }
+.lm-membership table + p { font-size: var(--text-sm); margin: 0 auto 1rem; }
+.lm-membership .membership-free { justify-content: center; gap: .6rem 2rem; }
