@@ -24,3 +24,26 @@ export function buildExamPassCheckoutUrl(userId: string, email?: string | null):
 export function formatPassDate(value: Date): string {
   return value.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 }
+
+// Founding price. The pass sells at EXAM_PASS_PRICE through the last day below,
+// then the price goes up to PRICE_AFTER_FOUNDING. The note hides itself after
+// that day, but the Stripe price does not change on its own: raise it in Stripe
+// and update REACT_APP_EXAM_PASS_PRICE on the same day. Set
+// FOUNDING_PRICE_LAST_DAY to '' to remove the note everywhere.
+export const FOUNDING_PRICE_LAST_DAY = '2027-04-30';
+export const PRICE_AFTER_FOUNDING = '$19';
+
+export interface FoundingPrice { nextPrice: string; lastDay: string }
+
+export function foundingPrice(now: Date = new Date()): FoundingPrice | null {
+  if (!EXAM_PASS_ON_SALE || !EXAM_PASS_PRICE || !FOUNDING_PRICE_LAST_DAY || !PRICE_AFTER_FOUNDING) return null;
+  const [year, month, day] = FOUNDING_PRICE_LAST_DAY.split('-').map(Number);
+  if (!year || !month || !day) return null;
+  if (now >= new Date(year, month - 1, day + 1)) return null;
+  return { nextPrice: PRICE_AFTER_FOUNDING, lastDay: formatPassDate(new Date(year, month - 1, day)) };
+}
+
+export function foundingPriceNote(now: Date = new Date()): string | null {
+  const founding = foundingPrice(now);
+  return founding ? 'Founding price. Goes to ' + founding.nextPrice + ' after ' + founding.lastDay + '.' : null;
+}

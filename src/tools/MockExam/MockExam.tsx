@@ -11,6 +11,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useQuizHistory } from '../../hooks/useQuizHistory';
 import { useExamPass } from '../../hooks/useExamPass';
 import { EXAM_PASS_ON_SALE, EXAM_PASS_PRICE, buildExamPassCheckoutUrl, formatPassDate } from '../../config/examPass';
+import FoundingPriceNote from '../../components/Pro/FoundingPriceNote';
 import { SUPPORT_EMAIL } from '../../config/contact';
 import { supabase } from '../../lib/supabaseClient';
 import { observeOffer, trackEvent } from '../../utils/analytics';
@@ -527,14 +528,17 @@ export default function MockExam() {
             <div className="mock-exam-used-actions">
               {casePassEnabled && <Link to="/case-study-simulator?tier=free">Browse free clinical cases</Link>}
               {EXAM_PASS_ON_SALE && !returnedFromCheckout && (
-                <a
-                  ref={observeOffer} data-offer="exam_intro"
-                  href={buildExamPassCheckoutUrl(user.id, user.email)}
-                  className="lm-btn lm-btn--primary lm-btn--block"
-                  onClick={() => trackEvent('exam_pass_checkout_opened', { placement: 'exam_intro' })}
-                >
-                  Get the Exam Pass{EXAM_PASS_PRICE ? `, ${EXAM_PASS_PRICE}` : ''}
-                </a>
+                <>
+                  <a
+                    ref={observeOffer} data-offer="exam_intro"
+                    href={buildExamPassCheckoutUrl(user.id, user.email)}
+                    className="lm-btn lm-btn--primary lm-btn--block"
+                    onClick={() => trackEvent('exam_pass_checkout_opened', { placement: 'exam_intro' })}
+                  >
+                    Get the Exam Pass{EXAM_PASS_PRICE ? `, ${EXAM_PASS_PRICE}` : ''}
+                  </a>
+                  <FoundingPriceNote className="mock-exam-founding" />
+                </>
               )}
               <Link
                 to="/account"
@@ -833,6 +837,7 @@ export default function MockExam() {
               onClick={() => trackEvent('exam_pass_checkout_opened', { placement: 'exam_results' })}>
               Get the Exam Pass{EXAM_PASS_PRICE ? ' · ' + EXAM_PASS_PRICE : ''}
             </a>
+            <FoundingPriceNote className="mock-exam-founding" />
             {casePassEnabled && <Link to="/pro" onClick={() => trackEvent('mock_compare_clicked')}>Compare plans</Link>}
           </div>
         )}
