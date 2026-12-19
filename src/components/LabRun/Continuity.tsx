@@ -50,7 +50,7 @@ export function ComingSoon() {
           <span className="lr-art lr-art--locked"><img src={'/lab-run/' + e.slug + '.webp'} alt="" width="500" height="448" loading="lazy" />
             <FontAwesomeIcon className="lr-lock" icon={faLock} aria-hidden="true" /></span>
           <span className="lr-card-body">
-            <span className="lr-meta">Coming soon · Exam Pass</span>
+            <span className="lr-meta">Coming soon</span>
             <strong>{e.organism ? <i>{e.name}</i> : e.name}</strong>
             <span className="lr-question">{e.question}</span>
           </span>

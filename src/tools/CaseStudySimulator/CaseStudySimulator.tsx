@@ -389,12 +389,12 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
     <main className="case-page">
       <section className="case-offer">
         <button className="case-exit" onClick={() => setOffer(null)}>← Case library</button>
-        <span className="case-kicker"><FontAwesomeIcon icon={faLock} /> Pro · Case preview</span>
+        <span className="case-kicker"><FontAwesomeIcon icon={faLock} /> Exam Pass · Case preview</span>
         <h1>{offer.title}</h1>
         <small>{difficultyLabels[offer.difficulty]} · {offer.stages.length} decisions</small>
         <h2>Case introduction</h2>
         <p>{offer.presentation}</p>
-        <aside><strong>Continue with Pro</strong><br />Finish this case with feedback at each decision. The 90-day Exam Pass includes all {catalog.length} cases and unlimited mock exams.</aside>
+        <aside><strong>Continue with the Exam Pass</strong><br />Finish this case with feedback at each decision. The 90-day Exam Pass includes all {catalog.length} cases and unlimited mock exams.</aside>
         <Link className="membership-cta" onClick={() => trackEvent('case_compare_clicked')} to={'/pro?case=' + encodeURIComponent(offer.id)}>Compare the free account and Exam Pass</Link>
         <button className="membership-reset" onClick={() => {
           trackEvent('case_preview_free_clicked');
@@ -425,15 +425,15 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
         </section>
         {casePassEnabled && <>
           <div className="case-access">
-            <strong>{pro ? 'Pro · All cases unlocked' : freeCount + ' free · ' + (catalog.length - freeCount) + ' additional cases with Pro'}</strong>
-            <Link to="/pro">{paid ? 'My pass' : 'Compare plans →'}</Link>
+            <strong>{pro ? 'Exam Pass · All cases unlocked' : freeCount + ' free · ' + (catalog.length - freeCount) + ' more with the Exam Pass'}</strong>
+            <Link to="/pro">{paid ? 'My pass' : 'What the pass adds →'}</Link>
           </div>
-          <div className="case-difficulty pilot-switch" role="group" aria-label="Case access">
+          {!pro && <div className="case-difficulty pilot-switch" role="group" aria-label="Case access">
             {['All','Free','Pro'].map(value => (
               <button type="button" key={value} aria-pressed={tier === value}
-                className={tier === value ? 'active' : ''} onClick={() => setTier(value)}>{value}</button>
+                className={tier === value ? 'active' : ''} onClick={() => setTier(value)}>{value === 'Pro' ? 'Exam Pass' : value}</button>
             ))}
-          </div>
+          </div>}
         </>}
         <section aria-label="Case library">
           <div className="case-picker-heading">
@@ -490,7 +490,7 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
                   {!!mark?.scores?.length && <span className="case-card-meta">Latest score · {latest(item)}/{item.stages.length}</span>}
                   <span className="case-action">
                     {!canOpen(item) ? 'Preview case' : resume ? 'Resume step ' + (mark.index + 1) : mark?.completed ? '✓ Completed · Retry' : 'Start case'} →
-                    <small>{!canOpen(item) && <FontAwesomeIcon icon={faLock} />}{!freeCase(item.id) ? 'Pro' : casePassEnabled ? 'Free' : photo ? 'Photo case' : ''}</small>
+                    <small>{!canOpen(item) && <FontAwesomeIcon icon={faLock} />}{!freeCase(item.id) ? 'Exam Pass' : casePassEnabled ? 'Free' : photo ? 'Photo case' : ''}</small>
                   </span>
                 </button>
               );
@@ -574,7 +574,7 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
             </ul>
           </div>
 
-          {!next && casePassEnabled && !pro && <Link to="/pro">Explore more cases with Pro →</Link>}
+          {!next && casePassEnabled && !pro && <Link to="/pro">More cases with the Exam Pass →</Link>}
           {next && <button className="case-next" type="button" onClick={() => startCase(next)}>
             <span className="case-label">Next case →</span>
             <strong>{next.title}</strong>
@@ -630,7 +630,7 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
             )}
             {activeCase.id === 'pilot-ppv' ? 'Laboratory math' : benchAreaLabel[activeCase.area]} / {difficultyLabels[activeCase.difficulty]}
           </span>
-          {!freeCase(activeCase.id) && <span className="case-label pilot-tag">Pro</span>}
+          {!freeCase(activeCase.id) && <span className="case-label pilot-tag">Exam Pass</span>}
           <h1 id="case-runner-title">{activeCase.title}</h1>
           <details className="case-history" key={stageIndex} open={stageIndex === 0}>
             <summary>Patient history</summary>
