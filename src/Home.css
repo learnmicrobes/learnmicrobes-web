@@ -745,3 +745,25 @@ body.dark-mode .home-hero-media::after {
   .plan-shortcut strong {padding:.5rem;font-size:.85rem}
   .home-daily .lm-btn {align-self:stretch;text-align:center}
 }
+
+/* ---------- Lab Run in the hero actions ----------
+   A third thing to do from the hero, after the quiz and the mock exam: a
+   play button and one line, no box of its own. */
+.home-hero-watch { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 6px; color: var(--ink); text-decoration: none; }
+.home-hero-watch:hover, .home-hero-watch:focus-visible { color: var(--ink); text-decoration: none; }
+.home-hero-watch:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+.home-hero-watch-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-fill); color: var(--accent-fill-ink); box-shadow: var(--shadow-sm); font-size: 14px; transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+.home-hero-watch-icon svg { margin-left: 2px; }
+.home-hero-watch:hover .home-hero-watch-icon, .home-hero-watch:focus-visible .home-hero-watch-icon { transform: scale(1.06); background: var(--accent-fill-hover); }
+.home-hero-watch-copy { display: grid; gap: 1px; min-width: 0; line-height: 1.35; }
+.home-hero-watch-copy strong { color: var(--accent); font-size: var(--text-md); font-weight: 600; }
+.home-hero-watch:hover .home-hero-watch-copy strong { text-decoration: underline; text-underline-offset: 3px; }
+.home-hero-watch-copy span { color: var(--ink-muted); font-size: var(--text-sm); }
+@media (max-width: 900px) {
+  .home-hero-watch { margin: 16px 0 18px; color: #f6fbf8; }
+  .home-hero-watch:hover, .home-hero-watch:focus-visible { color: #f6fbf8; }
+  .home-hero-watch-icon { background: #f6fbf8; color: #14343b; box-shadow: 0 8px 20px rgba(9, 28, 32, 0.28); }
+  .home-hero-watch:hover .home-hero-watch-icon, .home-hero-watch:focus-visible .home-hero-watch-icon { background: #ffffff; }
+  .home-hero-watch-copy strong { color: #f6fbf8; }
+  .home-hero-watch-copy span { color: inherit; opacity: 0.82; }
+}

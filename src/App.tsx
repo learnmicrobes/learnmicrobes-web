@@ -6,6 +6,7 @@ import {
   faArrowRight,
   faChevronRight,
   faFire,
+  faPlay,
   faSearch,
   faTrophy
 } from '@fortawesome/free-solid-svg-icons';
@@ -28,6 +29,9 @@ import { getDailyRotation, getDateDayNumber, getLocalDateStamp } from './data/da
 import './App.css';
 import './Home.css';
 import { labRuns, runPath } from './data/labRun';
+
+// The newest released episode, shown on the bench in the home hero.
+const latestLabRun = labRuns[labRuns.length - 1];
 
 const getDailyFeaturedBenchCard = () => {
   const dayNumber = getDateDayNumber(getLocalDateStamp());
@@ -812,6 +816,19 @@ export default function App() {
                       <Link className="lm-btn lm-btn--secondary" to="/mock-exam">Take a free mock exam</Link>
                       <small className="home-access-note">Practice as a guest · Free account for the mock exam</small>
                     </>
+                  )}
+                  {latestLabRun && (
+                    <Link
+                      to={runPath(latestLabRun)}
+                      className="home-hero-watch"
+                      onClick={() => trackEvent('tool_opened', { location: 'home_hero_lab_run', tool_name: 'Lab Run', path: runPath(latestLabRun) })}
+                    >
+                      <span className="home-hero-watch-icon" aria-hidden="true"><FontAwesomeIcon icon={faPlay} /></span>
+                      <span className="home-hero-watch-copy">
+                        <strong>Watch Lab Run</strong>
+                        <span>{latestLabRun.question} · {latestLabRun.duration}</span>
+                      </span>
+                    </Link>
                   )}
                 </div>
 
