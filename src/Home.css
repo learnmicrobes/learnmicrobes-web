@@ -767,3 +767,21 @@ body.dark-mode .home-hero-media::after {
   .home-hero-watch-copy strong { color: #f6fbf8; }
   .home-hero-watch-copy span { color: inherit; opacity: 0.82; }
 }
+
+/* The phone shortcut tip leads with the drawn app phone. */
+.dashboard-home-screen-hint-copy {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: start;
+}
+
+.dashboard-home-screen-hint-copy > :not(.dashboard-home-screen-hint-phone) {
+  grid-column: 2;
+}
+
+.dashboard-home-screen-hint-copy .dashboard-home-screen-hint-phone {
+  grid-row: 1 / span 3;
+  width: 40px;
+  margin-top: 4px;
+}

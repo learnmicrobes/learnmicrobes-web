@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { SUPPORT_EMAIL } from '../../config/contact';
+import AppPhone from './AppPhone';
 import './Shell.css';
 
 const socialLinks = [
@@ -60,6 +61,14 @@ export default function SiteFooter() {
             <Link key={link.path} to={link.path}>{link.label}</Link>
           ))}
         </nav>
+
+        <div className="lm-footer-app">
+          <AppPhone />
+          <span>
+            <strong>Learn Microbes app</strong>
+            <span className="lm-footer-app-tag">In development</span>
+          </span>
+        </div>
 
         <p className="lm-footer-note">
           &copy; 2026 LearnMicrobes.com

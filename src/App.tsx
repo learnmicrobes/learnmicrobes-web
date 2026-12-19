@@ -20,6 +20,7 @@ import StudentTestimonials from './components/Testimonials/StudentTestimonials';
 import SiteHeader from './components/Shell/SiteHeader';
 import SiteFooter from './components/Shell/SiteFooter';
 import { MobileBackButton } from './components/Shell/MobileNav';
+import AppPhone from './components/Shell/AppPhone';
 import { toolGroups, resolveRouteAlias } from './components/Shell/navigation';
 import { bestSnippet } from './search/searchEngine';
 import { quickSearch, useSearchIndex } from './search/useSiteSearch';
@@ -931,11 +932,12 @@ export default function App() {
 
             {isMobile && !isHomeScreenHintDismissed && (
               <section className="dashboard-home-screen-hint" aria-label="Add Learn Microbes to your phone">
-                <div>
+                <div className="dashboard-home-screen-hint-copy">
+                  <AppPhone className="dashboard-home-screen-hint-phone" />
                   <span className="dashboard-kicker">Mobile study shortcut</span>
                   <h2>Save Learn Microbes to your phone.</h2>
                   <p>
-                    Open it like an app from your Home Screen. On iPhone Safari, tap Share then Add to Home Screen. On Android Chrome, tap the menu then Add to Home screen or Install app.
+                    A Learn Microbes app is in development. Until then, open the site like an app from your Home Screen. On iPhone Safari, tap Share then Add to Home Screen. On Android Chrome, tap the menu then Add to Home screen or Install app.
                   </p>
                 </div>
                 <button type="button" onClick={dismissHomeScreenHint} aria-label="Dismiss Add to Home Screen hint">
