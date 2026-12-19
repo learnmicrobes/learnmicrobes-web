@@ -829,12 +829,17 @@ export default function App() {
                       </span>
                       <span className="home-hero-watch-copy">
                         <span className="home-hero-watch-kicker">Lab Run · New episode</span>
-                        <strong>Watch Maya solve it</strong>
+                        <strong>{latestLabRun.hook}</strong>
                         <span>{latestLabRun.question} · {latestLabRun.duration}</span>
                       </span>
                       <span className="home-hero-watch-play" aria-hidden="true"><FontAwesomeIcon icon={faPlay} /></span>
                     </Link>
                   )}
+                  <p className="home-hero-app">
+                    <AppPhone />
+                    <span>Learn Microbes app</span>
+                    <span className="lm-footer-app-tag">In development</span>
+                  </p>
                 </div>
 
                 <div className="home-search" ref={dashboardSearchRef}>
@@ -941,7 +946,7 @@ export default function App() {
                   <span className="dashboard-kicker">Mobile study shortcut</span>
                   <h2>Save Learn Microbes to your phone.</h2>
                   <p>
-                    A Learn Microbes app is in development. Until then, open the site like an app from your Home Screen. On iPhone Safari, tap Share then Add to Home Screen. On Android Chrome, tap the menu then Add to Home screen or Install app.
+                    Open it like an app from your Home Screen. On iPhone Safari, tap Share then Add to Home Screen. On Android Chrome, tap the menu then Add to Home screen or Install app.
                   </p>
                 </div>
                 <button type="button" onClick={dismissHomeScreenHint} aria-label="Dismiss Add to Home Screen hint">
@@ -1061,15 +1066,6 @@ export default function App() {
 
       <SiteFooter />
       <MobileBackButton />
-      {isHomeRoute && (
-        <div className="home-app-badge" role="note">
-          <AppPhone />
-          <span>
-            <strong>Learn Microbes app</strong>
-            <span className="lm-footer-app-tag">In development</span>
-          </span>
-        </div>
-      )}
       <button
         type="button"
         className="persistent-feedback-btn"

@@ -7,6 +7,7 @@ export const labRuns = [
   {
     atlas: 'optochin-test', atlasTitle: 'Optochin test',
     slug: 'sputum', number: '01', topic: 'Specimen collection', position: 1, name: 'Sputum culture', duration: '1:40',
+    hook: 'Maya’s first case: a rejected sputum',
     question: 'Why would the lab reject a full cup?',
     why: 'A full cup may contain mostly saliva. For routine sputum culture, the lab needs a sample that represents the lower airways.',
     check: 'Which finding can suggest saliva contamination?',
