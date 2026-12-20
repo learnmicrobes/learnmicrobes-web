@@ -30,15 +30,40 @@ test('free episodes play from public; anything else needs a pass', () => {
 test('direct visits to an Exam Pass episode never expose media without a pass', () => {
   labRuns.push({...labRuns[0],slug:'test-only',number:'99',position:99,access:'pass'});
   try {
-    expect(render('test-only')).toContain('Sign in');
+    expect(render('test-only')).toContain('Get Exam Pass');
+    expect(render('test-only')).toContain('Already have a pass?');
+    expect(render('test-only')).not.toContain('Sign in to watch');
     expect(render('test-only')).not.toContain('.mp4');
     mockSignedIn = true;
-    expect(render('test-only')).toContain('View Exam Pass');
+    expect(render('test-only')).toContain('Get Exam Pass');
+    expect(render('test-only')).not.toContain('Already have a pass?');
     expect(render('test-only')).not.toContain('<video');
   } finally {
     mockSignedIn = false;
     labRuns.pop();
   }
+});
+
+test('Exam Pass episodes keep the explanation and knowledge check locked without a pass; free ones show them', () => {
+  const paid = labRuns.find(e => !isFree(e))!;
+  const free = labRuns.find(isFree)!;
+  for (const signedIn of [false, true]) {
+    mockSignedIn = signedIn;
+    const html = render(paid.slug);
+    expect(html).toContain('knowledge check are included with Exam Pass');
+    expect(html).toContain('lr-check-locked');
+    expect(html).not.toContain('lr-choice');
+    expect(html).not.toContain(paid.why.slice(0, 40));
+  }
+  mockSignedIn = false;
+  expect(render(free.slug)).toContain('lr-choice');
+  expect(render(free.slug)).not.toContain('lr-check-locked');
+});
+
+test('library cards soften Exam Pass art without a pass and leave free art sharp', () => {
+  const html = render('');
+  const locked = (html.match(/lr-art lr-art--locked/g) || []).length;
+  expect(locked).toBe(labRuns.filter(e => !isFree(e)).length);
 });
 
 test('Exam Pass videos are never shipped in public; free ones always are', () => {
