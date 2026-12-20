@@ -36,9 +36,6 @@ afterEach(() => {
 
 function mount() {
   act(() => root.render(<AppWaitlist />));
-  const trigger = container.querySelector('.app-waitlist-trigger') as HTMLButtonElement;
-  act(() => trigger.click());
-  return trigger;
 }
 
 async function submit() {
@@ -48,13 +45,12 @@ async function submit() {
   });
 }
 
-test('the panel stays closed until the line is tapped', () => {
-  act(() => root.render(<AppWaitlist />));
+test('the email field shows right away, with no tap to open', () => {
+  mockUser = null;
+  mount();
   expect(container.textContent).toContain('In development');
-  expect(container.querySelector('form')).toBeNull();
-  const trigger = mount();
-  expect(trigger.getAttribute('aria-expanded')).toBe('true');
-  expect(container.textContent).toContain('Get told when the app is ready');
+  expect(container.querySelector('form input[type="email"]')).not.toBeNull();
+  expect(container.textContent).toContain('Notify me');
 });
 
 test('guests type an email, saved lowercase with no account id', async () => {
@@ -76,7 +72,7 @@ test('signed-in readers join with one tap using their account email', async () =
   mockUser = { id: 'user-1', email: 'Tech@Lab.org' };
   mount();
   expect(container.querySelector('input')).toBeNull();
-  expect(container.textContent).toContain('tech@lab.org');
+  expect(container.querySelector('.app-waitlist-submit')?.getAttribute('title')).toContain('tech@lab.org');
   await submit();
   expect(mockInsert).toHaveBeenCalledWith({ email: 'tech@lab.org', user_id: 'user-1', source: 'home_hero' });
 });

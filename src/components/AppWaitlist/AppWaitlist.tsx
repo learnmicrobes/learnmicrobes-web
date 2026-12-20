@@ -1,6 +1,6 @@
 import React, { useId, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronDown, faCheck } from '@fortawesome/free-solid-svg-icons';
+import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabaseClient';
 import { trackEvent } from '../../utils/analytics';
@@ -24,24 +24,17 @@ function readJoined() {
   }
 }
 
-/** The hero's "Learn Microbes app · In development" line. Tapping it opens a
- *  small panel to get one email when the app is ready. Signed-in readers
- *  join with one tap, using their account email. */
+/** The hero's "Learn Microbes app · In development" line, with the email
+ *  field shown right away so the hero does not grow when someone joins.
+ *  Signed-in readers join with one tap, using their account email. */
 const AppWaitlist: React.FC = () => {
   const { user } = useAuth();
-  const panelId = useId();
   const fieldId = useId();
-  const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<Status>(() => (readJoined() ? 'done' : 'idle'));
   const [message, setMessage] = useState('');
 
   const accountEmail = user?.email?.trim().toLowerCase() || '';
-
-  const toggle = () => {
-    if (!open) trackEvent('app_waitlist_opened', { signed_in: Boolean(user) });
-    setOpen((value) => !value);
-  };
 
   const join = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -87,58 +80,48 @@ const AppWaitlist: React.FC = () => {
 
   return (
     <div className="home-hero-app app-waitlist">
-      <button
-        type="button"
-        className="app-waitlist-trigger"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={toggle}
-      >
+      <div className="app-waitlist-line">
         <AppPhone />
         <span>Learn Microbes app</span>
         <span className="lm-footer-app-tag">In development</span>
-        <FontAwesomeIcon icon={faChevronDown} className="app-waitlist-chevron" aria-hidden="true" />
-      </button>
+      </div>
 
-      {open && (
-        <div className="app-waitlist-panel" id={panelId}>
-          {status === 'done' ? (
-            <p className="app-waitlist-done" role="status">
-              <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
-              You are on the list. We will email you once when the app is ready.
-            </p>
-          ) : (
-            <form onSubmit={join} noValidate>
-              <strong className="app-waitlist-title">Get told when the app is ready</strong>
-              {accountEmail ? (
-                <p className="app-waitlist-note">
-                  We will send one email to <span className="app-waitlist-email">{accountEmail}</span>.
-                </p>
-              ) : (
-                <>
-                  <label className="app-waitlist-label" htmlFor={fieldId}>Email address</label>
-                  <input
-                    id={fieldId}
-                    type="email"
-                    name="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                    disabled={status === 'sending'}
-                  />
-                </>
-              )}
-              <button type="submit" className="app-waitlist-submit" disabled={status === 'sending'}>
-                {status === 'sending' ? 'Saving...' : 'Notify me'}
-              </button>
-              {!accountEmail && <p className="app-waitlist-note">One email when the app is ready. Nothing else.</p>}
-              {status === 'error' && message && (
-                <p className="app-waitlist-error" role="alert">{message}</p>
-              )}
-            </form>
+      {status === 'done' ? (
+        <p className="app-waitlist-done" role="status">
+          <FontAwesomeIcon icon={faCheck} aria-hidden="true" />
+          You are on the list. One email when the app is ready.
+        </p>
+      ) : (
+        <form className="app-waitlist-form" onSubmit={join} noValidate>
+          {!accountEmail && (
+            <>
+              <label className="app-waitlist-sr-only" htmlFor={fieldId}>
+                Email address for one note when the app is ready
+              </label>
+              <input
+                id={fieldId}
+                type="email"
+                name="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="Email for one note at launch"
+                autoComplete="email"
+                disabled={status === 'sending'}
+              />
+            </>
           )}
-        </div>
+          <button
+            type="submit"
+            className="app-waitlist-submit"
+            disabled={status === 'sending'}
+            title={accountEmail ? `One email to ${accountEmail} when the app is ready` : undefined}
+          >
+            {status === 'sending' ? 'Saving...' : 'Notify me'}
+          </button>
+          {status === 'error' && message && (
+            <p className="app-waitlist-error" role="alert">{message}</p>
+          )}
+        </form>
       )}
     </div>
   );
