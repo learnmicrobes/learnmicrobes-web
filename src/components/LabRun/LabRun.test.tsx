@@ -57,6 +57,12 @@ test('Exam Pass episodes keep the explanation and knowledge check locked without
   expect(render(free.slug)).not.toContain('lr-check-locked');
 });
 
+test('library cards soften Exam Pass art without a pass and leave free art sharp', () => {
+  const html = render('');
+  const locked = (html.match(/lr-art lr-art--locked/g) || []).length;
+  expect(locked).toBe(labRuns.filter(e => !isFree(e)).length);
+});
+
 test('Exam Pass videos are never shipped in public; free ones always are', () => {
   const assemble = readFileSync('scripts/assemble-lab-run.cjs', 'utf8');
   for (const e of labRuns) {

@@ -20,7 +20,7 @@ function EpisodeTitle({episode: e}: {episode: AnyEpisode}) {
   return <>{e.organism ? <i>{e.name}</i> : e.name}</>;
 }
 
-function EpisodeCard({episode: e, progress}: {episode: AnyEpisode; progress?: Progress}) {
+function EpisodeCard({episode: e, progress, passActive}: {episode: AnyEpisode; progress?: Progress; passActive?: boolean}) {
   const art = <img src={thumbSrc(e)} alt="" width="640" height="480" loading="lazy" />;
   const body = (status: ReactNode) => <span className="lr-card-body">
     <span className="lr-meta">Episode {e.position}<span aria-hidden="true"> · </span><span className="lr-status">{status}</span></span>
@@ -38,7 +38,7 @@ function EpisodeCard({episode: e, progress}: {episode: AnyEpisode; progress?: Pr
     : progress?.seconds ? 'In progress'
     : free ? 'Free' : <><FontAwesomeIcon icon={faLock} aria-hidden="true" /> Exam Pass</>;
   return <li><Link to={runPath(e)} className="lr-card">
-    <span className="lr-art">{art}
+    <span className={'lr-art' + (free || passActive ? '' : ' lr-art--locked')}>{art}
       {!free && <span className="lr-lock" title="Exam Pass"><FontAwesomeIcon icon={faLock} aria-hidden="true" /></span>}
       <span className="lr-duration">{e.duration}</span></span>
     {body(status)}
@@ -48,6 +48,8 @@ function EpisodeCard({episode: e, progress}: {episode: AnyEpisode; progress?: Pr
 
 function Library() {
   const { user } = useAuth();
+  const { activeUntil } = useExamPass();
+  const passActive = !!activeUntil && activeUntil.getTime() > Date.now();
   const progressOf = (slug: string) => readProgress(slug, user?.id);
   const resume = labRuns.map(episode => ({ episode, progress: progressOf(episode.slug) }))
     .filter(item => item.progress?.seconds)
@@ -80,7 +82,7 @@ function Library() {
           <p>{season.blurb}</p>
         </header>
         <ul className="lr-grid">{episodes.map(e =>
-          <EpisodeCard key={e.slug} episode={e} progress={e.released ? progressOf(e.slug) : undefined} />)}</ul>
+          <EpisodeCard key={e.slug} episode={e} progress={e.released ? progressOf(e.slug) : undefined} passActive={passActive} />)}</ul>
       </section>;
     })}
   </main>;

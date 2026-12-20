@@ -215,6 +215,12 @@ a.lr-card:focus-visible {
   image-rendering: pixelated;
 }
 
+/* Exam Pass art stays soft until the reader has a pass, like the locked episode page. */
+.lr-art--locked img {
+  filter: blur(1.5px) saturate(0.8);
+  transform: scale(1.04);
+}
+
 /* Small dark chips over the art in light mode, light chips in dark mode. */
 .lr-duration,
 .lr-lock {
@@ -654,6 +660,10 @@ a.lr-card:focus-visible {
 
   .lr-art {
     width: 120px;
+  }
+
+  .lr-art--locked img {
+    filter: blur(0.75px) saturate(0.8);
   }
 
   .lr-detail {
