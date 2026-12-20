@@ -2,7 +2,8 @@ import { expect, test, jest } from '@jest/globals';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import { Routes, Route } from 'react-router-dom';
-import { labRuns, isFreeRun } from '../../data/labRun';
+import { existsSync } from 'fs';
+import { labRuns, isFreeRun, labSeasons, posterSrc, seasonEpisodes, thumbSrc, upcomingRuns } from '../../data/labRun';
 import LabRun from './LabRun';
 
 let mockSignedIn = false;
@@ -38,5 +39,37 @@ test('direct visits to a fifth episode never expose media without a pass', () =>
   } finally {
     mockSignedIn = false;
     labRuns.pop();
+  }
+});
+
+test('upcoming episodes show their art as Coming soon cards, never as links or video', () => {
+  const html = render('');
+  for (const e of upcomingRuns) {
+    expect(html).toContain('/lab-run/' + e.slug + '.webp');
+    expect(html).not.toContain('href="/lab-run/' + e.slug + '"');
+    expect(html).not.toContain(e.slug + '.mp4');
+  }
+  expect(html).toContain('Coming soon');
+  expect(html).not.toContain('blur');
+  expect(render(upcomingRuns[0].slug)).not.toContain('<video');
+});
+
+test('seasons list every episode once and story titles stay under the organism name', () => {
+  const listed = labSeasons.flatMap(s => seasonEpisodes(s.number)).map(e => e.slug);
+  expect(listed.sort()).toEqual([...labRuns, ...upcomingRuns].map(e => e.slug).sort());
+  expect(new Set(listed).size).toBe(listed.length);
+  const html = render('');
+  expect(html).toContain('Specimen Collection');
+  expect(html).toContain('Microbe Workshops');
+  expect(html.indexOf('<i>Staphylococcus aureus</i>')).toBeLessThan(html.indexOf('The Golden Workshop'));
+});
+
+test('every art file an episode points at is in public/', () => {
+  for (const e of [...labRuns, ...upcomingRuns]) {
+    expect(existsSync('public' + thumbSrc(e))).toBe(true);
+  }
+  for (const e of labRuns) {
+    const poster = posterSrc(e);
+    if (poster) expect(existsSync('public' + poster)).toBe(true);
   }
 });

@@ -1,10 +1,10 @@
-import { FollowSeries, ComingSoon, Finale } from './Continuity';
+import { FollowSeries, Finale } from './Continuity';
 import Maya from "./Maya";
-import { useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight, faCheck, faChevronLeft, faLock, faPlay, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { isFreeRun, labRuns, LabEpisode, runPath } from '../../data/labRun';
+import { faArrowRight, faCheck, faChevronLeft, faCircleCheck, faClock, faLock, faPlay, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { AnyEpisode, isFreeRun, labRuns, labSeasons, LabEpisode, posterSrc, runPath, seasonEpisodes, thumbSrc } from '../../data/labRun';
 import { useExamPass } from '../../hooks/useExamPass';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabaseClient';
@@ -13,12 +13,43 @@ import NotFound from '../NotFound';
 import './LabRun.css';
 
 
-import { clock, readProgress, saveProgress } from './progress';
+import { clock, Progress, readProgress, saveProgress } from './progress';
+
+function EpisodeTitle({episode: e}: {episode: AnyEpisode}) {
+  return <>{e.organism ? <i>{e.name}</i> : e.name}</>;
+}
+
+function EpisodeCard({episode: e, progress}: {episode: AnyEpisode; progress?: Progress}) {
+  const art = <img src={thumbSrc(e)} alt="" width="640" height="480" loading="lazy" />;
+  const body = (status: ReactNode) => <span className="lr-card-body">
+    <span className="lr-meta">Episode {e.position}<span aria-hidden="true"> · </span><span className="lr-status">{status}</span></span>
+    <strong><EpisodeTitle episode={e} /></strong>
+    {e.story && <span className="lr-story">{e.story}</span>}
+    <span className="lr-question">{e.question}</span>
+    {!!progress?.seconds && <progress aria-label={e.name + ' position'} value={progress.seconds} max={progress.duration} />}
+  </span>;
+  if (!e.released) return <li className="lr-card lr-card--soon">
+    <span className="lr-art">{art}</span>
+    {body(<><FontAwesomeIcon icon={faClock} aria-hidden="true" /> Coming soon</>)}
+  </li>;
+  const free = isFreeRun(e.position);
+  const status = progress?.complete && !progress.seconds ? <span className="lr-status-done"><FontAwesomeIcon icon={faCircleCheck} aria-hidden="true" /> Watched</span>
+    : progress?.seconds ? 'In progress'
+    : free ? 'Free' : <><FontAwesomeIcon icon={faLock} aria-hidden="true" /> Exam Pass</>;
+  return <li><Link to={runPath(e)} className="lr-card">
+    <span className="lr-art">{art}
+      {!free && <span className="lr-lock" title="Exam Pass"><FontAwesomeIcon icon={faLock} aria-hidden="true" /></span>}
+      <span className="lr-duration">{e.duration}</span></span>
+    {body(status)}
+    <FontAwesomeIcon className="lr-card-icon" icon={faPlay} aria-hidden="true" />
+  </Link></li>;
+}
 
 function Library() {
   const { user } = useAuth();
-  const entries = labRuns.map(episode => ({ episode, progress: readProgress(episode.slug, user?.id) }));
-  const resume = entries.filter(item => item.progress?.seconds)
+  const progressOf = (slug: string) => readProgress(slug, user?.id);
+  const resume = labRuns.map(episode => ({ episode, progress: progressOf(episode.slug) }))
+    .filter(item => item.progress?.seconds)
     .sort((a,b) => (b.progress?.updated ?? 0) - (a.progress?.updated ?? 0))[0];
   return <main className="lr-page">
     <section className="lr-hero" aria-labelledby="lr-title">
@@ -32,32 +63,29 @@ function Library() {
     </section>
     {resume?.progress && <section aria-label="Continue watching">
       <Link to={runPath(resume.episode)} className="lr-resume lm-panel">
-        <span><span className="lm-kicker">Continue watching</span><strong>{resume.episode.name}</strong></span>
+        <span><span className="lm-kicker">Continue watching</span><strong><EpisodeTitle episode={resume.episode} /></strong></span>
         <span className="lr-resume-time">{clock(resume.progress.seconds)} <FontAwesomeIcon icon={faPlay} aria-hidden="true" /></span>
         <progress aria-label="Playback position" value={resume.progress.seconds} max={resume.progress.duration} />
       </Link>
     </section>}
-    {Array.from(new Set(labRuns.map(e => e.topic))).map(topic =>
-      <section key={topic} className="lr-season" aria-labelledby={'lr-' + topic.replace(/\W+/g, '-')}>
-        <h2 id={'lr-' + topic.replace(/\W+/g, '-')}>{topic}</h2>
-        <div className="lr-grid">{entries.filter(item => item.episode.topic === topic).map(({episode:e,progress}) =>
-          <Link key={e.slug} to={runPath(e)} className="lr-card">
-            <span className="lr-art"><img src={'/lab-run/' + e.slug + '.webp'} alt="" width="500" height="448" />
-              <span className="lr-duration">{e.duration}</span></span>
-            <span className="lr-card-body">
-              <span className="lr-meta">Episode {Number(e.number)}{isFreeRun(e.position) ? '' : ' · Exam Pass'}{progress?.complete ? ' · Watched' : ''}</span>
-              <strong>{e.name}</strong>
-              <span className="lr-question">{e.question}</span>
-              {!!progress?.seconds && <progress aria-label={e.name + ' position'} value={progress.seconds} max={progress.duration} />}
-            </span>
-            <FontAwesomeIcon className="lr-card-icon" icon={isFreeRun(e.position) ? faPlay : faLock} aria-hidden="true" />
-          </Link>)}</div>
-      </section>)}
-    <ComingSoon />
+    {labSeasons.map(season => {
+      const episodes = seasonEpisodes(season.number);
+      if (!episodes.length) return null;
+      const id = 'lr-season-' + season.number;
+      return <section key={season.number} className="lr-season" aria-labelledby={id}>
+        <header className="lr-season-head">
+          <span className="lm-kicker">Season {String(season.number).padStart(2, '0')}</span>
+          <h2 id={id}>{season.title}</h2>
+          <p>{season.blurb}</p>
+        </header>
+        <ul className="lr-grid">{episodes.map(e =>
+          <EpisodeCard key={e.slug} episode={e} progress={e.released ? progressOf(e.slug) : undefined} />)}</ul>
+      </section>;
+    })}
   </main>;
 }
 
-function Player({src, done}: {src: string; done: () => void}) {
+function Player({src, poster, done}: {src: string; poster?: string; done: () => void}) {
   const [error, setError] = useState(false);
   const { user } = useAuth();
   const { slug = '' } = useParams();
@@ -76,7 +104,7 @@ function Player({src, done}: {src: string; done: () => void}) {
     };
   }, [user?.id, slug, error, src]);
   return error ? <p className="lr-player-note">Video unavailable. Read the takeaway below or <button type="button" className="lr-text-btn" onClick={() => setError(false)}>retry playback</button>.</p> :
-    <video src={src} aria-label="Lab Run episode with built-in captions" controls playsInline preload="metadata" ref={ref}
+    <video src={src} poster={poster} aria-label="Lab Run episode with built-in captions" controls playsInline preload="metadata" ref={ref}
       onLoadedMetadata={({currentTarget:v}) => {
         const saved = readProgress(slug, user?.id);
         if (saved?.seconds && saved.seconds < v.duration) v.currentTime = saved.seconds;
@@ -116,7 +144,7 @@ function PassPlayer({episode, done}: {episode: LabEpisode; done: () => void}) {
   if (isLoading) return <p className="lr-player-note">Checking access…</p>;
   if (failed || error) return <p className="lr-player-note">Playback unavailable. <button type="button" className="lr-text-btn" onClick={() => { retry(n => n + 1); void refresh(); }}>Try again</button></p>;
   if (!activeUntil || activeUntil.getTime() <= Date.now()) return <p className="lr-player-note"><Link to="/pro">View Exam Pass</Link></p>;
-  return url ? <Player src={url} done={done} /> : <p className="lr-player-note">Loading episode…</p>;
+  return url ? <Player src={url} poster={posterSrc(episode)} done={done} /> : <p className="lr-player-note">Loading episode…</p>;
 }
 
 const letters = ['A', 'B', 'C', 'D', 'E'];
@@ -131,12 +159,13 @@ function Watch({episode: e}: {episode: LabEpisode}) {
   return <main className="lr-page lr-watch">
     <section className="lr-watch-head" aria-labelledby="lr-episode-title">
       <Link to="/lab-run" className="lr-back"><FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" /> All episodes</Link>
-      <span className="lm-kicker">Lab Run · Episode {Number(e.number)}</span>
-      <h1 id="lr-episode-title">{e.name}</h1>
+      <span className="lm-kicker">Lab Run · Season {e.season} · Episode {e.position}</span>
+      <h1 id="lr-episode-title"><EpisodeTitle episode={e} /></h1>
+      {e.story && <p className="lr-story">{e.story}</p>}
     </section>
     <section className="lr-detail" aria-label="Episode">
       <div className="lr-player">
-        {isFreeRun(e.position) ? <Player src={'/lab-run/' + e.slug + '.mp4'} done={done} /> : <PassPlayer key={user?.id} episode={e} done={done} />}
+        {isFreeRun(e.position) ? <Player src={'/lab-run/' + e.slug + '.mp4'} poster={posterSrc(e)} done={done} /> : <PassPlayer key={user?.id} episode={e} done={done} />}
       </div>
       <div ref={why} className="lr-notes lm-panel">
         {watched && <p className="lr-complete" role="status"><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> Episode complete</p>}
@@ -156,7 +185,7 @@ function Watch({episode: e}: {episode: LabEpisode}) {
         </fieldset>
         <div role="status">{choice !== undefined && <p className="lr-feedback">
           <strong className={choice === e.answer ? 'is-correct' : ''}>{choice === e.answer ? 'Correct.' : 'Try again.'}</strong> {e.explanation}</p>}</div>
-        {next && <Link className="lm-btn lm-btn--secondary lr-next" to={runPath(next)}>Next episode: {next.name}</Link>}
+        {next && <Link className="lm-btn lm-btn--secondary lr-next" to={runPath(next)}>Next episode: <EpisodeTitle episode={next} /></Link>}
         {watched && <>
           <div className="lr-study">
             <Link to={'/visuals/' + e.atlas}>Atlas: {e.atlasTitle} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" /></Link>

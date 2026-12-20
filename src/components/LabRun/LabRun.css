@@ -136,22 +136,45 @@
   accent-color: var(--accent-fill);
 }
 
-/* ---------- Episode cards ---------- */
+/* ---------- Seasons and episode cards ---------- */
 .lr-season {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 
+.lr-season-head {
+  display: grid;
+  gap: 4px;
+}
+
+.lr-season-head h2 {
+  margin-top: 2px;
+}
+
+.lr-season-head p {
+  max-width: 60ch;
+}
+
+/* Two columns on desktop, one on phones, however many episodes a season has. */
 .lr-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lr-grid > li {
+  display: flex;
+  min-width: 0;
 }
 
 .lr-card {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
   padding: 8px 16px 8px 8px;
   border: 1px solid var(--rule);
@@ -163,8 +186,8 @@
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 
-.lr-card:hover,
-.lr-card:focus-visible {
+a.lr-card:hover,
+a.lr-card:focus-visible {
   transform: translateY(-1px);
   border-color: var(--rule-strong);
   box-shadow: var(--shadow-md);
@@ -172,32 +195,52 @@
   text-decoration: none;
 }
 
+/* Every thumbnail sits in the same 4:3 frame. Dedicated art is drawn at 4:3;
+   the older video stills are cropped to fit until they are replaced. */
 .lr-art {
   position: relative;
   flex: none;
-  width: 104px;
+  width: 160px;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 6px;
+  background: var(--surface-sunken);
 }
 
 .lr-art img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
   image-rendering: pixelated;
 }
 
-.lr-duration {
+/* Small dark chips over the art in light mode, light chips in dark mode. */
+.lr-duration,
+.lr-lock {
   position: absolute;
-  right: 4px;
-  bottom: 4px;
-  padding: 0 5px;
-  border-radius: 4px;
-  background: var(--accent-fill);
-  color: var(--accent-fill-ink);
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  color: var(--surface-card);
   font-size: var(--text-xs);
   font-weight: 600;
+}
+
+.lr-duration {
+  right: 5px;
+  bottom: 5px;
+  padding: 0 5px;
+  border-radius: 4px;
   line-height: 1.6;
+}
+
+.lr-lock {
+  top: 5px;
+  left: 5px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
 }
 
 .lr-card-body {
@@ -213,16 +256,37 @@
   line-height: 1.4;
 }
 
+.lr-status svg {
+  margin-right: 3px;
+  font-size: 0.9em;
+}
+
+.lr-status-done {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
 .lr-card strong {
   font-size: var(--text-md);
   font-weight: 600;
   line-height: 1.3;
 }
 
+.lr-story {
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
 .lr-question {
+  display: -webkit-box;
+  overflow: hidden;
   color: var(--ink-muted);
   font-size: var(--text-sm);
   line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .lr-card-icon {
@@ -230,50 +294,10 @@
   color: var(--accent);
 }
 
-/* ---------- Coming next ---------- */
-.lr-future {
-  display: grid;
-  gap: 12px;
-}
-
-.lr-future-group {
-  display: grid;
-  gap: 8px;
-}
-
-.lr-locked-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Locked cards are not links: no hover lift, no teal. */
-.lr-card--locked {
+/* Coming soon: the art shows as is, but the card is not a link. */
+.lr-card--soon {
   box-shadow: none;
-}
-
-.lr-card--locked:hover {
-  transform: none;
-  border-color: var(--rule);
-  box-shadow: none;
-}
-
-.lr-art--locked img {
-  filter: blur(3px) saturate(0.8);
-  transform: scale(1.12);
-}
-
-.lr-lock {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  padding: 8px;
-  border-radius: 50%;
-  background: var(--surface-card);
-  color: var(--ink-muted);
-  transform: translate(-50%, -50%);
+  padding-right: 16px;
 }
 
 /* ---------- Episode page ---------- */
@@ -304,6 +328,11 @@
 
 .lr-watch-head h1 {
   margin-bottom: 0;
+}
+
+.lr-watch-head .lr-story {
+  margin-top: 4px;
+  font-size: var(--text-md);
 }
 
 .lr-detail {
@@ -525,8 +554,18 @@
     width: 64px;
   }
 
+  .lr-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .lr-card {
+    gap: 12px;
+    padding-right: 12px;
+  }
+
   .lr-art {
-    width: 88px;
+    width: 120px;
   }
 
   .lr-detail {
