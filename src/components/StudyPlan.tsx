@@ -73,7 +73,7 @@ export default function StudyPlan() {
       </section>
       <div className="plan-pair">
         <section>
-          <span className="lm-kicker">{pro ? 'Pro · ' : ''}Today’s review</span>
+          <span className="lm-kicker">{pro ? 'Exam Pass · ' : ''}Today’s review</span>
           {left <= 0 ? <h2>{left === 0 ? 'Good luck today!' : 'Ready for a new goal?'}</h2> : <>
           <h2>{topic ? 'Revisit '+label(topic) : 'Mixed practice'}</h2>
           <p>{topic ? misses[topic]+' missed in this subject over the last 7 days.' : 'Aim for five questions at your own pace.'}</p>

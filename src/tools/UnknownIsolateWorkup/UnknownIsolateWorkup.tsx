@@ -744,16 +744,6 @@ const UnknownIsolateWorkup: React.FC = () => {
             <button
               type="button"
               className="unknown-guest-modal-secondary"
-              onClick={() => {
-                trackEvent('gate_cta_pro_clicked', { gate: 'workup_gate' });
-                navigate('/pro');
-              }}
-            >
-              Get notified about Pro
-            </button>
-            <button
-              type="button"
-              className="unknown-guest-modal-secondary"
               onClick={() => setIsGuestIsolateModalOpen(false)}
             >
               Keep using this tool

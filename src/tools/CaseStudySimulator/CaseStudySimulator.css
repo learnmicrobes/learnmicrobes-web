@@ -832,8 +832,9 @@ body:has(.case-viewer[open]) {overflow:hidden}
 .case-viewer p {font-size:1rem;color:white;margin:.75rem 0 .3rem}
 .case-viewer small {color:#bdd9dc}
 .case-feedback {scroll-margin:90px 0 30px}
-.case-library .pilot-switch {display:flex;gap:.5rem;margin-bottom:1rem}
-.pilot-switch button {flex:1}
+/* Access filter: a compact pill row like the difficulty filter, not a full-width bar. */
+.case-library .case-difficulty.pilot-switch {display:flex;width:fit-content;flex-wrap:wrap;gap:.35rem;margin-bottom:1rem;grid-area:auto}
+.case-library .pilot-switch button {flex:none}
 .case-runner .pilot-tag {margin-left:.5rem;padding:.2rem .45rem;background:var(--surface-sunken);border-radius:6px}
 .case-performance {display:flex;gap:1rem;align-items:center;padding:1rem;border-radius:14px;background:var(--surface-sunken)}
 .case-performance p,.case-key p {margin:.3rem 0}

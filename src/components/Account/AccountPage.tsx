@@ -611,7 +611,7 @@ const AccountPage: React.FC = () => {
               {checkingPass ? <p>Checking access…</p> : passFailed ? <p>Could not verify membership. <Link to="/pro">Check access</Link></p> : passActiveUntil ? <>
                 <h2>Exam Pass active</h2><p>Access through {formatPassDate(passActiveUntil)}</p>
                 <Link to="/case-study-simulator">Open case library →</Link>
-              </> : <><h2>Free access</h2><Link to="/pro">Explore Pro features →</Link></>}
+              </> : <><h2>Free access</h2><Link to="/pro">See what the Exam Pass adds →</Link></>}
             </section>
             <section className="account-card">
               <span className="account-kicker">My study plan</span>

@@ -1032,16 +1032,6 @@ const RoadmapExperience: React.FC<RoadmapExperienceProps> = ({
             <button
               type="button"
               className="roadmap-guest-modal-secondary"
-              onClick={() => {
-                trackEvent('gate_cta_pro_clicked', { gate: 'roadmap_gate' });
-                navigate('/pro');
-              }}
-            >
-              Get notified about Pro
-            </button>
-            <button
-              type="button"
-              className="roadmap-guest-modal-secondary"
               onClick={() => setIsGuestRoadmapModalOpen(false)}
             >
               Keep using this tool
