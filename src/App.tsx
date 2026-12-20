@@ -800,7 +800,7 @@ export default function App() {
                 <span className="lm-kicker">Clinical microbiology &amp; ASCP review</span>
                 <h1 id="home-title">Learn the bench, not the list.</h1>
                 <p>
-                  Practice clinical microbiology with short quizzes, real lab images and timed mock exams.
+                  Practice clinical microbiology with short quizzes, real lab images, memorable organism videos and timed mock exams.
                 </p>
                 <div className="home-hero-actions">
                   {user ? (
