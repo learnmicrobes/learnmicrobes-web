@@ -25,10 +25,12 @@ import { toolGroups, resolveRouteAlias } from './components/Shell/navigation';
 import { getDailyRotation, getDateDayNumber, getLocalDateStamp } from './data/dailyRotation';
 import './App.css';
 import './Home.css';
-import { labRuns, runPath } from './data/labRun';
+import { isFree, labRuns, runPath } from './data/labRun';
 
-// The newest released episode, shown on the bench in the home hero.
-const latestLabRun = labRuns[labRuns.length - 1];
+// Free episodes, so a first-time visitor can always play the one the home hero offers.
+// The newest one is the default (prerendered HTML); the browser then shuffles among them.
+const freeLabRuns = labRuns.filter(isFree);
+const defaultHeroLabRun = freeLabRuns[freeLabRuns.length - 1];
 
 const getDailyFeaturedBenchCard = () => {
   const dayNumber = getDateDayNumber(getLocalDateStamp());
@@ -136,6 +138,10 @@ const readHomeQuizProgress = (): HomeQuizProgress => {
 };
 
 export default function App() {
+  const [heroLabRun, setHeroLabRun] = useState(defaultHeroLabRun);
+  useEffect(() => {
+    if (freeLabRuns.length > 1) setHeroLabRun(freeLabRuns[Math.floor(Math.random() * freeLabRuns.length)]);
+  }, []);
   const location = useLocation();
   const lastLanding = useRef('');
   useEffect(() => {
@@ -724,19 +730,19 @@ export default function App() {
                       <small className="home-access-note">Practice as a guest · Free account for the mock exam</small>
                     </>
                   )}
-                  {latestLabRun && (
+                  {heroLabRun && (
                     <Link
-                      to={runPath(latestLabRun)}
+                      to={runPath(heroLabRun)}
                       className="home-hero-watch"
-                      onClick={() => trackEvent('tool_opened', { location: 'home_hero_lab_run', tool_name: 'Lab Run', path: runPath(latestLabRun) })}
+                      onClick={() => trackEvent('tool_opened', { location: 'home_hero_lab_run', tool_name: 'Lab Run', path: runPath(heroLabRun) })}
                     >
                       <span className="home-hero-watch-maya" aria-hidden="true">
                         <img src={`${process.env.PUBLIC_URL}/lab-run/maya.png`} alt="" width="330" height="516" />
                       </span>
                       <span className="home-hero-watch-copy">
-                        <span className="home-hero-watch-kicker">Lab Run · New episode</span>
-                        <strong>{latestLabRun.hook}</strong>
-                        <span>{latestLabRun.question} · {latestLabRun.duration}</span>
+                        <span className="home-hero-watch-kicker">Lab Run · Free episode</span>
+                        <strong>{heroLabRun.hook}</strong>
+                        <span>{heroLabRun.question} · {heroLabRun.duration}</span>
                       </span>
                       <span className="home-hero-watch-play" aria-hidden="true"><FontAwesomeIcon icon={faPlay} /></span>
                     </Link>
