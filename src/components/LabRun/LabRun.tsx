@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabaseClient';
 import { buildAuthRedirectPath } from '../../utils/authRedirect';
 import NotFound from '../NotFound';
+import { trackEvent } from '../../utils/analytics';
 import './LabRun.css';
 
 
@@ -91,6 +92,13 @@ function Player({src, poster, done}: {src: string; poster?: string; done: () => 
   const { slug = '' } = useParams();
   const last = useRef(-1);
   const ref = useRef<HTMLVideoElement>(null);
+  // GA4 video events, each sent at most once per visit to the episode page.
+  const sent = useRef(new Set<string>());
+  const report = (name: string) => {
+    if (sent.current.has(name)) return;
+    sent.current.add(name);
+    trackEvent(name, { episode: slug });
+  };
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
@@ -114,9 +122,11 @@ function Player({src, poster, done}: {src: string; poster?: string; done: () => 
         if (v.paused || second === last.current) return;
         last.current = second;
         saveProgress(slug, user?.id, v);
+        if (v.duration > 0 && v.currentTime / v.duration >= 0.5) report('lab_run_halfway');
       }}
+      onPlay={() => report('lab_run_play')}
       onPause={({currentTarget:v}) => saveProgress(slug, user?.id, v)}
-      onEnded={({currentTarget:v}) => { saveProgress(slug, user?.id, v); done(); }} onError={() => setError(true)} />;
+      onEnded={({currentTarget:v}) => { saveProgress(slug, user?.id, v); report('lab_run_complete'); done(); }} onError={() => setError(true)} />;
 }
 
 function PassPlayer({episode, done}: {episode: LabEpisode; done: () => void}) {
