@@ -359,6 +359,12 @@ a.lr-card:focus-visible {
   background: var(--surface-card);
 }
 
+.lr-player-note a {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 .lr-text-btn {
   padding: 0;
   border: 0;

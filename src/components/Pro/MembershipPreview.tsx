@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { catalog, freeIds } from '../../data/caseCatalog.generated';
+import { isFree, labRuns } from '../../data/labRun';
 import { useAuth } from '../../context/AuthContext';
 import { useExamPass } from '../../hooks/useExamPass';
 import { formatPassDate, EXAM_PASS_ON_SALE, EXAM_PASS_PRICE, buildExamPassCheckoutUrl } from '../../config/examPass';
@@ -11,6 +12,7 @@ import './MembershipPreview.css';
 
 export { casePassEnabled } from '../../data/caseCatalog.generated';
 export const freeCase = (id: string) => freeIds.includes(id);
+const lrFree = labRuns.filter(isFree).length;
 export const freeCount = freeIds.length;
 
 export default function MembershipPreview() {
@@ -55,6 +57,7 @@ export default function MembershipPreview() {
             <tbody>
               <tr><th scope="row">Clinical cases</th><td>{freeCount}</td><td>All {catalog.length}</td></tr>
               <tr><th scope="row">Mock exams</th><td>1 with a free account</td><td>Unlimited</td></tr>
+              {lrFree < labRuns.length && <tr><th scope="row">Lab Run episodes</th><td>{lrFree}</td><td>All {labRuns.length}</td></tr>}
             </tbody>
           </table>
           <p>Learn, the Visual Atlas and the Study Quiz stay free for everyone.</p>

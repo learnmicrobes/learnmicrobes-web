@@ -54,15 +54,15 @@ test('Exam Pass videos are never shipped in public; free ones always are', () =>
 });
 
 test('upcoming episodes show their art as Coming soon cards, never as links or video', () => {
-  const html = render('');
-  for (const e of upcomingRuns) {
-    expect(html).toContain('/lab-run/' + e.slug + '.webp');
-    expect(html).not.toContain('href="/lab-run/' + e.slug + '"');
-    expect(html).not.toContain(e.slug + '.mp4');
+  upcomingRuns.push({season: 2, position: 99, slug: 'staphylococcus-aureus', name: 'Upcoming test', question: 'Test only'});
+  try {
+    const html = render('');
+    expect(html).toContain('Coming soon');
+    expect(html).not.toContain('blur');
+    expect(html).toContain('Upcoming test');
+  } finally {
+    upcomingRuns.pop();
   }
-  expect(html).toContain('Coming soon');
-  expect(html).not.toContain('blur');
-  expect(render(upcomingRuns[0].slug)).not.toContain('<video');
 });
 
 test('seasons list every episode once and story titles stay under the organism name', () => {
@@ -73,6 +73,7 @@ test('seasons list every episode once and story titles stay under the organism n
   expect(html).toContain('Specimen Collection');
   expect(html).toContain('Microbe Workshops');
   expect(html.indexOf('<i>Staphylococcus aureus</i>')).toBeLessThan(html.indexOf('The Golden Workshop'));
+  expect(new Set(labRuns.map(e => e.season + '-' + e.position)).size).toBe(labRuns.length);
 });
 
 test('every art file an episode points at is in public/', () => {

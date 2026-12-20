@@ -165,6 +165,7 @@ function Watch({episode: e}: {episode: LabEpisode}) {
   const [choice, select] = useState<number>();
   const why = useRef<HTMLDivElement>(null);
   const next = labRuns[labRuns.indexOf(e) + 1];
+  const practice = labSeasons.find(season => season.number === e.season)?.practice;
   const done = () => { setWatched(true); why.current?.scrollIntoView({block:'center'}); };
   return <main className="lr-page lr-watch">
     <section className="lr-watch-head" aria-labelledby="lr-episode-title">
@@ -199,7 +200,7 @@ function Watch({episode: e}: {episode: LabEpisode}) {
         {watched && <>
           <div className="lr-study">
             <Link to={'/visuals/' + e.atlas}>Atlas: {e.atlasTitle} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" /></Link>
-            <Link to="/study-quiz?category=preanalytics">Practice specimen questions <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" /></Link>
+            {practice && <Link to={'/study-quiz?category=' + practice.category}>{practice.label} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" /></Link>}
           </div>
           {!next && <Finale path={runPath(e)} />}
         </>}
