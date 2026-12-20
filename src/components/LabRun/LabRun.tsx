@@ -4,7 +4,7 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowRight, faCheck, faChevronLeft, faCircleCheck, faClock, faLock, faPlay, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { AnyEpisode, isFreeRun, labRuns, labSeasons, LabEpisode, posterSrc, runPath, seasonEpisodes, thumbSrc } from '../../data/labRun';
+import { AnyEpisode, isFree, labRuns, labSeasons, LabEpisode, posterSrc, runPath, seasonEpisodes, thumbSrc } from '../../data/labRun';
 import { useExamPass } from '../../hooks/useExamPass';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabaseClient';
@@ -32,7 +32,7 @@ function EpisodeCard({episode: e, progress}: {episode: AnyEpisode; progress?: Pr
     <span className="lr-art">{art}</span>
     {body(<><FontAwesomeIcon icon={faClock} aria-hidden="true" /> Coming soon</>)}
   </li>;
-  const free = isFreeRun(e.position);
+  const free = isFree(e);
   const status = progress?.complete && !progress.seconds ? <span className="lr-status-done"><FontAwesomeIcon icon={faCircleCheck} aria-hidden="true" /> Watched</span>
     : progress?.seconds ? 'In progress'
     : free ? 'Free' : <><FontAwesomeIcon icon={faLock} aria-hidden="true" /> Exam Pass</>;
@@ -165,7 +165,7 @@ function Watch({episode: e}: {episode: LabEpisode}) {
     </section>
     <section className="lr-detail" aria-label="Episode">
       <div className="lr-player">
-        {isFreeRun(e.position) ? <Player src={'/lab-run/' + e.slug + '.mp4'} poster={posterSrc(e)} done={done} /> : <PassPlayer key={user?.id} episode={e} done={done} />}
+        {isFree(e) ? <Player src={'/lab-run/' + e.slug + '.mp4'} poster={posterSrc(e)} done={done} /> : <PassPlayer key={user?.id} episode={e} done={done} />}
       </div>
       <div ref={why} className="lr-notes lm-panel">
         {watched && <p className="lr-complete" role="status"><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> Episode complete</p>}

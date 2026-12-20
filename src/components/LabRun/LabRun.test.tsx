@@ -2,8 +2,8 @@ import { expect, test, jest } from '@jest/globals';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import { Routes, Route } from 'react-router-dom';
-import { existsSync } from 'fs';
-import { labRuns, isFreeRun, labSeasons, posterSrc, seasonEpisodes, thumbSrc, upcomingRuns } from '../../data/labRun';
+import { existsSync, readFileSync } from 'fs';
+import { labRuns, isFree, labSeasons, posterSrc, seasonEpisodes, thumbSrc, upcomingRuns } from '../../data/labRun';
 import LabRun from './LabRun';
 
 let mockSignedIn = false;
@@ -21,15 +21,14 @@ const render = (slug:string) => renderToStaticMarkup(
   </StaticRouter>
 );
 
-test('free episodes are determined by topic position', () => {
-  expect([0,1,2,3,4,5].map(isFreeRun)).toEqual([false,true,true,true,true,false]);
-  for (const e of labRuns.filter(e => isFreeRun(e.position))) {
+test('free episodes play from public; anything else needs a pass', () => {
+  for (const e of labRuns.filter(isFree)) {
     expect(render(e.slug)).toContain('/lab-run/'+e.slug+'.mp4');
   }
 });
 
-test('direct visits to a fifth episode never expose media without a pass', () => {
-  labRuns.push({...labRuns[0],slug:'test-only',number:'05',position:5});
+test('direct visits to an Exam Pass episode never expose media without a pass', () => {
+  labRuns.push({...labRuns[0],slug:'test-only',number:'99',position:99,access:'pass'});
   try {
     expect(render('test-only')).toContain('Sign in');
     expect(render('test-only')).not.toContain('.mp4');
@@ -39,6 +38,18 @@ test('direct visits to a fifth episode never expose media without a pass', () =>
   } finally {
     mockSignedIn = false;
     labRuns.pop();
+  }
+});
+
+test('Exam Pass videos are never shipped in public; free ones always are', () => {
+  const assemble = readFileSync('scripts/assemble-lab-run.cjs', 'utf8');
+  for (const e of labRuns) {
+    const listed = assemble.includes("['" + e.slug + "',");
+    expect([e.slug, listed]).toEqual([e.slug, isFree(e)]);
+    if (!isFree(e)) {
+      expect(existsSync('public/lab-run/' + e.slug + '.mp4')).toBe(false);
+      expect(existsSync('media/lab-run/' + e.slug + '.0')).toBe(false);
+    }
   }
 });
 

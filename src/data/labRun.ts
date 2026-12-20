@@ -1,7 +1,7 @@
-export const freePerTopic = 4;
-
-// Keep topic positions stable across releases. Paid media lives only in private storage.
-export const isFreeRun = (position: number) => Number.isInteger(position) && position > 0 && position <= freePerTopic;
+// Access is set by hand on every released episode. Anything not marked 'free'
+// plays only with an Exam Pass, from the private lab-run-premium bucket.
+// A 'pass' episode's MP4 must never be in public/ or scripts/assemble-lab-run.cjs.
+export type LabAccess = 'free' | 'pass';
 
 // A season groups episodes on the library page. Add the next season here and
 // give its episodes the matching `season` number; the page needs no other change.
@@ -15,7 +15,7 @@ export const labSeasons: LabSeason[] = [
 type EpisodeBase = {
   slug: string;
   season: number;
-  /** Order inside the season, from 1. Also drives free access through isFreeRun. */
+  /** Order inside the season, from 1. */
   position: number;
   /** Organism or specimen name. Shown first. */
   name: string;
@@ -32,6 +32,7 @@ export type UpcomingEpisode = EpisodeBase & { released?: false };
 
 export type LabEpisode = EpisodeBase & {
   released: true;
+  access: LabAccess;
   /** Kept for older links and the topic grouping in search. */
   number: string; topic: string; duration: string; hook: string;
   atlas: string; atlasTitle: string;
@@ -43,7 +44,7 @@ export type LabEpisode = EpisodeBase & {
 export const labRuns: LabEpisode[] = [
   {
     atlas: 'optochin-test', atlasTitle: 'Optochin test',
-    released: true, season: 1, slug: 'sputum', number: '01', topic: 'Specimen collection', position: 1, name: 'Sputum culture', duration: '1:40',
+    released: true, access: 'free', season: 1, slug: 'sputum', number: '01', topic: 'Specimen collection', position: 1, name: 'Sputum culture', duration: '1:40',
     hook: 'Maya’s first case: a rejected sputum',
     question: 'Why would the lab reject a full cup?',
     why: 'A full cup may contain mostly saliva. For routine sputum culture, the lab needs a sample that represents the lower airways.',
@@ -53,7 +54,7 @@ export const labRuns: LabEpisode[] = [
   },
   {
     atlas: 'spot-indole', atlasTitle: 'Spot indole test',
-    released: true, season: 1, slug: 'urine', number: '02', topic: 'Specimen collection', position: 2, name: 'Urine culture', duration: '1:36',
+    released: true, access: 'free', season: 1, slug: 'urine', number: '02', topic: 'Specimen collection', position: 2, name: 'Urine culture', duration: '1:36',
     hook: 'A clean catch, and why the middle matters',
     question: 'Why collect the middle of the stream?',
     why: 'Skin near the urethra carries bacteria. Letting the first part of the stream go rinses them away, so the middle part better reflects what is in the bladder.',
@@ -63,7 +64,7 @@ export const labRuns: LabEpisode[] = [
   },
   {
     atlas: 'coagulase-test', atlasTitle: 'Coagulase test',
-    released: true, season: 1, slug: 'blood', number: '03', topic: 'Specimen collection', position: 3, name: 'Blood culture', duration: '1:19',
+    released: true, access: 'free', season: 1, slug: 'blood', number: '03', topic: 'Specimen collection', position: 3, name: 'Blood culture', duration: '1:19',
     hook: 'Four bottles, and why one might not be enough',
     question: 'Why draw several bottles of blood?',
     why: 'Even in a serious infection, there may be very few bacteria in the blood. More blood raises the chance of catching them, and sets from separate draws help tell a true infection from skin contamination.',
@@ -73,7 +74,7 @@ export const labRuns: LabEpisode[] = [
   },
   {
     atlas: 'catalase-test', atlasTitle: 'Catalase test',
-    released: true, season: 1, slug: 'wound', number: '04', topic: 'Specimen collection', position: 4, name: 'Wound culture', duration: '0:48',
+    released: true, access: 'free', season: 1, slug: 'wound', number: '04', topic: 'Specimen collection', position: 4, name: 'Wound culture', duration: '0:48',
     hook: 'Two leg ulcers, two positive cultures',
     question: 'Does a positive wound culture mean infection?',
     why: 'Open wounds such as leg ulcers are often colonized: bacteria live on the surface without invading tissue. The care team reads the culture together with how the wound is changing.',
@@ -98,6 +99,7 @@ export type AnyEpisode = LabEpisode | UpcomingEpisode;
 export const seasonEpisodes = (season: number): AnyEpisode[] =>
   [...labRuns, ...upcomingRuns].filter(e => e.season === season).sort((a, b) => a.position - b.position);
 
+export const isFree = (episode: LabEpisode) => episode.access === 'free';
 export const runPath = (episode: LabEpisode) => '/lab-run/' + episode.slug;
 export const thumbSrc = (episode: AnyEpisode) => '/lab-run/' + (episode.thumb ? 'thumbs/' : '') + episode.slug + '.webp';
 export const posterSrc = (episode: LabEpisode) => episode.poster ? '/lab-run/posters/' + episode.slug + '.webp' : undefined;
