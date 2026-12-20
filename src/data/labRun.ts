@@ -32,6 +32,8 @@ export type UpcomingEpisode = EpisodeBase & { released?: false };
 
 export type LabEpisode = EpisodeBase & {
   released: true;
+  /** Finished but not live yet: shown as a Coming soon card, with no page or video. */
+  hold?: boolean;
   access: LabAccess;
   /** Kept for older links and the topic grouping in search. */
   number: string; topic: string; duration: string; hook: string;
@@ -41,7 +43,7 @@ export type LabEpisode = EpisodeBase & {
   why: string; check: string; options: string[]; answer: number; explanation: string;
 };
 
-export const labRuns: LabEpisode[] = [
+const allRuns: LabEpisode[] = [
   {
     atlas: 'optochin-test', atlasTitle: 'Optochin test',
     released: true, access: 'free', season: 1, slug: 'sputum', number: '01', topic: 'Specimen collection', position: 1, name: 'Sputum culture', duration: '1:40',
@@ -114,7 +116,7 @@ export const labRuns: LabEpisode[] = [
     explanation: 'Clusters are a clue to the group, not proof of the species. The coagulase result and the final lab identification name the organism.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'staphylococcus-epidermidis', number: '02', topic: 'Microbe workshops', position: 2,
+    released: true, access: 'pass', hold: true, season: 2, thumb: true, slug: 'staphylococcus-epidermidis', number: '02', topic: 'Microbe workshops', position: 2,
     name: 'Staphylococcus epidermidis', organism: true, story: 'The Moonlit Workshop', duration: '5:22',
     atlas: 'coagulase-test', atlasTitle: 'Coagulase test',
     hook: 'A fever, an IV line, and a skin organism in the blood',
@@ -125,7 +127,7 @@ export const labRuns: LabEpisode[] = [
     explanation: 'Epi gets a minus at the coagulase press and an S on the novobiocin ticket. Coagulase negative with novobiocin resistant points to S. saprophyticus instead.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'staphylococcus-saprophyticus', number: '03', topic: 'Microbe workshops', position: 3,
+    released: true, access: 'pass', hold: true, season: 2, thumb: true, slug: 'staphylococcus-saprophyticus', number: '03', topic: 'Microbe workshops', position: 3,
     name: 'Staphylococcus saprophyticus', organism: true, story: 'The Canal Courier', duration: '5:25',
     atlas: 'coagulase-test', atlasTitle: 'Coagulase test',
     hook: 'A burning urge and a ticket marked R',
@@ -136,7 +138,7 @@ export const labRuns: LabEpisode[] = [
     explanation: 'Coagulase negative with novobiocin resistance fits S. saprophyticus. It is a typical pattern, so the lab still confirms the identification.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'streptococcus-pyogenes', number: '04', topic: 'Microbe workshops', position: 4,
+    released: true, access: 'pass', hold: true, season: 2, thumb: true, slug: 'streptococcus-pyogenes', number: '04', topic: 'Microbe workshops', position: 4,
     name: 'Streptococcus pyogenes', organism: true, story: 'The Crimson Chain', duration: '7:19',
     atlas: 'bacitracin-susceptibility', atlasTitle: 'Bacitracin susceptibility',
     hook: 'A sore throat and a broken purple chain',
@@ -147,7 +149,7 @@ export const labRuns: LabEpisode[] = [
     explanation: 'PYR is a useful clue, but Enterococcus can be positive too, and other groups can be beta hemolytic. The Group A antigen result identifies the group.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'streptococcus-agalactiae', number: '05', topic: 'Microbe workshops', position: 5,
+    released: true, access: 'pass', hold: true, season: 2, thumb: true, slug: 'streptococcus-agalactiae', number: '05', topic: 'Microbe workshops', position: 5,
     name: 'Streptococcus agalactiae', organism: true, story: 'The Missing Star', duration: '5:03',
     atlas: 'camp-test', atlasTitle: 'CAMP test',
     hook: 'A positive pregnancy screen and a missing star',
@@ -158,7 +160,7 @@ export const labRuns: LabEpisode[] = [
     explanation: 'Group B Strep is typically CAMP positive, with an arrowhead of enhanced hemolysis, and hippurate positive. Bacitracin susceptible and PYR positive are Group A clues.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'streptococcus-pneumoniae', number: '06', topic: 'Microbe workshops', position: 6,
+    released: true, access: 'pass', hold: true, season: 2, thumb: true, slug: 'streptococcus-pneumoniae', number: '06', topic: 'Microbe workshops', position: 6,
     name: 'Streptococcus pneumoniae', organism: true, story: 'The Silent Lighthouse', duration: '5:21',
     atlas: 'optochin-test', atlasTitle: 'Optochin test',
     hook: 'A fever, a cough, and a lighthouse with one note',
@@ -169,7 +171,7 @@ export const labRuns: LabEpisode[] = [
     explanation: 'Optochin susceptibility and bile solubility are typical of pneumococcus. Viridans streptococci are usually optochin resistant and bile insoluble.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'viridans-streptococci', number: '07', topic: 'Microbe workshops', position: 7,
+    released: true, access: 'pass', hold: true, season: 2, thumb: true, slug: 'viridans-streptococci', number: '07', topic: 'Microbe workshops', position: 7,
     name: 'Viridans streptococci', story: 'The Second Green Light', duration: '5:59',
     atlas: 'bile-solubility', atlasTitle: 'Bile solubility',
     hook: 'Two weeks of fever and a damaged heart valve',
@@ -180,7 +182,7 @@ export const labRuns: LabEpisode[] = [
     explanation: 'Viridans streptococci are typically optochin resistant and bile insoluble, the opposite of pneumococcus. Exceptions exist, so the lab reads the full report.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'enterococcus', number: '08', topic: 'Microbe workshops', position: 8,
+    released: true, access: 'pass', hold: true, season: 2, thumb: true, slug: 'enterococcus', number: '08', topic: 'Microbe workshops', position: 8,
     name: 'Enterococcus', organism: true, story: 'The Password at the Gate', duration: '5:16',
     atlas: 'bile-esculin', atlasTitle: 'Bile esculin',
     hook: 'A VRE screen in a patient who feels fine',
@@ -191,7 +193,7 @@ export const labRuns: LabEpisode[] = [
     explanation: 'Enterococci are bile esculin positive and grow in high salt. They are also PYR positive, a clue they share with Group A Strep.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'micrococcus', number: '09', topic: 'Microbe workshops', position: 9,
+    released: true, access: 'pass', hold: true, season: 2, thumb: true, slug: 'micrococcus', number: '09', topic: 'Microbe workshops', position: 9,
     name: 'Micrococcus', organism: true, story: 'The Four-Bead Mystery', duration: '5:00',
     atlas: 'microdase-test', atlasTitle: 'Microdase test',
     hook: 'Four purple beads and a stopped watch',
@@ -204,8 +206,12 @@ export const labRuns: LabEpisode[] = [
 ];
 
 // Shown as "Coming soon" cards only: no page, no video, no search entry.
-// The art is cut from each finished video and shown as is.
-export const upcomingRuns: UpcomingEpisode[] = [];
+// Exam Pass episodes stay on hold until their videos are in the private
+// lab-run-premium bucket. Remove `hold` to release one.
+export const labRuns: LabEpisode[] = allRuns.filter(e => !e.hold);
+export const upcomingRuns: UpcomingEpisode[] = allRuns.filter(e => e.hold)
+  .map(({season, position, slug, name, organism, story, question, thumb}) =>
+    ({season, position, slug, name, organism, story, question, thumb}));
 
 export type AnyEpisode = LabEpisode | UpcomingEpisode;
 
