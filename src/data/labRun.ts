@@ -221,6 +221,8 @@ export const seasonEpisodes = (season: number): AnyEpisode[] =>
 
 export const isFree = (episode: LabEpisode) => episode.access === 'free';
 export const runPath = (episode: LabEpisode) => '/lab-run/' + episode.slug;
-export const thumbSrc = (episode: AnyEpisode) => '/lab-run/' + (episode.thumb ? 'thumbs/' : '') + episode.slug + '.webp';
+// Bump when artwork files are replaced so browsers and the service worker fetch the new image.
+const ART_VERSION = '2';
+export const thumbSrc = (episode: AnyEpisode) => '/lab-run/' + (episode.thumb ? 'thumbs/' : '') + episode.slug + '.webp?v=' + ART_VERSION;
 export const posterSrc = (episode: LabEpisode) => episode.poster ? '/lab-run/posters/' + episode.slug + '.webp' : undefined;
 
