@@ -606,8 +606,19 @@ body.mock-exam-focus .mock-exam-bar {
   padding-top: 1rem;
 }
 .mock-next-pass h3 { margin: 0 0 .4rem; font-size: var(--text-md); }
-.mock-next-pass > a + a { display: inline-block; padding: .8rem; color: var(--accent-strong); }
+.mock-next-pass > a:not(.lm-btn) { display: inline-block; padding: .8rem; color: var(--accent-strong); }
 @media (max-width: 480px) {
   .mock-next .lm-btn { width: 100%; justify-content: center; }
-  .mock-next-pass > a + a { display: block; text-align: center; }
+  .mock-next-pass > a:not(.lm-btn) { display: block; text-align: center; }
+}
+
+/* Founding price pencil note under the Exam Pass button (styles in FoundingPriceNote.css). */
+.mock-exam-founding { margin: .1rem 0 .3rem; }
+.mock-next-pass .mock-exam-founding { justify-content: flex-start; }
+/* Plain text link in the used-attempt actions: site link style, centered like the buttons. */
+.mock-exam-used-actions > a:not(.lm-btn) {
+  justify-self: center;
+  color: var(--accent-strong);
+  font-weight: 600;
+  text-underline-offset: 3px;
 }

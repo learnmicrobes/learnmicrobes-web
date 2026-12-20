@@ -19,7 +19,7 @@ jest.mock('../../data/caseCatalog.generated', () => ({
   catalog:[{id:'free'}, {id:'locked', title:'Selected example', stages:[{},{}]}], freeIds:['free'], casePassEnabled:true
 }));
 jest.mock('../../config/examPass', () => ({
-  EXAM_PASS_PRICE:'TEST PRICE', EXAM_PASS_ON_SALE:true, formatPassDate:()=>'later',
+  EXAM_PASS_PRICE:'TEST PRICE', EXAM_PASS_ON_SALE:true, formatPassDate:()=>'later', foundingPrice:()=>({nextPrice:'NEXT PRICE', lastDay:'LAST DAY'}),
   buildExamPassCheckoutUrl:()=> 'https://example.invalid/checkout'
 }));
 function render(signedIn: boolean, status: string) {
@@ -30,6 +30,7 @@ function render(signedIn: boolean, status: string) {
 test('guests see the price and retain the selected case through authentication', () => {
   const page = render(false, 'free');
   expect(page).toContain('TEST PRICE');
+  expect(page).toContain('Goes to NEXT PRICE after LAST DAY');
   expect(page).toContain('Selected example');
   expect(page).toContain('/login?redirectTo=%2Fpro%3Fcase%3Dlocked');
   expect(page).toContain('/case-study-simulator?tier=free');

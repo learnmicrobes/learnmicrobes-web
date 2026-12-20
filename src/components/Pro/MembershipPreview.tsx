@@ -4,6 +4,7 @@ import { catalog, freeIds } from '../../data/caseCatalog.generated';
 import { useAuth } from '../../context/AuthContext';
 import { useExamPass } from '../../hooks/useExamPass';
 import { formatPassDate, EXAM_PASS_ON_SALE, EXAM_PASS_PRICE, buildExamPassCheckoutUrl } from '../../config/examPass';
+import FoundingPriceNote, { CircledPrice } from './FoundingPriceNote';
 import { buildAuthRedirectPath } from '../../utils/authRedirect';
 import { observeOffer, trackEvent } from '../../utils/analytics';
 import './MembershipPreview.css';
@@ -58,7 +59,8 @@ export default function MembershipPreview() {
           </table>
           <p>You can review your free exam answers and use the Visual Atlas without a pass.</p>
           <div className="membership-terms">
-            <strong>{EXAM_PASS_PRICE ? EXAM_PASS_PRICE + ' for 90 days' : '90 days of access'}</strong>
+            <strong>{EXAM_PASS_PRICE ? <><CircledPrice>{EXAM_PASS_PRICE}</CircledPrice> for 90 days</> : '90 days of access'}</strong>
+            <FoundingPriceNote />
             <span>One payment · No automatic renewal</span>
           </div>
           {!user ? <>

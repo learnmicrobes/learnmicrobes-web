@@ -66,3 +66,34 @@
   .lm-membership section { padding-inline: .65rem; margin-inline: .4rem; }
   .lm-membership th, .lm-membership td { padding-inline: .15rem; }
 }
+/* Price box: centered, price is the main idea, one small-text size below it. */
+.lm-membership .membership-terms {
+  justify-items: center;
+  text-align: center;
+  gap: .4rem;
+  padding: 1.4rem 1rem 1.2rem;
+}
+.lm-membership .membership-terms strong { font-size: clamp(1.35rem, 3.5vw, 1.6rem); line-height: 1.3; }
+.lm-membership .membership-terms .founding-circled { font-size: inherit; }
+.lm-membership .membership-terms .founding-note { margin: 0; color: var(--ink-muted); }
+.lm-membership .membership-terms > span { font-size: var(--text-sm); color: var(--ink-muted); }
+/* Everything under the buy button sits on the same center line and text size. */
+.lm-membership .membership-cta + p,
+.lm-membership .membership-cta ~ small,
+.lm-membership .membership-terms ~ small,
+.lm-membership .membership-reset {
+  display: block;
+  margin: .6rem auto 0;
+  text-align: center;
+  font-size: var(--text-sm);
+}
+/* In the centered price box the circle carries the pencil look; the arrow would float. */
+.lm-membership .membership-terms .founding-arrow { display: none; }
+/* Whole card on one center line: kicker, heading, intro, and the bottom links. */
+.lm-membership section > .lm-kicker,
+.lm-membership section > h1,
+.lm-membership section > p { text-align: center; }
+.lm-membership section > h1 { margin: .5rem auto .6rem; max-width: 20ch; }
+.lm-membership section > p { max-width: 36rem; margin-inline: auto; }
+.lm-membership table + p { font-size: var(--text-sm); margin: 0 auto 1rem; }
+.lm-membership .membership-free { justify-content: center; gap: .6rem 2rem; }

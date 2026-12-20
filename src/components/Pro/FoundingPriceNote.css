@@ -1,0 +1,45 @@
+/* Pencil marks are ink-muted graphite: not teal (not tappable), not a stain color.
+   Text stays in the site font so the note matches the rest of the page. */
+.founding-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  margin: .4rem 0 .1rem;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.founding-note span { text-wrap: balance; }
+.founding-arrow {
+  flex: none;
+  width: 28px;
+  height: 20px;
+  color: var(--ink-muted);
+  transform: scaleY(-1) rotate(10deg);
+}
+.founding-arrow path,
+.founding-circled svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.founding-circled {
+  position: relative;
+  display: inline-block;
+  margin: 0 .35em 0 .15em;
+  padding: 0 .2em;
+  font-size: inherit;
+}
+.founding-circled svg {
+  position: absolute;
+  left: -10px;
+  top: -9px;
+  width: calc(100% + 20px);
+  height: calc(100% + 18px);
+  overflow: visible;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
