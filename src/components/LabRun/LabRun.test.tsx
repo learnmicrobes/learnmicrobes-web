@@ -78,7 +78,7 @@ test('seasons list every episode once and story titles stay under the organism n
 
 test('every art file an episode points at is in public/', () => {
   for (const e of [...labRuns, ...upcomingRuns]) {
-    expect(existsSync('public' + thumbSrc(e))).toBe(true);
+    expect(existsSync('public' + thumbSrc(e).split('?')[0])).toBe(true);
   }
   for (const e of labRuns) {
     const poster = posterSrc(e);
