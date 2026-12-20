@@ -141,12 +141,8 @@ function LockedPlayer({episode, signedIn}: {episode: LabEpisode; signedIn: boole
     <div className="lr-locked-body">
       <p className="lr-locked-title">Watch with an Exam Pass</p>
       <p>Includes the full episode and its knowledge check.</p>
-      {signedIn
-        ? <Link className="lm-btn lm-btn--primary" to="/pro">Get Exam Pass</Link>
-        : <>
-          <Link className="lm-btn lm-btn--primary" to={buildAuthRedirectPath('/login', runPath(episode))}>Sign in to watch</Link>
-          <Link className="lr-locked-more" to="/pro">See what Exam Pass includes</Link>
-        </>}
+      <Link className="lm-btn lm-btn--primary" to="/pro">Get Exam Pass</Link>
+      {!signedIn && <p className="lr-locked-more">Already have a pass? <Link to={buildAuthRedirectPath('/login', runPath(episode))}>Sign in</Link></p>}
     </div>
   </div>;
 }

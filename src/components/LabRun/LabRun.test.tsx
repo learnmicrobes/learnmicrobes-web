@@ -30,10 +30,13 @@ test('free episodes play from public; anything else needs a pass', () => {
 test('direct visits to an Exam Pass episode never expose media without a pass', () => {
   labRuns.push({...labRuns[0],slug:'test-only',number:'99',position:99,access:'pass'});
   try {
-    expect(render('test-only')).toContain('Sign in');
+    expect(render('test-only')).toContain('Get Exam Pass');
+    expect(render('test-only')).toContain('Already have a pass?');
+    expect(render('test-only')).not.toContain('Sign in to watch');
     expect(render('test-only')).not.toContain('.mp4');
     mockSignedIn = true;
     expect(render('test-only')).toContain('Get Exam Pass');
+    expect(render('test-only')).not.toContain('Already have a pass?');
     expect(render('test-only')).not.toContain('<video');
   } finally {
     mockSignedIn = false;

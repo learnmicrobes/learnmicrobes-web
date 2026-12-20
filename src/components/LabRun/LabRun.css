@@ -433,9 +433,12 @@ a.lr-card:focus-visible {
   margin-top: 4px;
 }
 
-.lr-locked-more {
-  color: var(--accent);
+.lr-locked-body .lr-locked-more {
   font-size: var(--text-sm);
+}
+
+.lr-locked-more a {
+  color: var(--accent);
   font-weight: 600;
   text-underline-offset: 3px;
 }
