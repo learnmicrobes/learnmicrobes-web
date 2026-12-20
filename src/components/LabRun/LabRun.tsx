@@ -188,7 +188,7 @@ function Watch({episode: e}: {episode: LabEpisode}) {
   const practice = labSeasons.find(season => season.number === e.season)?.practice;
   const done = () => { setWatched(true); why.current?.scrollIntoView({block:'center'}); };
   const pass = useExamPass();
-  // Paid episodes keep "The why" open as a preview; the knowledge check needs an active pass.
+  // Paid episodes show only the hook question as a preview; the explanation and knowledge check need an active pass.
   const passActive = !!pass.activeUntil && pass.activeUntil.getTime() > Date.now();
   const checkOpen = isFree(e) || passActive;
   const checkLocked = !isFree(e) && !passActive && !(user && pass.isLoading);
@@ -207,8 +207,8 @@ function Watch({episode: e}: {episode: LabEpisode}) {
         {watched && <p className="lr-complete" role="status"><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> Episode complete</p>}
         <span className="lm-kicker">The why</span>
         <h2>{e.question}</h2>
-        <p>{e.why}</p>
-        {checkLocked && <p className="lr-check-locked"><FontAwesomeIcon icon={faLock} aria-hidden="true" /> Knowledge check included with Exam Pass.</p>}
+        {checkOpen && <p>{e.why}</p>}
+        {checkLocked && <p className="lr-check-locked"><FontAwesomeIcon icon={faLock} aria-hidden="true" /> The full explanation and knowledge check are included with Exam Pass.</p>}
         {checkOpen && <fieldset className="lr-check">
           <legend>{e.check}</legend>
           {e.options.map((opt,i) => {
