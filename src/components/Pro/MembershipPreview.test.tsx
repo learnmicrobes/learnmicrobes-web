@@ -43,3 +43,12 @@ test('checkout is limited to verified free accounts', () => {
   }
   expect(render(true,'active')).toContain('/case-study-simulator?start=locked');
 });
+test('Back returns to the page the visitor came from, with the case library as the fallback', () => {
+  window.history.replaceState(null, '');
+  expect(render(false,'free')).toContain('← Case library');
+  window.history.replaceState({idx:2}, '');
+  const page = render(false,'free');
+  expect(page).toContain('← Back');
+  expect(page).not.toContain('← Case library');
+  window.history.replaceState(null, '');
+});
