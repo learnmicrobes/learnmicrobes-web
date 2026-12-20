@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowRight, faCheck, faChevronLeft, faCircleCheck, faClock, faLock, faPlay, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { AnyEpisode, isFree, labRuns, labSeasons, LabEpisode, posterSrc, runPath, seasonEpisodes, thumbSrc } from '../../data/labRun';
-import { useExamPass } from '../../hooks/useExamPass';
+import { ExamPassState, useExamPass } from '../../hooks/useExamPass';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabaseClient';
 import { buildAuthRedirectPath } from '../../utils/authRedirect';
@@ -129,9 +129,29 @@ function Player({src, poster, done}: {src: string; poster?: string; done: () => 
       onEnded={({currentTarget:v}) => { saveProgress(slug, user?.id, v); report('lab_run_complete'); done(); }} onError={() => setError(true)} />;
 }
 
-function PassPlayer({episode, done}: {episode: LabEpisode; done: () => void}) {
+// Paid episode without an active pass: the episode art with a lock, and one way in.
+function LockedPlayer({episode, signedIn}: {episode: LabEpisode; signedIn: boolean}) {
+  return <div className="lr-locked">
+    <div className="lr-locked-art">
+      <img src={thumbSrc(episode)} alt="" width="640" height="480" />
+      <span className="lr-locked-badge"><FontAwesomeIcon icon={faLock} aria-hidden="true" /></span>
+    </div>
+    <div className="lr-locked-body">
+      <p className="lr-locked-title">Watch with an Exam Pass</p>
+      <p>Includes the full episode and its knowledge check.</p>
+      {signedIn
+        ? <Link className="lm-btn lm-btn--primary" to="/pro">Get Exam Pass</Link>
+        : <>
+          <Link className="lm-btn lm-btn--primary" to={buildAuthRedirectPath('/login', runPath(episode))}>Sign in to watch</Link>
+          <Link className="lr-locked-more" to="/pro">See what Exam Pass includes</Link>
+        </>}
+    </div>
+  </div>;
+}
+
+function PassPlayer({episode, done, pass}: {episode: LabEpisode; done: () => void; pass: ExamPassState}) {
   const { user } = useAuth();
-  const { activeUntil, isLoading, failed, refresh } = useExamPass();
+  const { activeUntil, isLoading, failed, refresh } = pass;
   const expires = activeUntil?.getTime() ?? 0;
   const [attempt, retry] = useState(0);
   const [url, setUrl] = useState('');
@@ -150,10 +170,10 @@ function PassPlayer({episode, done}: {episode: LabEpisode; done: () => void}) {
     }
     return () => { current = false; };
   }, [user?.id, expires, episode.slug, attempt]);
-  if (!user) return <p className="lr-player-note">Watch with an Exam Pass. <Link to={buildAuthRedirectPath('/login', runPath(episode))}>Sign in</Link></p>;
+  if (!user) return <LockedPlayer episode={episode} signedIn={false} />;
   if (isLoading) return <p className="lr-player-note">Checking access…</p>;
   if (failed || error) return <p className="lr-player-note">Playback unavailable. <button type="button" className="lr-text-btn" onClick={() => { retry(n => n + 1); void refresh(); }}>Try again</button></p>;
-  if (!activeUntil || activeUntil.getTime() <= Date.now()) return <p className="lr-player-note"><Link to="/pro">View Exam Pass</Link></p>;
+  if (!activeUntil || activeUntil.getTime() <= Date.now()) return <LockedPlayer episode={episode} signedIn />;
   return url ? <Player src={url} poster={posterSrc(episode)} done={done} /> : <p className="lr-player-note">Loading episode…</p>;
 }
 
@@ -167,6 +187,11 @@ function Watch({episode: e}: {episode: LabEpisode}) {
   const next = labRuns[labRuns.indexOf(e) + 1];
   const practice = labSeasons.find(season => season.number === e.season)?.practice;
   const done = () => { setWatched(true); why.current?.scrollIntoView({block:'center'}); };
+  const pass = useExamPass();
+  // Paid episodes keep "The why" open as a preview; the knowledge check needs an active pass.
+  const passActive = !!pass.activeUntil && pass.activeUntil.getTime() > Date.now();
+  const checkOpen = isFree(e) || passActive;
+  const checkLocked = !isFree(e) && !passActive && !(user && pass.isLoading);
   return <main className="lr-page lr-watch">
     <section className="lr-watch-head" aria-labelledby="lr-episode-title">
       <Link to="/lab-run" className="lr-back"><FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" /> All episodes</Link>
@@ -176,14 +201,15 @@ function Watch({episode: e}: {episode: LabEpisode}) {
     </section>
     <section className="lr-detail" aria-label="Episode">
       <div className="lr-player">
-        {isFree(e) ? <Player src={'/lab-run/' + e.slug + '.mp4'} poster={posterSrc(e)} done={done} /> : <PassPlayer key={user?.id} episode={e} done={done} />}
+        {isFree(e) ? <Player src={'/lab-run/' + e.slug + '.mp4'} poster={posterSrc(e)} done={done} /> : <PassPlayer key={user?.id} episode={e} done={done} pass={pass} />}
       </div>
       <div ref={why} className="lr-notes lm-panel">
         {watched && <p className="lr-complete" role="status"><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> Episode complete</p>}
         <span className="lm-kicker">The why</span>
         <h2>{e.question}</h2>
         <p>{e.why}</p>
-        <fieldset className="lr-check">
+        {checkLocked && <p className="lr-check-locked"><FontAwesomeIcon icon={faLock} aria-hidden="true" /> Knowledge check included with Exam Pass.</p>}
+        {checkOpen && <fieldset className="lr-check">
           <legend>{e.check}</legend>
           {e.options.map((opt,i) => {
             const state = choice !== i ? '' : i === e.answer ? ' is-correct' : ' is-wrong';
@@ -193,9 +219,9 @@ function Watch({episode: e}: {episode: LabEpisode}) {
               {choice === i && <FontAwesomeIcon className="lr-mark" icon={i === e.answer ? faCheck : faXmark} aria-hidden="true" />}
             </button>;
           })}
-        </fieldset>
-        <div role="status">{choice !== undefined && <p className="lr-feedback">
-          <strong className={choice === e.answer ? 'is-correct' : ''}>{choice === e.answer ? 'Correct.' : 'Try again.'}</strong> {e.explanation}</p>}</div>
+        </fieldset>}
+        {checkOpen && <div role="status">{choice !== undefined && <p className="lr-feedback">
+          <strong className={choice === e.answer ? 'is-correct' : ''}>{choice === e.answer ? 'Correct.' : 'Try again.'}</strong> {e.explanation}</p>}</div>}
         {next && <Link className="lm-btn lm-btn--secondary lr-next" to={runPath(next)}>Next episode: <EpisodeTitle episode={next} /></Link>}
         {watched && <>
           <div className="lr-study">

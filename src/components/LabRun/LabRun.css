@@ -365,6 +365,88 @@ a.lr-card:focus-visible {
   text-underline-offset: 3px;
 }
 
+/* Paid episode, no active pass: the episode art with a lock, then the way in. */
+.lr-locked {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.lr-locked-art {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--surface-sunken);
+}
+
+.lr-locked-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(2px) saturate(0.8);
+  transform: scale(1.04);
+}
+
+.lr-locked-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  color: var(--surface-card);
+  font-size: 20px;
+  transform: translate(-50%, -50%);
+}
+
+.lr-locked-body {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 16px;
+  color: var(--ink-muted);
+}
+
+.lr-locked-body p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.lr-locked-body .lr-locked-title {
+  color: var(--ink);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.lr-locked-body .lm-btn {
+  margin-top: 4px;
+}
+
+.lr-locked-more {
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.lr-check-locked {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.lr-check-locked svg {
+  margin-right: 6px;
+}
+
 .lr-text-btn {
   padding: 0;
   border: 0;

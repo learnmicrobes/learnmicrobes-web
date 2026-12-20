@@ -33,12 +33,27 @@ test('direct visits to an Exam Pass episode never expose media without a pass', 
     expect(render('test-only')).toContain('Sign in');
     expect(render('test-only')).not.toContain('.mp4');
     mockSignedIn = true;
-    expect(render('test-only')).toContain('View Exam Pass');
+    expect(render('test-only')).toContain('Get Exam Pass');
     expect(render('test-only')).not.toContain('<video');
   } finally {
     mockSignedIn = false;
     labRuns.pop();
   }
+});
+
+test('Exam Pass episodes keep the knowledge check locked without a pass; free ones show it', () => {
+  const paid = labRuns.find(e => !isFree(e))!;
+  const free = labRuns.find(isFree)!;
+  for (const signedIn of [false, true]) {
+    mockSignedIn = signedIn;
+    const html = render(paid.slug);
+    expect(html).toContain('Knowledge check included with Exam Pass');
+    expect(html).not.toContain('lr-choice');
+    expect(html).toContain(paid.why.slice(0, 40));
+  }
+  mockSignedIn = false;
+  expect(render(free.slug)).toContain('lr-choice');
+  expect(render(free.slug)).not.toContain('Knowledge check included');
 });
 
 test('Exam Pass videos are never shipped in public; free ones always are', () => {
