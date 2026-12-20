@@ -755,6 +755,11 @@ body.dark-mode .home-hero-media::after {
 .home-hero-watch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .home-hero-watch-maya { position: relative; flex: none; align-self: stretch; width: 74px; margin: -22px 0 -9px 6px; overflow: hidden; border-radius: 0 0 0 16px; }
 .home-hero-watch-maya img { position: absolute; bottom: 0; left: 50%; display: block; width: 66px; height: auto; image-rendering: pixelated; transform: translateX(-50%); }
+/* Maya idles like a sprite: a slow two-frame bob, still for anyone who prefers reduced motion. */
+@keyframes home-maya-idle { 0% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -2px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero-watch-maya img { animation: home-maya-idle 1.6s steps(1, end) infinite; }
+}
 .home-hero-watch-copy { display: grid; flex: 1 1 auto; gap: 1px; min-width: 0; line-height: 1.35; }
 .home-hero-watch-kicker { color: var(--accent); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 .home-hero-watch-copy strong { color: var(--ink); font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
