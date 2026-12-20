@@ -4,12 +4,13 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowRight, faCheck, faChevronLeft, faCircleCheck, faClock, faLock, faPlay, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { AnyEpisode, isFreeRun, labRuns, labSeasons, LabEpisode, posterSrc, runPath, seasonEpisodes, thumbSrc } from '../../data/labRun';
+import { AnyEpisode, isFree, labRuns, labSeasons, LabEpisode, posterSrc, runPath, seasonEpisodes, thumbSrc } from '../../data/labRun';
 import { useExamPass } from '../../hooks/useExamPass';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabaseClient';
 import { buildAuthRedirectPath } from '../../utils/authRedirect';
 import NotFound from '../NotFound';
+import { trackEvent } from '../../utils/analytics';
 import './LabRun.css';
 
 
@@ -32,7 +33,7 @@ function EpisodeCard({episode: e, progress}: {episode: AnyEpisode; progress?: Pr
     <span className="lr-art">{art}</span>
     {body(<><FontAwesomeIcon icon={faClock} aria-hidden="true" /> Coming soon</>)}
   </li>;
-  const free = isFreeRun(e.position);
+  const free = isFree(e);
   const status = progress?.complete && !progress.seconds ? <span className="lr-status-done"><FontAwesomeIcon icon={faCircleCheck} aria-hidden="true" /> Watched</span>
     : progress?.seconds ? 'In progress'
     : free ? 'Free' : <><FontAwesomeIcon icon={faLock} aria-hidden="true" /> Exam Pass</>;
@@ -91,6 +92,13 @@ function Player({src, poster, done}: {src: string; poster?: string; done: () => 
   const { slug = '' } = useParams();
   const last = useRef(-1);
   const ref = useRef<HTMLVideoElement>(null);
+  // GA4 video events, each sent at most once per visit to the episode page.
+  const sent = useRef(new Set<string>());
+  const report = (name: string) => {
+    if (sent.current.has(name)) return;
+    sent.current.add(name);
+    trackEvent(name, { episode: slug });
+  };
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
@@ -114,9 +122,11 @@ function Player({src, poster, done}: {src: string; poster?: string; done: () => 
         if (v.paused || second === last.current) return;
         last.current = second;
         saveProgress(slug, user?.id, v);
+        if (v.duration > 0 && v.currentTime / v.duration >= 0.5) report('lab_run_halfway');
       }}
+      onPlay={() => report('lab_run_play')}
       onPause={({currentTarget:v}) => saveProgress(slug, user?.id, v)}
-      onEnded={({currentTarget:v}) => { saveProgress(slug, user?.id, v); done(); }} onError={() => setError(true)} />;
+      onEnded={({currentTarget:v}) => { saveProgress(slug, user?.id, v); report('lab_run_complete'); done(); }} onError={() => setError(true)} />;
 }
 
 function PassPlayer({episode, done}: {episode: LabEpisode; done: () => void}) {
@@ -155,6 +165,7 @@ function Watch({episode: e}: {episode: LabEpisode}) {
   const [choice, select] = useState<number>();
   const why = useRef<HTMLDivElement>(null);
   const next = labRuns[labRuns.indexOf(e) + 1];
+  const practice = labSeasons.find(season => season.number === e.season)?.practice;
   const done = () => { setWatched(true); why.current?.scrollIntoView({block:'center'}); };
   return <main className="lr-page lr-watch">
     <section className="lr-watch-head" aria-labelledby="lr-episode-title">
@@ -165,7 +176,7 @@ function Watch({episode: e}: {episode: LabEpisode}) {
     </section>
     <section className="lr-detail" aria-label="Episode">
       <div className="lr-player">
-        {isFreeRun(e.position) ? <Player src={'/lab-run/' + e.slug + '.mp4'} poster={posterSrc(e)} done={done} /> : <PassPlayer key={user?.id} episode={e} done={done} />}
+        {isFree(e) ? <Player src={'/lab-run/' + e.slug + '.mp4'} poster={posterSrc(e)} done={done} /> : <PassPlayer key={user?.id} episode={e} done={done} />}
       </div>
       <div ref={why} className="lr-notes lm-panel">
         {watched && <p className="lr-complete" role="status"><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> Episode complete</p>}
@@ -189,7 +200,7 @@ function Watch({episode: e}: {episode: LabEpisode}) {
         {watched && <>
           <div className="lr-study">
             <Link to={'/visuals/' + e.atlas}>Atlas: {e.atlasTitle} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" /></Link>
-            <Link to="/study-quiz?category=preanalytics">Practice specimen questions <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" /></Link>
+            {practice && <Link to={'/study-quiz?category=' + practice.category}>{practice.label} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" /></Link>}
           </div>
           {!next && <Finale path={runPath(e)} />}
         </>}
