@@ -31,7 +31,7 @@ export default function MembershipPreview() {
     <main className="lm-membership">
       <Link to={back}>← Case library</Link>
       <section>
-        <span className="lm-kicker">Learn Microbes Pro · Exam Pass</span>
+        <span className="lm-kicker">Learn Microbes Exam Pass</span>
         {!isAuthReady || isLoading ? <p role="status">Checking your pass…</p> :
         failed ? <><h1>We couldn’t verify your access</h1>
           <button className="membership-cta" onClick={() => refresh()}>Check again</button></> :
@@ -50,14 +50,14 @@ export default function MembershipPreview() {
             <span>{item.stages.length} decisions with feedback at each step</span>
           </div>}
           <p>Work through {catalog.length - freeCount} additional clinical cases and retake the timed exam as often as you like for 90 days.</p>
-          <table aria-label="Free account and Exam Pass comparison">
-            <thead><tr><th scope="col">Study tools</th><th scope="col">Free account</th><th scope="col">Exam Pass</th></tr></thead>
+          <table aria-label="Free and Exam Pass comparison">
+            <thead><tr><th scope="col">Study tools</th><th scope="col">Free</th><th scope="col">Exam Pass</th></tr></thead>
             <tbody>
               <tr><th scope="row">Clinical cases</th><td>{freeCount}</td><td>All {catalog.length}</td></tr>
-              <tr><th scope="row">Mock exams</th><td>1 full exam</td><td>Unlimited</td></tr>
+              <tr><th scope="row">Mock exams</th><td>1 with a free account</td><td>Unlimited</td></tr>
             </tbody>
           </table>
-          <p>You can review your free exam answers and use the Visual Atlas without a pass.</p>
+          <p>Learn, the Visual Atlas and the Study Quiz stay free for everyone.</p>
           <div className="membership-terms">
             <strong>{EXAM_PASS_PRICE ? <><CircledPrice>{EXAM_PASS_PRICE}</CircledPrice> for 90 days</> : '90 days of access'}</strong>
             <FoundingPriceNote />
