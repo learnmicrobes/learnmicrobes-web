@@ -7,7 +7,6 @@ import {
   faChevronRight,
   faFire,
   faPlay,
-  faSearch,
   faTrophy
 } from '@fortawesome/free-solid-svg-icons';
 import { FEEDBACK_FORM_URL } from './config/forms';
@@ -23,10 +22,6 @@ import { MobileBackButton } from './components/Shell/MobileNav';
 import AppPhone from './components/Shell/AppPhone';
 import AppWaitlist from './components/AppWaitlist/AppWaitlist';
 import { toolGroups, resolveRouteAlias } from './components/Shell/navigation';
-import { bestSnippet } from './search/searchEngine';
-import { quickSearch, useSearchIndex } from './search/useSiteSearch';
-import Highlight from './search/Highlight';
-import { searchKindLabels, type SearchDoc } from './search/searchTypes';
 import { getDailyRotation, getDateDayNumber, getLocalDateStamp } from './data/dailyRotation';
 import './App.css';
 import './Home.css';
@@ -305,68 +300,8 @@ export default function App() {
 
   const featuredBenchCard = useMemo(() => getDailyFeaturedBenchCard(), []);
 
-  const [dashboardSearchQuery, setDashboardSearchQuery] = useState('');
-  // The search index loads the first time someone uses the box, not with the page.
-  const [homeSearchIntent, setHomeSearchIntent] = useState(false);
-  const homeSearchIndex = useSearchIndex(homeSearchIntent);
-  const [isDashboardSearchOpen, setIsDashboardSearchOpen] = useState(false);
-  const [selectedDashboardSearchIndex, setSelectedDashboardSearchIndex] = useState(0);
-  const dashboardSearchRef = useRef<HTMLDivElement | null>(null);
   // Date maths only — no question bank in the shell. See data/dailyRotation.ts.
   const todaysSubject = useMemo(() => getDailyRotation(getLocalDateStamp()).poolLabel, []);
-
-  const dashboardSearch = useMemo(
-    () => (homeSearchIndex ? quickSearch(homeSearchIndex, dashboardSearchQuery) : null),
-    [homeSearchIndex, dashboardSearchQuery]
-  );
-  const dashboardSearchResults = dashboardSearch?.docs ?? [];
-
-  const handleDashboardSearchSelect = (item: SearchDoc) => {
-    trackEvent('search_used', {
-      location: 'home_hero_search',
-      result_title: item.title,
-      result_path: item.path
-    });
-    setDashboardSearchQuery('');
-    setIsDashboardSearchOpen(false);
-    setSelectedDashboardSearchIndex(0);
-    navigate(item.path);
-  };
-
-  const handleDashboardSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!dashboardSearchResults.length) {
-      // Nothing close enough to list: the search page can still suggest a way in.
-      if (event.key === 'Enter' && dashboardSearchQuery.trim()) {
-        event.preventDefault();
-        navigate('/search', { state: { query: dashboardSearchQuery.trim() } });
-      }
-      return;
-    }
-
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      setIsDashboardSearchOpen(true);
-      setSelectedDashboardSearchIndex((index) => Math.min(index + 1, dashboardSearchResults.length - 1));
-      return;
-    }
-
-    if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      setIsDashboardSearchOpen(true);
-      setSelectedDashboardSearchIndex((index) => Math.max(index - 1, 0));
-      return;
-    }
-
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      handleDashboardSearchSelect(dashboardSearchResults[selectedDashboardSearchIndex] ?? dashboardSearchResults[0]);
-      return;
-    }
-
-    if (event.key === 'Escape') {
-      setIsDashboardSearchOpen(false);
-    }
-  };
 
   const openExternalForm = (url: string) => {
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -391,36 +326,6 @@ export default function App() {
     });
     navigate('/register');
   };
-
-  useEffect(() => {
-    setSelectedDashboardSearchIndex(0);
-  }, [dashboardSearchQuery]);
-
-  useEffect(() => {
-    if (selectedDashboardSearchIndex >= dashboardSearchResults.length) {
-      setSelectedDashboardSearchIndex(0);
-    }
-  }, [dashboardSearchResults.length, selectedDashboardSearchIndex]);
-
-  useEffect(() => {
-    if (!isDashboardSearchOpen) {
-      return undefined;
-    }
-
-    const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target;
-
-      if (target instanceof Node && !dashboardSearchRef.current?.contains(target)) {
-        setIsDashboardSearchOpen(false);
-      }
-    };
-
-    document.addEventListener('pointerdown', handlePointerDown);
-
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-    };
-  }, [isDashboardSearchOpen]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -839,65 +744,6 @@ export default function App() {
                   <AppWaitlist />
                 </div>
 
-                <div className="home-search" ref={dashboardSearchRef}>
-                  <label className="home-search-label" htmlFor="dashboard-hero-search-input">Search Learn Microbes</label>
-                  <div className="home-search-box">
-                    <FontAwesomeIcon icon={faSearch} aria-hidden="true" />
-                    <input
-                      id="dashboard-hero-search-input"
-                      type="search"
-                      value={dashboardSearchQuery}
-                      placeholder="Organism, test, medium, or term"
-                      role="combobox"
-                      aria-expanded={isDashboardSearchOpen}
-                      aria-controls="dashboard-hero-search-results"
-                      aria-activedescendant={
-                        isDashboardSearchOpen && dashboardSearchResults[selectedDashboardSearchIndex]
-                          ? `dashboard-hero-search-option-${dashboardSearchResults[selectedDashboardSearchIndex].id}`
-                          : undefined
-                      }
-                      onChange={(event) => {
-                        setHomeSearchIntent(true);
-                        setDashboardSearchQuery(event.target.value);
-                        setIsDashboardSearchOpen(true);
-                      }}
-                      onFocus={() => {
-                        setHomeSearchIntent(true);
-                        setIsDashboardSearchOpen(true);
-                      }}
-                      onKeyDown={handleDashboardSearchKeyDown}
-                    />
-                  </div>
-                  {isDashboardSearchOpen && (
-                    <div className="home-search-menu" id="dashboard-hero-search-results" role="listbox">
-                      {dashboardSearch?.correctedQuery && (
-                        <span className="home-search-correction">Showing results for <strong>{dashboardSearch.correctedQuery}</strong></span>
-                      )}
-                      {dashboardSearchResults.length > 0 ? (
-                        dashboardSearchResults.map((result, index) => (
-                          <button
-                            type="button"
-                            id={`dashboard-hero-search-option-${result.id}`}
-                            key={result.id}
-                            className={`home-search-option ${index === selectedDashboardSearchIndex ? 'active' : ''}`}
-                            role="option"
-                            aria-selected={index === selectedDashboardSearchIndex}
-                            onMouseEnter={() => setSelectedDashboardSearchIndex(index)}
-                            onClick={() => handleDashboardSearchSelect(result)}
-                          >
-                            <span>{searchKindLabels[result.kind]}</span>
-                            <strong><Highlight text={result.title} words={dashboardSearch?.highlightWords ?? []} /></strong>
-                            <small><Highlight text={bestSnippet(result, dashboardSearch?.highlightWords ?? [], 120)} words={dashboardSearch?.highlightWords ?? []} /></small>
-                          </button>
-                        ))
-                      ) : (
-                        <div className="home-search-empty">
-                          {dashboardSearch ? 'No close matches. Press Enter for suggestions.' : 'Loading…'}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
               </div>
               <div className="home-hero-media" aria-hidden="true">
                 <img
