@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { catalog, freeIds } from '../../data/caseCatalog.generated';
 import { isFree, labRuns } from '../../data/labRun';
 import { useAuth } from '../../context/AuthContext';
@@ -22,6 +22,11 @@ export default function MembershipPreview() {
   const { activeUntil, isLoading, failed, refresh } = useExamPass();
   const redirect = item ? '/pro?case=' + encodeURIComponent(item.id) : '/pro';
   const back = '/case-study-simulator';
+  const navigate = useNavigate();
+  // Visitors arrive here from Lab Run, the mock exam, the account page and the
+  // cases. Send Back to wherever they came from, the same way the mobile Back
+  // button does, and fall back to the case library on a direct visit.
+  const cameFromSite = ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0;
   const seen = useRef('');
   useEffect(() => {
     if (seen.current === redirect) return;
@@ -31,7 +36,9 @@ export default function MembershipPreview() {
 
   return (
     <main className="lm-membership">
-      <Link to={back}>← Case library</Link>
+      {cameFromSite
+        ? <a href={back} onClick={(event) => { event.preventDefault(); navigate(-1); }}>← Back</a>
+        : <Link to={back}>← Case library</Link>}
       <section>
         <span className="lm-kicker">Learn Microbes Exam Pass</span>
         {!isAuthReady || isLoading ? <p role="status">Checking your pass…</p> :
