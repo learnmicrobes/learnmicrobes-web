@@ -5,7 +5,9 @@ import { createRoot, Root } from 'react-dom/client';
 import AppWaitlist, { APP_WAITLIST_JOINED_KEY } from './AppWaitlist';
 
 let mockUser: { id: string; email: string } | null = null;
-const mockInsert = jest.fn<(row: unknown) => Promise<{ error: null }>>();
+// Typed by its implementation, not a generic: CI and local jest typings
+// disagree on jest.fn's type parameters.
+const mockInsert = jest.fn((_row: unknown) => Promise.resolve({ error: null }));
 jest.mock('../../context/AuthContext', () => ({
   useAuth: () => ({ user: mockUser, isAuthReady: true })
 }));
