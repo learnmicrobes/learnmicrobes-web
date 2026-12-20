@@ -21,6 +21,7 @@ import SiteHeader from './components/Shell/SiteHeader';
 import SiteFooter from './components/Shell/SiteFooter';
 import { MobileBackButton } from './components/Shell/MobileNav';
 import AppPhone from './components/Shell/AppPhone';
+import AppWaitlist from './components/AppWaitlist/AppWaitlist';
 import { toolGroups, resolveRouteAlias } from './components/Shell/navigation';
 import { bestSnippet } from './search/searchEngine';
 import { quickSearch, useSearchIndex } from './search/useSiteSearch';
@@ -835,11 +836,7 @@ export default function App() {
                       <span className="home-hero-watch-play" aria-hidden="true"><FontAwesomeIcon icon={faPlay} /></span>
                     </Link>
                   )}
-                  <p className="home-hero-app">
-                    <AppPhone />
-                    <span>Learn Microbes app</span>
-                    <span className="lm-footer-app-tag">In development</span>
-                  </p>
+                  <AppWaitlist />
                 </div>
 
                 <div className="home-search" ref={dashboardSearchRef}>
