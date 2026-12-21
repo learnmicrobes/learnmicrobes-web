@@ -67,6 +67,9 @@
 }
 
 .lm-privacy-banner p {
+  flex: 1 1 auto;
+  text-align: center;
+  text-wrap: balance;
   color: var(--ink);
   line-height: 1.35;
   margin: 0;
@@ -82,6 +85,10 @@
 }
 
 .lm-privacy-banner .lm-privacy-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   padding: .5rem .25rem;
   overflow-wrap: anywhere;
 }
