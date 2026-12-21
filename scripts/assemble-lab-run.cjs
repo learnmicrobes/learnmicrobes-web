@@ -3,6 +3,7 @@ const { createHash } = require('node:crypto');
 
 // Keep the transfer parts outside public. Serve one seekable MP4 per free episode.
 const episodes = [
+  ['escherichia-coli', 35, '00028c5c17b8f0013d0ed904f8ac06aeb07e1206466a08f1dca6cc79e8d499c9', '21ecedd63f454773d15816db4cebefbe4156446d990628abf158ba088ec3dc16'],
   ['sputum', 9, 'f12215e09b9948bb846c467b8b00d4a0940a660b6b6c079a5ba8d33dfa043286', '27bff1466084e953d9ef6e3c50c19476fcf1811a9067677d341fe25d42af5529'],
   ['urine', 10, 'fc6e823ad147b8ead60b0f85c730d66a31eb8f8908a742b3d5d46bb4dd1a1a3a', '29070608c099760e0d2db07d833ad373b333e97660af1af3a7915c39eb990bf8'],
   ['blood', 8, '3997557624b6e86c1937545da76fbdca69afcc04dc1eca08b7c1117919c617c9', '80a0327c0a08ea2f77ae9a0578642a72c1e1c04dc45d6ca6c42a0a70a1ed48b1'],

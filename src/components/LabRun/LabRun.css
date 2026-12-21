@@ -289,13 +289,9 @@ a.lr-card:focus-visible {
 }
 
 .lr-question {
-  display: -webkit-box;
-  overflow: hidden;
   color: var(--ink-muted);
   font-size: var(--text-sm);
   line-height: 1.45;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .lr-card-icon {
@@ -824,7 +820,6 @@ a.lr-card:focus-visible {
 @container lr-slot (max-width: 17rem) {
   .lr-card { flex-direction: column; align-items: stretch; padding: 12px; }
   .lr-art { width: 100%; }
-  .lr-question { display: block; }
 }
 
 /* The episode already has an All episodes link. Keep the phone's floating
@@ -843,4 +838,54 @@ body:has(.lr-watch .lr-player video) .lm-back-fab {
 @media (max-height: 575px) {
   .lr-endscreen { padding: 10px; gap: 8px; }
   .lr-endscreen-next .lr-art { display: none; }
+}
+
+.lr-jump {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lr-jump a {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface-card);
+  color: var(--accent-strong);
+  font-size: var(--text-md);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lr-jump a:hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.lr-jump a span {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.lr-season-head h2 {
+  scroll-margin-top: 120px;
+}
+
+@media (max-width: 620px) {
+  .lr-jump {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .lr-jump a {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+  }
 }

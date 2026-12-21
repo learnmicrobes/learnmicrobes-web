@@ -12,10 +12,10 @@ beforeEach(() => {
 const starter = '/study-quiz?starter=1';
 const guest = () => homeStart(guestStudy, false);
 
-test('first visit offers the starter, the mock exam and the same free pilot on reload', () => {
+test('first visit offers the starter, the mock exam and the free Cargo Harbor premiere on reload', () => {
   expect(guest().primary).toEqual({ path: starter, text: 'Try 5 free questions' });
   expect(guest().secondary.path).toBe('/mock-exam');
-  expect(homeEpisode().episode.slug).toBe('sputum');
+  expect(homeEpisode().episode.slug).toBe('escherichia-coli');
   expect(homeEpisode().episode.access).toBe('free');
 });
 
@@ -63,8 +63,8 @@ test('returning learners see their own free episode and a completed pilot advanc
   saveProgress('micrococcus', 'one', sample as HTMLVideoElement);
   expect(homeEpisode('one').episode.slug).toBe('urine');
   expect(homeEpisode('one').progress?.seconds).toBe(14);
-  expect(homeEpisode('two').episode.slug).toBe('sputum');
-  expect(homeEpisode().episode.slug).toBe('sputum');
+  expect(homeEpisode('two').episode.slug).toBe('escherichia-coli');
+  expect(homeEpisode().episode.slug).toBe('escherichia-coli');
   saveProgress('sputum', undefined, { ...sample, ended: true } as HTMLVideoElement);
   expect(homeEpisode().episode.slug).toBe('urine');
 });

@@ -782,7 +782,7 @@ export const toolDirectory: DirectoryEntry[] = [
     id: 'lab-run', title: 'Lab Run', kind: 'guide', snippet: 'Animated microbiology lessons with Maya.', path: '/lab-run', keywords: 'videos animation episodes Maya'
   },
   ...labRuns.map((e): DirectoryEntry => ({
-    id: 'lab-run-' + e.slug, title: 'Lab Run · ' + e.name, kind: 'guide', snippet: e.question, path: runPath(e), keywords: 'video animation Maya ' + e.topic
+    id: 'lab-run-' + e.slug, title: 'Lab Run · ' + e.name, kind: 'guide', snippet: e.question, path: runPath(e), keywords: ['video animation Maya', e.topic, e.story, 'season ' + e.season, e.slug === 'escherichia-coli' ? 'E. coli E coli' : ''].filter(Boolean).join(' ')
   })),
   {
     id: 'mock-exam',

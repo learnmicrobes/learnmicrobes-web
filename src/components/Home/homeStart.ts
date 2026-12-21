@@ -10,12 +10,16 @@ import { readProgress } from '../LabRun/progress';
 const starterPath = '/study-quiz?starter=1';
 const freeEpisodes = labRuns.filter(isFree);
 
+
 // The home card only promises playback of free material. Paid episodes still
 // have their own return path through Lab Run, where access is checked.
 export function homeEpisode(accountId?: string) {
   const items = freeEpisodes.map(episode => ({ episode, progress: readProgress(episode.slug, accountId) }));
   const unfinished = items.filter(item => item.progress?.seconds)
     .sort((a, b) => (b.progress?.updated ?? 0) - (a.progress?.updated ?? 0));
+  if (!items.some(item => item.progress?.seconds || item.progress?.complete)) {
+    return items.find(item => item.episode.season === 3 && item.episode.position === 1) ?? items[0];
+  }
   return unfinished[0] ?? items.find(item => !item.progress?.complete) ?? items[0];
 }
 

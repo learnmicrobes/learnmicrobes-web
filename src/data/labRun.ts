@@ -9,7 +9,8 @@ export type LabSeason = { number: number; title: string; blurb: string; practice
 
 export const labSeasons: LabSeason[] = [
   { number: 1, title: 'Specimen Collection', blurb: 'Follow Maya through the first steps of a microbiology case.', practice: { category: 'preanalytics', label: 'Practice specimen questions' } },
-  { number: 2, title: 'Microbe Workshops', blurb: 'Meet the characters behind the organisms and discover what each clue means.', practice: { category: 'organism-id', label: 'Practice organism ID questions' } }
+  { number: 2, title: 'Microbe Workshops', blurb: 'Meet the characters behind the organisms and discover what each clue means.', practice: { category: 'organism-id', label: 'Practice organism ID questions' } },
+  { number: 3, title: 'Cargo Harbor', blurb: 'Follow a parcel across the waterfront. Collect twelve stamps with Maya and solve the harbor mystery.', practice: { category: 'organism-id', label: 'Practice organism ID questions' } }
 ];
 
 type EpisodeBase = {
@@ -202,6 +203,136 @@ const allRuns: LabEpisode[] = [
     check: 'Gram-positive cocci in tetrads grow as yellow colonies. Which genus fits best?',
     options: ['Micrococcus', 'Streptococcus', 'Enterococcus'], answer: 0,
     explanation: 'Tetrads and yellow colonies, as with Micrococcus luteus, point to Micrococcus. Like Staphylococcus it is usually catalase positive, so the arrangement helps tell them apart.'
+  },
+  {
+    released: true, access: 'free', season: 3, thumb: true, poster: true, slug: 'escherichia-coli', number: '01', topic: 'Cargo Harbor', position: 1,
+    name: 'Escherichia coli', organism: true, story: 'The Wrong Address', duration: '4:27',
+    atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'The Wrong Address',
+    question: 'Why is Saff delivering a parcel to the wrong address?',
+    why: 'The same parcel can land at two different addresses. Maya uses the address to remember why the location of a finding matters, even when the organism has the same name.',
+    check: 'What should you check before deciding what Escher’s delivery means?',
+    options: ['The color of the string', 'Where the parcel arrived', 'How many stamps it has'], answer: 1,
+    explanation: 'The address stands for the source. The same name can mean different things in different places.'
+  },
+  {
+    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'klebsiella-pneumoniae', number: '02', topic: 'Cargo Harbor', position: 2,
+    name: 'Klebsiella pneumoniae', organism: true, story: 'Bubble Wrap Factory', duration: '3:51',
+    atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'Bubble Wrap Factory',
+    question: 'Why does Kleo wrap every parcel in bubbles?',
+    why: 'Kleo keeps wrapping until the box disappears. The layers are Maya’s reminder of the capsule that surrounds the cell.',
+    check: 'What does Kleo’s bubble wrap represent?',
+    options: ['A capsule', 'A shipping label', 'A second parcel'], answer: 0,
+    explanation: 'Picture the wrap around the outside of the box. That’s the part of the image that represents the capsule.'
+  },
+  {
+    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'klebsiella-oxytoca', number: '03', topic: 'Cargo Harbor', position: 3,
+    name: 'Klebsiella oxytoca', organism: true, story: 'The Second Delivery', duration: '4:08',
+    atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'The Second Delivery',
+    question: 'What changed on the evening delivery?',
+    why: 'The evening parcel still has blue wrapping and a yellow bow. The ox on the label tells Maya to look again before she reuses the morning’s name.',
+    check: 'Which detail belongs to the evening delivery?',
+    options: ['The yellow bow', 'The blue wrapping', 'The ox on the label'], answer: 2,
+    explanation: 'Both boxes share the wrapping and bow. The ox is the reminder for oxytoca.'
+  },
+  {
+    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'the-forwarding-label', number: '04', topic: 'Cargo Harbor', position: 4,
+    name: 'Enterobacter and Klebsiella aerogenes', organism: true, story: 'The Forwarding Label', duration: '4:34',
+    atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'The Forwarding Label',
+    question: 'Why does Aero need a new label?',
+    why: 'Aero’s old label and new label tell one story. A name can change when scientists reclassify an organism, so two names in the chart may refer to the same thing.',
+    check: 'Why is Aero carrying a forwarding label?',
+    options: ['A second parcel arrived', 'The name changed', 'The ferry changed docks'], answer: 1,
+    explanation: 'The new label connects the current name to the one in the older record.'
+  },
+  {
+    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'citrobacter', number: '05', topic: 'Cargo Harbor', position: 5,
+    name: 'Citrobacter', organism: true, story: 'The Runaway Orange', duration: '5:09',
+    atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'The Runaway Orange',
+    question: 'Which crate is missing an orange?',
+    why: 'The fruit stand has two signs that begin with the same word. Maya follows the fruit back to its crate to keep the two species straight.',
+    check: 'What do the two Citrobacter labels have in common?',
+    options: ['The genus name', 'The whole species name', 'The crate contents'], answer: 0,
+    explanation: 'A genus can contain several species. The first word alone doesn’t distinguish the two crates.'
+  },
+  {
+    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'serratia-marcescens', number: '06', topic: 'Cargo Harbor', position: 6,
+    name: 'Serratia marcescens', organism: true, story: 'The Missing Red', duration: '4:44',
+    atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'The Missing Red',
+    question: 'Why did Sera paint the second boat in cream?',
+    why: 'The two boats have the same name but different paint. Sera’s cream-colored boat is a reminder that the familiar red pigment isn’t always visible.',
+    check: 'Why does Maya keep the cream-colored boat in the same story?',
+    options: ['The red boat left the harbor', 'The boats changed names', 'The color can vary'], answer: 2,
+    explanation: 'The paint is a memory cue. A single color can’t settle the whole question.'
+  },
+  {
+    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'the-traveling-fleet', number: '07', topic: 'Cargo Harbor', position: 7,
+    name: 'Proteus mirabilis and P. vulgaris', organism: true, story: 'The Traveling Fleet', duration: '5:20',
+    atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'The Traveling Fleet',
+    question: 'Can Maya tell Mira and Val apart?',
+    why: 'Mira and Val share the harbor tug. Their different colors keep the two characters separate as the fleet moves across Maya’s notebook.',
+    check: 'Which pair runs the harbor tug?',
+    options: ['Clo and Aero', 'Mira and Val', 'Sal and Ty'], answer: 1,
+    explanation: 'Mira wears yellow and Val wears teal. The two characters share a scene so you can compare them.'
+  },
+  {
+    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'morganella-morganii', number: '08', topic: 'Cargo Harbor', position: 8,
+    name: 'Morganella morganii', organism: true, story: 'Morgan’s Night Shift', duration: '5:33',
+    atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'Morgan’s Night Shift',
+    question: 'Whose stamp is on the yellow envelope?',
+    why: 'Maya recognizes Val’s key inside Morgan’s envelope. The same clue can belong to more than one character, so Maya keeps reading the file.',
+    check: 'What makes Maya pause when she opens Morgan’s envelope?',
+    options: ['She recognizes Val’s key', 'The envelope is empty', 'It contains a ferry ticket'], answer: 0,
+    explanation: 'A familiar key can narrow the possibilities without naming the sender on its own.'
+  },
+  {
+    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'providencia-stuartii', number: '09', topic: 'Cargo Harbor', position: 9,
+    name: 'Providencia stuartii', organism: true, story: 'Stuart’s Split Ticket', duration: '5:26',
+    atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'Stuart’s Split Ticket',
+    question: 'What is missing from Stuart’s ticket?',
+    why: 'Two halves make one ticket, but a report alone can leave part of the patient’s story missing. The question mark reminds Maya to ask about symptoms.',
+    check: 'What does the question mark on Stuart’s ticket stand for?',
+    options: ['The ferry’s arrival time', 'A missing delivery address', 'Whether the patient has symptoms'], answer: 2,
+    explanation: 'Maya needs the patient’s story before she can interpret what the finding means.'
+  },
+  {
+    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'salmonella-enterica', number: '10', topic: 'Cargo Harbor', position: 10,
+    name: 'Salmonella enterica', organism: true, story: 'Sal’s Harbor Diner', duration: '3:18',
+    atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'Sal’s Harbor Diner',
+    question: 'What connects Sal’s diner to Ty at Harbor Arrivals?',
+    why: 'One breakfast voucher opens two stories. Sal stays at the diner while Ty appears at Arrivals. Maya gives them separate places in her notebook so their stories stay distinct.',
+    check: 'Which two places help Maya keep Sal and Ty apart?',
+    options: ['Receiving and Cold Storage', 'Harbor Diner and Arrivals', 'The factory and the tug'], answer: 1,
+    explanation: 'Think of Sal at the diner and Ty at Arrivals. The two settings keep the stories separate.'
+  },
+  {
+    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'shigella-flexneri', number: '11', topic: 'Cargo Harbor', position: 11,
+    name: 'Shigella flexneri', organism: true, story: 'The Missing Shipment', duration: '3:20',
+    atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'The Missing Shipment',
+    question: 'Where did the shipment go after it left the diner?',
+    why: 'The empty cart sends Sal back to Receiving. The packing slip still carries a clue, even after the shipment has gone missing.',
+    check: 'What points Maya toward Cold Storage?',
+    options: ['A snowflake on the packing slip', 'A crossed-out shipping label', 'A red mark on an orange'], answer: 0,
+    explanation: 'Melting frost reveals the snowflake and the destination on the slip.'
+  },
+  {
+    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'yersinia-enterocolitica', number: '12', topic: 'Cargo Harbor', position: 12,
+    name: 'Yersinia enterocolitica', organism: true, story: 'Cold Storage Depot', duration: '3:28',
+    atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'Cold Storage Depot',
+    question: 'Why is Yeri dressed as an appendix?',
+    why: 'The appendix costume turns the case into a visual question. Two different problems can look alike at first, so Maya listens closely to Nina’s call.',
+    check: 'What does Yeri’s costume remind Maya about lookalikes?',
+    options: ['A costume gives the final answer', 'A location always identifies the cause', 'Different causes can look similar'], answer: 2,
+    explanation: 'A resemblance is a reason to look at the whole story before drawing a conclusion.'
+  },
+  {
+    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'the-harbor-mystery', number: '13', topic: 'Cargo Harbor', position: 13,
+    name: 'The Harbor Mystery', duration: '4:52',
+    atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'The Harbor Mystery',
+    question: 'Can you match all twelve stamps before Maya does?',
+    why: 'Maya has seen the same handwriting twice before. The small mark under the chart connects the twelve spaces to both envelopes.',
+    check: 'Which detail links the chart to the two envelopes?',
+    options: ['The color of the paper', 'The same handwritten zigzag', 'The number of stamps'], answer: 1,
+    explanation: 'The matching mark ties the envelopes to the chart. Try recalling a character for each space before replaying Maya’s recap.'
   }
 ];
 

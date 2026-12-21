@@ -33,7 +33,7 @@ function destination(params: URLSearchParams) {
 
 const extraEpisodes = labRuns.length - lrFree;
 const extraCases = catalog.length - freeCount;
-const sample = labRuns.find(isFree);
+const sample = labRuns.find(e => isFree(e) && e.season === 3) ?? labRuns.find(isFree);
 const episodeLabel = extraEpisodes === 1 ? 'episode' : 'episodes';
 const caseLabel = extraCases === 1 ? 'case' : 'cases';
 

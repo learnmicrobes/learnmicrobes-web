@@ -141,8 +141,8 @@ test('seasons list every episode once and story titles stay under the organism n
   expect(new Set(labRuns.map(e => e.season + '-' + e.position)).size).toBe(labRuns.length);
 });
 
-test('released episodes in seasons 1 and 2 have matching, versioned cards and covers', () => {
-  for (const e of labRuns.filter(e => e.season === 1 || e.season === 2)) {
+test('all released episodes have matching, versioned cards and covers', () => {
+  for (const e of labRuns) {
     const [card, version] = thumbSrc(e).split('?');
     expect(card).toBe('/lab-run/thumbs/' + e.slug + '.webp');
     expect(version).toMatch(/^v=[0-9]+$/);
@@ -158,4 +158,26 @@ test('every art file an episode points at is in public/', () => {
     const poster = posterSrc(e);
     if (poster) expect(existsSync('public' + poster.split('?')[0])).toBe(true);
   }
+});
+
+test('Cargo Harbor has one free opener, twelve gated episodes and a single finale title', () => {
+  const harbor = labRuns.filter(e => e.season === 3);
+  expect(harbor.map(e => e.position)).toEqual(Array.from({length: 13}, (_, i) => i + 1));
+  expect(harbor.filter(isFree).map(e => e.slug)).toEqual(['escherichia-coli']);
+  expect(labRuns.filter(isFree)).toHaveLength(8);
+  expect(labRuns).toHaveLength(28);
+  expect(render('')).toContain('href="/lab-run#lr-season-3"');
+  expect(render('micrococcus')).toContain('/lab-run/escherichia-coli');
+  for (const e of harbor) {
+    const page = render(e.slug);
+    expect(page).toContain('/lab-run#lr-season-3');
+    expect(e.options[e.answer]).toBeTruthy();
+    if (!isFree(e)) {
+      expect(page).toContain('/pro?episode=' + e.slug);
+      expect(page).not.toContain('<video');
+      expect(page).not.toContain(e.check.slice(0, 20));
+      expect(page).not.toContain('lr-choice');
+    }
+  }
+  expect(render('the-harbor-mystery')).not.toContain('lr-episode-link--next');
 });

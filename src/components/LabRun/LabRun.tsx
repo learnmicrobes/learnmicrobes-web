@@ -1,7 +1,7 @@
 import { FollowSeries, Finale } from './Continuity';
 import Maya from "./Maya";
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowDown, faArrowLeft, faArrowRight, faCheck, faChevronLeft, faCircleCheck, faClock, faLock, faPlay, faRotateLeft, faVolumeHigh, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { AnyEpisode, isFree, labRuns, labSeasons, LabEpisode, posterSrc, runPath, seasonEpisodes, thumbSrc } from '../../data/labRun';
@@ -20,7 +20,9 @@ import { clock, Progress, readProgress, saveProgress } from './progress';
 const PRIVATE_MEDIA = 'cc-v1/';
 
 function EpisodeTitle({episode: e}: {episode: AnyEpisode}) {
-  return <>{e.organism ? <i>{e.name}</i> : e.name}</>;
+  if (!e.organism) return <>{e.name}</>;
+  const [first, second] = e.name.split(' and ');
+  return <><i>{first}</i>{second && <> and <i>{second}</i></>}</>;
 }
 
 function EpisodeCard({episode: e, progress, passActive}: {episode: AnyEpisode; progress?: Progress; passActive?: boolean}) {
@@ -50,6 +52,12 @@ function EpisodeCard({episode: e, progress, passActive}: {episode: AnyEpisode; p
 }
 
 function Library() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!/^#lr-season-\d+$/.test(hash)) return;
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({block: 'start'}));
+    return () => cancelAnimationFrame(frame);
+  }, [hash]);
   const { user } = useAuth();
   const { activeUntil } = useExamPass();
   const passActive = !!activeUntil && activeUntil.getTime() > Date.now();
@@ -67,6 +75,11 @@ function Library() {
       </div>
       <Maya />
     </section>
+    <nav className="lr-jump" aria-label="Jump to season">
+      {labSeasons.map(season => <Link key={season.number} to={'/lab-run#lr-season-' + season.number}>
+        <span>Season {season.number}</span> {season.title}
+      </Link>)}
+    </nav>
     {resume?.progress && <section aria-label="Continue watching">
       <Link to={runPath(resume.episode)} className="lr-resume lm-panel">
         <span><span className="lm-kicker">Continue watching</span><strong><EpisodeTitle episode={resume.episode} /></strong></span>
@@ -318,7 +331,7 @@ function Watch({episode: e}: {episode: LabEpisode}) {
   const upNext = next ? {episode: next, locked: !isFree(next) && !passActive} : undefined;
   return <main className="lr-page lr-watch">
     <section className="lr-watch-head" aria-labelledby="lr-episode-title">
-      <Link to="/lab-run" className="lr-back"><FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" /> All episodes</Link>
+      <Link to={'/lab-run#lr-season-' + e.season} className="lr-back"><FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" /> All episodes</Link>
       <span className="lm-kicker">Lab Run · Season {e.season} · Episode {e.position}</span>
       <h1 id="lr-episode-title"><EpisodeTitle episode={e} /></h1>
       {e.story && <p className="lr-story">{e.story}</p>}

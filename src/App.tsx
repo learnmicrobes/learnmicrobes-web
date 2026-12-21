@@ -680,7 +680,7 @@ export default function App() {
                   </span>
                   <span className="home-hero-watch-copy">
                     <span className="home-hero-watch-kicker">
-                      Lab Run · {home.watch.progress?.seconds ? 'Continue watching' : 'Free episode'}
+                      Lab Run · {home.watch.progress?.seconds ? 'Continue watching' : home.watch.episode.season === 3 ? 'Free S3 premiere' : 'Free episode'}
                     </span>
                     <strong>{home.watch.episode.question}</strong>
                     <span>
