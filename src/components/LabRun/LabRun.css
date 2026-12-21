@@ -580,9 +580,108 @@ a.lr-card:focus-visible {
   color: var(--accent-strong);
 }
 
-.lr-next {
-  justify-self: start;
+/* Previous and next sit under the episode, outside the lesson card. */
+.lr-episode-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.lr-episode-link {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lr-episode-link:hover,
+.lr-episode-link:focus-visible {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.lr-episode-link--next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.lr-episode-dir {
+  color: var(--accent);
+  font-size: var(--text-sm);
+}
+
+/* The video and its overlays share one grid cell. */
+.lr-video {
+  display: grid;
+}
+
+.lr-video > * {
+  grid-area: 1 / 1;
+}
+
+.lr-unmute {
+  z-index: 1;
+  align-self: start;
+  justify-self: center;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 80%, transparent);
+  color: var(--surface-card);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lr-unmute svg {
+  margin-right: 6px;
+}
+
+.lr-upnext {
+  z-index: 1;
+  display: grid;
+  gap: 6px;
+  align-self: center;
+  justify-self: center;
+  width: min(280px, calc(100% - 24px));
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
+  color: var(--surface-card);
+  text-align: center;
+}
+
+.lr-upnext-kicker {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lr-upnext-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
   margin-top: 6px;
+}
+
+.lr-upnext-cancel {
+  padding: 8px 12px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .lr-study {
@@ -686,7 +785,8 @@ a.lr-card:focus-visible {
 /* Phones lose the shell's side padding (full-bleed rule in App.css), so the
    wrappers supply it and the panels inside keep their corners. */
 @media (max-width: 620px) {
-  .lr-page > section {
+  .lr-page > section,
+  .lr-page > .lr-episode-nav {
     padding-right: 16px;
     padding-left: 16px;
   }
