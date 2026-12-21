@@ -1,9 +1,9 @@
 import { FollowSeries, Finale } from './Continuity';
 import Maya from "./Maya";
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faArrowRight, faCheck, faChevronLeft, faCircleCheck, faClock, faLock, faPlay, faVolumeHigh, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowDown, faArrowLeft, faArrowRight, faCheck, faChevronLeft, faCircleCheck, faClock, faLock, faPlay, faRotateLeft, faVolumeHigh, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { AnyEpisode, isFree, labRuns, labSeasons, LabEpisode, posterSrc, runPath, seasonEpisodes, thumbSrc } from '../../data/labRun';
 import { ExamPassState, useExamPass } from '../../hooks/useExamPass';
 import { useAuth } from '../../context/AuthContext';
@@ -88,15 +88,15 @@ function Library() {
   </main>;
 }
 
-// The episode that follows, when this viewer can watch it: Player counts down to it at the end.
-type UpNext = {episode: LabEpisode; path: string};
-const UP_NEXT_SECONDS = 5;
+// The episode after this one, for the end screen. Locked when this viewer has no access.
+type UpNext = {episode: LabEpisode; locked: boolean};
+// done(true) also scrolls to the knowledge check.
+type Done = (scroll?: boolean) => void;
 
-function Player({src, poster, done, upNext}: {src: string; poster?: string; done: () => void; upNext?: UpNext}) {
+function Player({src, poster, done, upNext}: {src: string; poster?: string; done: Done; upNext?: UpNext}) {
   const [error, setError] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [countdown, setCountdown] = useState<number | null>(null);
-  const navigate = useNavigate();
+  const [ended, setEnded] = useState(false);
   const { user } = useAuth();
   const { slug = '' } = useParams();
   const last = useRef(-1);
@@ -120,13 +120,6 @@ function Player({src, poster, done, upNext}: {src: string; poster?: string; done
       flush();
     };
   }, [user?.id, slug, error, src]);
-  // Up next: count down once the episode ends, then open the next one.
-  useEffect(() => {
-    if (countdown === null || !upNext) return;
-    if (countdown <= 0) { navigate(upNext.path); return; }
-    const timer = window.setTimeout(() => setCountdown(countdown - 1), 1000);
-    return () => window.clearTimeout(timer);
-  }, [countdown, upNext, navigate]);
   // Opening an episode starts it, like a video site. The click that opened the page usually
   // allows sound; when the browser refuses, play muted and offer sound with one tap.
   const autoplay = (v: HTMLVideoElement) => {
@@ -136,7 +129,11 @@ function Player({src, poster, done, upNext}: {src: string; poster?: string; done
       v.play().catch(() => { v.muted = false; setMuted(false); });
     });
   };
-  const cancelUpNext = () => { setCountdown(null); done(); };
+  const replay = () => {
+    const v = ref.current;
+    setEnded(false);
+    if (v) { v.currentTime = 0; void v.play().catch(() => undefined); }
+  };
   if (error) return <p className="lr-player-note">Video unavailable. Read the takeaway below or <button type="button" className="lr-text-btn" onClick={() => setError(false)}>retry playback</button>.</p>;
   return <div className="lr-video">
     <video src={src} poster={poster} aria-label="Lab Run episode with built-in captions" controls playsInline preload="metadata" ref={ref}
@@ -153,26 +150,31 @@ function Player({src, poster, done, upNext}: {src: string; poster?: string; done
         saveProgress(slug, user?.id, v);
         if (v.duration > 0 && v.currentTime / v.duration >= 0.5) report('lab_run_halfway');
       }}
-      onPlay={() => report('lab_run_play')}
+      onPlay={() => { setEnded(false); report('lab_run_play'); }}
       onPause={({currentTarget:v}) => saveProgress(slug, user?.id, v)}
       onEnded={({currentTarget:v}) => {
         saveProgress(slug, user?.id, v);
         report('lab_run_complete');
-        if (upNext) setCountdown(UP_NEXT_SECONDS); else done();
+        setEnded(true);
+        done(false);
       }} onError={() => setError(true)} />
-    {muted && <button type="button" className="lr-unmute" onClick={() => {
+    {muted && !ended && <button type="button" className="lr-unmute" onClick={() => {
       const v = ref.current;
       if (v) { v.muted = false; void v.play().catch(() => undefined); }
       setMuted(false);
     }}><FontAwesomeIcon icon={faVolumeHigh} aria-hidden="true" /> Tap for sound</button>}
-    {countdown !== null && upNext && <div className="lr-upnext" role="group" aria-label="Up next">
-      <span className="lr-upnext-kicker" aria-live="polite">Up next in {countdown}</span>
-      <strong><EpisodeTitle episode={upNext.episode} /></strong>
-      {upNext.episode.story && <span>{upNext.episode.story}</span>}
-      <span className="lr-upnext-actions">
-        <button type="button" className="lr-upnext-cancel" onClick={cancelUpNext}>Cancel</button>
-        <Link className="lm-btn lm-btn--primary" to={upNext.path}><FontAwesomeIcon icon={faPlay} aria-hidden="true" /> Play now</Link>
-      </span>
+    {ended && <div className="lr-endscreen" role="group" aria-label="Episode finished">
+      <button type="button" className="lm-btn lm-btn--primary" onClick={() => done(true)}>Answer the question <FontAwesomeIcon icon={faArrowDown} aria-hidden="true" /></button>
+      {upNext && <Link className="lr-endscreen-next" to={runPath(upNext.episode)}>
+        <span className={'lr-art' + (upNext.locked ? ' lr-art--locked' : '')}>
+          <img src={thumbSrc(upNext.episode)} alt="" width="640" height="480" />
+          {upNext.locked && <span className="lr-lock" title="Exam Pass"><FontAwesomeIcon icon={faLock} aria-hidden="true" /></span>}
+          <span className="lr-duration">{upNext.episode.duration}</span>
+        </span>
+        <span className="lr-endscreen-label">Next{upNext.locked ? ' · Exam Pass' : ''}</span>
+        <strong><EpisodeTitle episode={upNext.episode} /></strong>
+      </Link>}
+      <button type="button" className="lr-endscreen-replay" onClick={replay}><FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" /> Replay</button>
     </div>}
   </div>;
 }
@@ -193,7 +195,7 @@ function LockedPlayer({episode, signedIn}: {episode: LabEpisode; signedIn: boole
   </div>;
 }
 
-function PassPlayer({episode, done, pass, upNext}: {episode: LabEpisode; done: () => void; pass: ExamPassState; upNext?: UpNext}) {
+function PassPlayer({episode, done, pass, upNext}: {episode: LabEpisode; done: Done; pass: ExamPassState; upNext?: UpNext}) {
   const { user } = useAuth();
   const { activeUntil, isLoading, failed, refresh } = pass;
   const expires = activeUntil?.getTime() ?? 0;
@@ -232,14 +234,14 @@ function Watch({episode: e}: {episode: LabEpisode}) {
   const prev = labRuns[index - 1];
   const next = labRuns[index + 1];
   const practice = labSeasons.find(season => season.number === e.season)?.practice;
-  const done = () => { setWatched(true); why.current?.scrollIntoView({block:'center'}); };
+  const done = (scroll = true) => { setWatched(true); if (scroll) why.current?.scrollIntoView({block:'center'}); };
   const pass = useExamPass();
   // Paid episodes show only the hook question as a preview; the explanation and knowledge check need an active pass.
   const passActive = !!pass.activeUntil && pass.activeUntil.getTime() > Date.now();
   const checkOpen = isFree(e) || passActive;
   const checkLocked = !isFree(e) && !passActive && !(user && pass.isLoading);
-  // Count down into the next episode only when this viewer can play it.
-  const upNext = next && (isFree(next) || passActive) ? {episode: next, path: runPath(next)} : undefined;
+  // The end screen offers the next episode; it shows locked when this viewer can't play it.
+  const upNext = next ? {episode: next, locked: !isFree(next) && !passActive} : undefined;
   return <main className="lr-page lr-watch">
     <section className="lr-watch-head" aria-labelledby="lr-episode-title">
       <Link to="/lab-run" className="lr-back"><FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" /> All episodes</Link>
