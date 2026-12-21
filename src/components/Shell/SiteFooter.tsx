@@ -4,9 +4,29 @@ import { SUPPORT_EMAIL } from '../../config/contact';
 import './Shell.css';
 
 const socialLinks = [
-  { label: 'Learn Microbes on Instagram', href: 'https://www.instagram.com/learn.microbes/', icon: 'fab fa-instagram', external: true },
-  { label: 'Learn Microbes on Facebook', href: 'https://www.facebook.com/profile.php?id=61575016503288', icon: 'fab fa-facebook-f', external: true },
-  { label: 'Learn Microbes on X', href: 'https://x.com/learn_microbes', icon: 'fab fa-twitter', external: true }
+  {
+    label: 'Learn Microbes on Instagram',
+    href: 'https://www.instagram.com/learn.microbes/',
+    icon: (<>
+      <g stroke="currentColor" fill="none" strokeWidth="2.25"><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="5.4"/><circle cx="12" cy="12" r="4.7"/></g>
+      <circle cx="17.8" cy="6.2" r="1.35"/>
+    </>)
+  },
+  {
+    label: 'Learn Microbes on Facebook',
+    href: 'https://www.facebook.com/profile.php?id=61575016503288',
+    icon: <path d="M14 23V13.5h3.3l.6-4H14V7c0-1.3.5-2 2.1-2H18V1.5C17.3 1.3 16 1 14.5 1 11.1 1 9 3 9 6.7v2.8H6v4h3V23z"/>
+  },
+  {
+    label: 'Learn Microbes on TikTok',
+    href: 'https://www.tiktok.com/@learn.microbes',
+    icon: <path d="M13 1h4a5.7 5.7 0 0 0 5.5 5.6v4a9.7 9.7 0 0 1-5.5-1.8v7a7.2 7.2 0 1 1-6.1-7.1v4.2a3.2 3.2 0 1 0 2.1 3z"/>
+  },
+  {
+    label: 'Learn Microbes on X',
+    href: 'https://x.com/learn_microbes',
+    icon: <path fillRule="evenodd" d="M1.2 2h6.7l5.6 7.6L20 2h2.3l-7.8 9L23 22h-6.7l-6-7.9L3.5 22H1l8.3-9.3zM4.6 3.6l12.6 16.8h2.5L7.1 3.6z"/>
+  }
 ];
 
 const pageLinks = [
@@ -33,10 +53,10 @@ export default function SiteFooter() {
                 key={link.href}
                 href={link.href}
                 aria-label={link.label}
-                target={link.external ? '_blank' : undefined}
-                rel={link.external ? 'noopener noreferrer' : undefined}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                <i className={link.icon} aria-hidden="true" />
+                <svg viewBox="0 0 24 24" aria-hidden="true">{link.icon}</svg>
               </a>
             ))}
           </div>
@@ -49,7 +69,9 @@ export default function SiteFooter() {
             aria-label={`Email Learn Microbes at ${SUPPORT_EMAIL}`}
             title={SUPPORT_EMAIL}
           >
-            <i className="fas fa-envelope" aria-hidden="true" />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M1 6q0-2 2-2h18q2 0 2 2l-11 8zM1 8.6l11 8 11-8V18q0 2-2 2H3q-2 0-2-2z"/>
+            </svg>
             <span className="lm-footer-email-text">{SUPPORT_EMAIL}</span>
           </a>
         </div>

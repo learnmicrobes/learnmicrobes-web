@@ -13,7 +13,7 @@
     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path d="M18 13h22.5L48 20.5V47a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5V18a5 5 0 0 1 5-5z" stroke="#ffffff" stroke-width="2.3"/>
       <path d="M40.5 13v7.5H48" stroke="#ffffff" stroke-width="2.3"/>
-      <path d="M13 22h-4M13 30h-4M13 38h-4M13 46h-4" stroke="#ffffff" stroke-width="2.2" opacity="0.72"/>
+      <path d="M13 22h-4M13 30h-4M13 38h-4M13 46h-4" stroke="#ffffff" stroke-width="2.2" opacity="0.9"/>
       <path d="M19.5 40.5h22" stroke="#ffffff" stroke-width="1.7" opacity="0.6"/>
     </g>
 
@@ -25,8 +25,8 @@
       fill="#ffffff"
       font-family="Arial, Helvetica, sans-serif"
       font-weight="700"
-      font-size="16"
-      letter-spacing="-0.5"
+      font-size="16.6"
+      letter-spacing="0"
     >LM</text>
   </g>
 </svg>
