@@ -3,7 +3,7 @@ import Maya from "./Maya";
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight, faCheck, faChevronLeft, faCircleCheck, faClock, faLock, faPlay, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faArrowDown, faArrowLeft, faArrowRight, faCheck, faChevronLeft, faCircleCheck, faClock, faLock, faPlay, faRotateLeft, faVolumeHigh, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { AnyEpisode, isFree, labRuns, labSeasons, LabEpisode, posterSrc, runPath, seasonEpisodes, thumbSrc } from '../../data/labRun';
 import { ExamPassState, useExamPass } from '../../hooks/useExamPass';
 import { useAuth } from '../../context/AuthContext';
@@ -88,8 +88,15 @@ function Library() {
   </main>;
 }
 
-function Player({src, poster, done}: {src: string; poster?: string; done: () => void}) {
+// The episode after this one, for the end screen. Locked when this viewer has no access.
+type UpNext = {episode: LabEpisode; locked: boolean};
+// done(true) also scrolls to the knowledge check.
+type Done = (scroll?: boolean) => void;
+
+function Player({src, poster, done, upNext}: {src: string; poster?: string; done: Done; upNext?: UpNext}) {
   const [error, setError] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [ended, setEnded] = useState(false);
   const { user } = useAuth();
   const { slug = '' } = useParams();
   const last = useRef(-1);
@@ -113,12 +120,29 @@ function Player({src, poster, done}: {src: string; poster?: string; done: () => 
       flush();
     };
   }, [user?.id, slug, error, src]);
-  return error ? <p className="lr-player-note">Video unavailable. Read the takeaway below or <button type="button" className="lr-text-btn" onClick={() => setError(false)}>retry playback</button>.</p> :
+  // Opening an episode starts it, like a video site. The click that opened the page usually
+  // allows sound; when the browser refuses, play muted and offer sound with one tap.
+  const autoplay = (v: HTMLVideoElement) => {
+    v.play().catch(() => {
+      v.muted = true;
+      setMuted(true);
+      v.play().catch(() => { v.muted = false; setMuted(false); });
+    });
+  };
+  const replay = () => {
+    const v = ref.current;
+    setEnded(false);
+    if (v) { v.currentTime = 0; void v.play().catch(() => undefined); }
+  };
+  if (error) return <p className="lr-player-note">Video unavailable. Read the takeaway below or <button type="button" className="lr-text-btn" onClick={() => setError(false)}>retry playback</button>.</p>;
+  return <div className="lr-video">
     <video src={src} poster={poster} aria-label="Lab Run episode with built-in captions" controls playsInline preload="metadata" ref={ref}
       onLoadedMetadata={({currentTarget:v}) => {
         const saved = readProgress(slug, user?.id);
         if (saved?.seconds && saved.seconds < v.duration) v.currentTime = saved.seconds;
+        autoplay(v);
       }}
+      onVolumeChange={({currentTarget:v}) => { if (!v.muted) setMuted(false); }}
       onTimeUpdate={({currentTarget:v}) => {
         const second = Math.floor(v.currentTime);
         if (v.paused || second === last.current) return;
@@ -126,9 +150,33 @@ function Player({src, poster, done}: {src: string; poster?: string; done: () => 
         saveProgress(slug, user?.id, v);
         if (v.duration > 0 && v.currentTime / v.duration >= 0.5) report('lab_run_halfway');
       }}
-      onPlay={() => report('lab_run_play')}
+      onPlay={() => { setEnded(false); report('lab_run_play'); }}
       onPause={({currentTarget:v}) => saveProgress(slug, user?.id, v)}
-      onEnded={({currentTarget:v}) => { saveProgress(slug, user?.id, v); report('lab_run_complete'); done(); }} onError={() => setError(true)} />;
+      onEnded={({currentTarget:v}) => {
+        saveProgress(slug, user?.id, v);
+        report('lab_run_complete');
+        setEnded(true);
+        done(false);
+      }} onError={() => setError(true)} />
+    {muted && !ended && <button type="button" className="lr-unmute" onClick={() => {
+      const v = ref.current;
+      if (v) { v.muted = false; void v.play().catch(() => undefined); }
+      setMuted(false);
+    }}><FontAwesomeIcon icon={faVolumeHigh} aria-hidden="true" /> Tap for sound</button>}
+    {ended && <div className="lr-endscreen" role="group" aria-label="Episode finished">
+      <button type="button" className="lm-btn lm-btn--primary" onClick={() => done(true)}>Answer the question <FontAwesomeIcon icon={faArrowDown} aria-hidden="true" /></button>
+      {upNext && <Link className="lr-endscreen-next" to={runPath(upNext.episode)}>
+        <span className={'lr-art' + (upNext.locked ? ' lr-art--locked' : '')}>
+          <img src={thumbSrc(upNext.episode)} alt="" width="640" height="480" />
+          {upNext.locked && <span className="lr-lock" title="Exam Pass"><FontAwesomeIcon icon={faLock} aria-hidden="true" /></span>}
+          <span className="lr-duration">{upNext.episode.duration}</span>
+        </span>
+        <span className="lr-endscreen-label">Next{upNext.locked ? ' · Exam Pass' : ''}</span>
+        <strong><EpisodeTitle episode={upNext.episode} /></strong>
+      </Link>}
+      <button type="button" className="lr-endscreen-replay" onClick={replay}><FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" /> Replay</button>
+    </div>}
+  </div>;
 }
 
 // Paid episode without an active pass: the episode art with a lock, and one way in.
@@ -147,7 +195,7 @@ function LockedPlayer({episode, signedIn}: {episode: LabEpisode; signedIn: boole
   </div>;
 }
 
-function PassPlayer({episode, done, pass}: {episode: LabEpisode; done: () => void; pass: ExamPassState}) {
+function PassPlayer({episode, done, pass, upNext}: {episode: LabEpisode; done: Done; pass: ExamPassState; upNext?: UpNext}) {
   const { user } = useAuth();
   const { activeUntil, isLoading, failed, refresh } = pass;
   const expires = activeUntil?.getTime() ?? 0;
@@ -172,7 +220,7 @@ function PassPlayer({episode, done, pass}: {episode: LabEpisode; done: () => voi
   if (isLoading) return <p className="lr-player-note">Checking access…</p>;
   if (failed || error) return <p className="lr-player-note">Playback unavailable. <button type="button" className="lr-text-btn" onClick={() => { retry(n => n + 1); void refresh(); }}>Try again</button></p>;
   if (!activeUntil || activeUntil.getTime() <= Date.now()) return <LockedPlayer episode={episode} signedIn />;
-  return url ? <Player src={url} poster={posterSrc(episode)} done={done} /> : <p className="lr-player-note">Loading episode…</p>;
+  return url ? <Player src={url} poster={posterSrc(episode)} done={done} upNext={upNext} /> : <p className="lr-player-note">Loading episode…</p>;
 }
 
 const letters = ['A', 'B', 'C', 'D', 'E'];
@@ -182,14 +230,18 @@ function Watch({episode: e}: {episode: LabEpisode}) {
   const [watched, setWatched] = useState(() => !!readProgress(e.slug, user?.id)?.complete);
   const [choice, select] = useState<number>();
   const why = useRef<HTMLDivElement>(null);
-  const next = labRuns[labRuns.indexOf(e) + 1];
+  const index = labRuns.indexOf(e);
+  const prev = labRuns[index - 1];
+  const next = labRuns[index + 1];
   const practice = labSeasons.find(season => season.number === e.season)?.practice;
-  const done = () => { setWatched(true); why.current?.scrollIntoView({block:'center'}); };
+  const done = (scroll = true) => { setWatched(true); if (scroll) why.current?.scrollIntoView({block:'center'}); };
   const pass = useExamPass();
   // Paid episodes show only the hook question as a preview; the explanation and knowledge check need an active pass.
   const passActive = !!pass.activeUntil && pass.activeUntil.getTime() > Date.now();
   const checkOpen = isFree(e) || passActive;
   const checkLocked = !isFree(e) && !passActive && !(user && pass.isLoading);
+  // The end screen offers the next episode; it shows locked when this viewer can't play it.
+  const upNext = next ? {episode: next, locked: !isFree(next) && !passActive} : undefined;
   return <main className="lr-page lr-watch">
     <section className="lr-watch-head" aria-labelledby="lr-episode-title">
       <Link to="/lab-run" className="lr-back"><FontAwesomeIcon icon={faChevronLeft} aria-hidden="true" /> All episodes</Link>
@@ -199,7 +251,7 @@ function Watch({episode: e}: {episode: LabEpisode}) {
     </section>
     <section className="lr-detail" aria-label="Episode">
       <div className="lr-player">
-        {isFree(e) ? <Player src={'/lab-run/' + e.slug + '.mp4'} poster={posterSrc(e)} done={done} /> : <PassPlayer key={user?.id} episode={e} done={done} pass={pass} />}
+        {isFree(e) ? <Player src={'/lab-run/' + e.slug + '.mp4'} poster={posterSrc(e)} done={done} upNext={upNext} /> : <PassPlayer key={user?.id} episode={e} done={done} pass={pass} upNext={upNext} />}
       </div>
       <div ref={why} className="lr-notes lm-panel">
         {watched && <p className="lr-complete" role="status"><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> Episode complete</p>}
@@ -220,7 +272,6 @@ function Watch({episode: e}: {episode: LabEpisode}) {
         </fieldset>}
         {checkOpen && <div role="status">{choice !== undefined && <p className="lr-feedback">
           <strong className={choice === e.answer ? 'is-correct' : ''}>{choice === e.answer ? 'Correct.' : 'Try again.'}</strong> {e.explanation}</p>}</div>}
-        {next && <Link className="lm-btn lm-btn--secondary lr-next" to={runPath(next)}>Next episode: <EpisodeTitle episode={next} /></Link>}
         {watched && <>
           <div className="lr-study">
             <Link to={'/visuals/' + e.atlas}>Atlas: {e.atlasTitle} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" /></Link>
@@ -230,6 +281,16 @@ function Watch({episode: e}: {episode: LabEpisode}) {
         </>}
       </div>
     </section>
+    {(prev || next) && <nav className="lr-episode-nav" aria-label="Episodes">
+      {prev && <Link className="lr-episode-link lr-episode-link--prev" to={runPath(prev)}>
+        <span className="lr-episode-dir"><FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" /> Previous</span>
+        <EpisodeTitle episode={prev} />
+      </Link>}
+      {next && <Link className="lr-episode-link lr-episode-link--next" to={runPath(next)}>
+        <span className="lr-episode-dir">Next <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" /></span>
+        <EpisodeTitle episode={next} />
+      </Link>}
+    </nav>}
   </main>;
 }
 

@@ -66,6 +66,17 @@ test('library cards soften Exam Pass art without a pass and leave free art sharp
   expect(locked).toBe(labRuns.filter(e => !isFree(e)).length);
 });
 
+test('episodes link to the previous and next episode below the lesson, not inside it', () => {
+  const mid = labRuns[1];
+  const html = render(mid.slug);
+  const nav = html.slice(html.indexOf('lr-episode-nav'));
+  expect(html.indexOf('lr-episode-nav')).toBeGreaterThan(html.indexOf('lr-notes'));
+  expect(nav).toContain('Previous');
+  expect(nav).toContain('/lab-run/' + labRuns[0].slug);
+  expect(nav).toContain('/lab-run/' + labRuns[2].slug);
+  expect(render(labRuns[0].slug)).not.toContain('lr-episode-link--prev');
+});
+
 test('Exam Pass videos are never shipped in public; free ones always are', () => {
   const assemble = readFileSync('scripts/assemble-lab-run.cjs', 'utf8');
   for (const e of labRuns) {
