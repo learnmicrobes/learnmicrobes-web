@@ -96,7 +96,7 @@ type UpNext = {episode: LabEpisode; locked: boolean};
 // done(true) also scrolls to the knowledge check.
 type Done = (scroll?: boolean) => void;
 
-function EnglishTrack({src, fail, selected = true}: {src: string; selected?: boolean; fail: (error: boolean) => void}) {
+function EnglishTrack({src, fail}: {src: string; fail: (error: boolean) => void}) {
   const ref = useRef<HTMLTrackElement>(null);
   // Track errors do not bubble to the video element. A cached failure may precede the effect.
   useEffect(() => {
@@ -107,7 +107,7 @@ function EnglishTrack({src, fail, selected = true}: {src: string; selected?: boo
     if (track.readyState === HTMLTrackElement.ERROR) unavailable();
     return () => track.removeEventListener('error', unavailable);
   }, [src, fail]);
-  return <track kind="captions" src={src} srcLang="en" label="English" default={selected} ref={ref} />;
+  return <track kind="captions" src={src} srcLang="en" label="English" default ref={ref} />;
 }
 
 // A track signed in the private bucket must never be cached by the site worker.
@@ -221,7 +221,7 @@ function Player({src, poster, done, upNext, renew, captions}: {src: string; capt
           if (event.target === event.currentTarget) setError(true);
         }}>
         {typeof captions === 'string'
-          ? <EnglishTrack src={captions} selected={false} fail={setCaptionError} />
+          ? <EnglishTrack src={captions} fail={setCaptionError} />
           : <PassCaptions key={captions.expires} {...captions} fail={setCaptionError} />}
       </video>
       {muted && !ended && <button type="button" className="lr-unmute" onClick={() => {
@@ -325,7 +325,7 @@ function Watch({episode: e}: {episode: LabEpisode}) {
     </section>
     <section className="lr-detail" aria-label="Episode">
       <div className="lr-player">
-        {isFree(e) ? <Player src={'/lab-run/' + e.slug + '.mp4'} captions={'/lab-run/' + e.slug + '.vtt'} poster={posterSrc(e)} done={done} upNext={upNext} /> : <PassPlayer key={user?.id} episode={e} done={done} pass={pass} upNext={upNext} />}
+        {isFree(e) ? <Player src={'/lab-run/' + e.slug + '.mp4?v=cc1'} captions={'/lab-run/' + e.slug + '.vtt'} poster={posterSrc(e)} done={done} upNext={upNext} /> : <PassPlayer key={user?.id} episode={e} done={done} pass={pass} upNext={upNext} />}
       </div>
       <div ref={why} className="lr-notes lm-panel">
         {watched && <p className="lr-complete" role="status"><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> Episode complete</p>}
