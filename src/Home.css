@@ -275,6 +275,52 @@ body.dark-mode .home-hero-media img { opacity: .64; }
   border-right: 1px solid var(--rule);
 }
 
+.home-task-tv {
+  position: relative;
+  background: var(--accent-wash);
+  image-rendering: pixelated;
+}
+
+.home-task-screen {
+  position: absolute;
+  right: 6%;
+  top: 12%;
+  width: 75%;
+  height: 76%;
+  box-sizing: border-box;
+  object-fit: cover;
+  border: 4px solid var(--dark-color);
+  border-right-width: 13px;
+  border-radius: 6px;
+  box-shadow: 0 3px 0 var(--rule-strong);
+}
+
+.home-task-tv::after {
+  content: '';
+  position: absolute;
+  top: 30%;
+  right: calc(6% + 4px);
+  width: 5px;
+  height: 5px;
+  background: var(--accent-color);
+  box-shadow: 0 9px 0 var(--secondary-color);
+}
+
+.home-task-maya {
+  position: absolute;
+  bottom: -9%;
+  left: 3%;
+  width: 37%;
+  height: auto;
+}
+
+.home-task-count {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
 .home-task-copy {
   overflow-wrap: anywhere;
   min-width: 0;

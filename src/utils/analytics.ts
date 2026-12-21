@@ -9,8 +9,11 @@ const sections = new Set([
   'obligate-anaerobe-roadmap','unknown-isolate-workup','special-pathogens','syndrome-diagnostic-path',
   'do-not-routine-culture','about','faq','mission'
 ]);
+// One fixed event per homepage shortcut keeps GA4 counts distinct without sending labels or URLs.
+const homeCards = ['practice', 'lab_run', 'ascp', 'atlas', 'learn', 'lab_tests'] as const;
+export type HomeCard = typeof homeCards[number];
 const events = new Set(`
-  page_view visit_cohort_started return_visit review_week_landing tool_opened practice_quick_start
+  page_view visit_cohort_started return_visit review_week_landing home_hero_lab_run practice_quick_start
   practice_start_click guide_opened roadmap_started flashcard_rated visual_card_opened
   atlas_check_opened atlas_check_answered atlas_practice_clicked certification_path_opened
   starter_first_answer starter_completed starter_registration_clicked starter_continue_clicked
@@ -21,6 +24,8 @@ const events = new Set(`
   pro_page_viewed pro_signin_clicked pro_free_cases_clicked exam_pass_offer_viewed
   exam_pass_checkout_opened study_plan_created
 `.trim().split(/\s+/));
+
+homeCards.forEach(card => events.add(`home_card_${card}`));
 
 export function analyticsSection(url: URL) {
   if (url.hash || Array.from(url.searchParams.keys()).some(k =>

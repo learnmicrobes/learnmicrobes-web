@@ -88,3 +88,12 @@ test('drop sensitive and unexpected event fields by default', () => {
   expect(safeParams('exam_pass_offer_viewed',{...raw,placement:'exam_results'})).toEqual({placement:'exam_results'});
   expect(safeParams('review_week_landing',{channel:'instagram',creative:'private'})).toEqual({channel:'instagram'});
 });
+
+test('homepage shortcuts have fixed, distinct events without a title or destination payload', () => {
+  const params = { tool_name: 'custom title', path: '/private' };
+  for (const event of ['home_hero_lab_run', 'home_card_lab_run', 'home_card_practice',
+    'home_card_ascp', 'home_card_atlas', 'home_card_learn', 'home_card_lab_tests']) {
+    expect(safeParams(event, params)).toEqual({});
+  }
+  expect(safeParams('home_card_other', params)).toBeNull();
+});

@@ -12,7 +12,7 @@ import {
 import FeedbackButton from './components/Privacy/FeedbackButton';
 import PrivacyControls from './components/Privacy/PrivacyControls';
 import { subscribePrivacy } from './utils/privacy';
-import { socialLanding, trackEvent, syncAnalytics } from './utils/analytics';
+import { type HomeCard, socialLanding, trackEvent, syncAnalytics } from './utils/analytics';
 import { buildAuthRedirectPath } from './utils/authRedirect';
 import { useAuth } from './context/AuthContext';
 import { learnIndex, visualIndex } from './data/contentIndex.generated';
@@ -45,46 +45,50 @@ const getDailyFeaturedBenchCard = () => {
 const HOME_SCREEN_HINT_KEY = 'learnmicrobes_home_screen_hint_dismissed_at';
 const HOME_SCREEN_HINT_QUIET_MS = 60 * 24 * 60 * 60 * 1000;
 
-// Ordered by how often this audience actually reaches for them: exam prep and
-// recall first, the unknown-isolate workup last — it is the deepest tool here
-// and the one students use least.
+// The hero opens an episode. The study tool opens the full catalog.
 type HomeTask = {
+  id: HomeCard;
   title: string;
   path: string;
-  /** Our own drawn artwork in public/home-tasks. */
   image: string;
 };
 
 const homeTasks: HomeTask[] = [
   {
+    id: 'practice',
     image: '/home-tasks/practice.webp',
     title: 'Practice by subject',
     path: '/practice'
   },
   {
+    id: 'lab_run',
+    image: '/lab-run/thumbs/escherichia-coli.webp',
+    title: 'Watch Lab Run',
+    path: '/lab-run'
+  },
+  {
+    id: 'ascp',
     image: '/home-tasks/ascp-prep.svg',
     title: 'Prepare for M(ASCP)',
     path: '/ascp-microbiology-review'
   },
   {
-    image: '/home-tasks/learn.webp',
-    title: 'Learn the fundamentals',
-    path: '/learn'
-  },
-  {
+    id: 'atlas',
     image: '/home-tasks/atlas.webp',
     title: 'Explore the Visual Atlas',
     path: '/visuals'
   },
   {
+    id: 'learn',
+    image: '/home-tasks/learn.webp',
+    title: 'Learn the fundamentals',
+    path: '/learn'
+  },
+  {
+    id: 'lab_tests',
     image: '/home-tasks/bench-tests.webp',
     title: 'Interpret a lab test',
     path: '/biochemical-tests'
-  },
-  {
-    image: '/home-tasks/unknown-isolate.webp',
-    title: 'Work through an unknown',
-    path: '/unknown-isolate-workup'
   }
 ];
 
@@ -673,7 +677,7 @@ export default function App() {
                 <Link
                   to={runPath(home.watch.episode)}
                   className="home-hero-watch"
-                  onClick={() => trackEvent('tool_opened', { location: 'home_hero_lab_run', tool_name: 'Lab Run' })}
+                  onClick={() => trackEvent('home_hero_lab_run')}
                 >
                   <span className="home-hero-watch-maya" aria-hidden="true">
                     <img src="/lab-run/maya.png" alt="" width="330" height="516" />
@@ -711,11 +715,19 @@ export default function App() {
                     key={task.path}
                     to={task.path}
                     className="home-task"
-                    onClick={() => trackEvent('tool_opened', { location: 'home_tool_card', tool_name: task.title, path: task.path })}
+                    onClick={() => trackEvent(`home_card_${task.id}`)}
                   >
-                    <img className="home-task-art" src={task.image} alt="" width={120} height={75} loading="lazy" decoding="async" />
+                    {task.id === 'lab_run' ? (
+                      <span className="home-task-art home-task-tv" aria-hidden="true">
+                        <img className="home-task-screen" src={task.image} alt="" loading="lazy" decoding="async" />
+                        <img className="home-task-maya" src="/lab-run/maya.png" alt="" />
+                      </span>
+                    ) : (
+                      <img className="home-task-art" src={task.image} alt="" width={120} height={75} loading="lazy" decoding="async" />
+                    )}
                     <span className="home-task-copy">
                       <strong>{task.title}</strong>
+                      {task.id === 'lab_run' && <span className="home-task-count">{labRuns.length} episodes</span>}
                     </span>
                   </Link>
                 ))}
@@ -847,10 +859,10 @@ export default function App() {
         )}
       </main>
 
-      {isHomeRoute && <PrivacyControls prompt />}
       <SiteFooter />
       <MobileBackButton />
       <FeedbackButton className="persistent-feedback-btn" />
+      {isHomeRoute && <PrivacyControls prompt />}
       {showDepthNudge && !isStarterQuiz && !isNudgeDismissed && !user && (
         <div className="depth-nudge" role="status" aria-live="polite">
           <div className="depth-nudge-inner">

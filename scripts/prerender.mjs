@@ -126,6 +126,9 @@ const renderRoute = async (browser, origin, route, shellScriptSrcs) => {
         }
       });
 
+      // Only show the prompt after React has read this visitor's saved choice and browser signals.
+      document.querySelector('.lm-privacy-banner')?.remove();
+
       return {
         pathname: window.location.pathname,
         notFound: Boolean(document.querySelector('.not-found-container, .learn-not-found')),
