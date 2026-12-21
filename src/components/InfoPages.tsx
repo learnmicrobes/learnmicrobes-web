@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PrivacyControls from './Privacy/PrivacyControls';
 import { SUPPORT_EMAIL } from '../config/contact';
 import { casePassEnabled, catalog, freeIds } from '../data/caseCatalog.generated';
 import { EXAM_PASS_PRICE } from '../config/examPass';
@@ -80,36 +81,40 @@ const infoPages: Record<InfoPageKey, {
   },
   privacy: {
     kicker: 'Privacy Policy',
-    title: 'A practical privacy summary',
-    intro: 'What Learn Microbes collects, why, and which services handle it. We do not sell your data.',
+    title: 'Your data and your choices',
+    intro: 'Learn Microbes uses account data to save your work and manage access. You can study with optional analytics off.',
     sections: [
       {
-        title: 'Account data',
-        body: 'When you sign in, we store your email address, profile, bookmarks, Learn progress, and quiz attempts so your study activity follows your account. We also record when you start a mock exam, so each account gets its one free attempt. On the quiz leaderboard, which only signed-in learners can see, you appear under a display name only if you choose one; otherwise you are shown as "Learner" and your rank.'
+        title: 'What follows your account',
+        body: 'Supabase handles sign-in, including email, password recovery and optional Google sign-in. Your profile, bookmarks, Learn progress, quiz results and mock exam starts are linked to your account. Profile details such as country and study goals are optional. The signed-in leaderboard shows study scores and rank. Choose a display name that does not identify you.'
       },
       {
-        title: 'Authentication',
-        body: 'Accounts are handled by Supabase. Google sign-in is available, and password resets are sent to the email address on your account.'
+        title: 'What stays on this browser',
+        body: 'This site uses browser storage for sign-in, preferences, guest limits, study plans, answers, unfinished exams and video progress. Guest work is tied to a tab. Remember me keeps your sign-in across visits. Sign out on a shared device. Local progress can remain after sign-out. Clearing site data removes local work and settings, including any unfinished exam, but does not reset a used free attempt.'
       },
       {
-        title: 'Analytics',
-        body: 'We use Google Analytics to see which pages and tools are used, such as page views, quizzes started, and visual cards opened. Google Analytics uses cookies and records your device, browser, approximate location, and how you reached the site. We do not send your name or email address to Google Analytics.'
+        title: 'Optional Google Analytics',
+        body: 'If you allow analytics, Google can set cookies and receive general page sections, study actions, return visits and a social channel. Google may also process browser and device information and approximate location. We exclude account, sign-in, recovery, search and checkout-return pages from site analytics. You can turn analytics off here. This stops future site tracking and clears accessible Analytics cookies and visit counters. It does not erase reports already collected.'
       },
       {
-        title: 'Stored in your browser',
-        body: 'Your sign-in session and study settings, such as streaks and missed questions, are saved in your browser, and the site caches its own files so it loads faster and works offline. Clearing your browser data removes them.'
+        title: 'Email choices',
+        body: 'Notify me requests one email when the app launches. The update list and the news preference in your profile are separate. A Pro interest form may also collect feature preferences and an optional note. To stop profile news, turn it off in Account settings and save. Contact us to leave any or all lists, even without an account.'
       },
       {
-        title: 'Exam Pass purchases',
-        body: 'If you buy an Exam Pass, Stripe and Link collect your payment details and email address at checkout. Learn Microbes never sees your card number. Stripe tells us that a payment went through, and we store a record of it with your account: the payment reference, the amount and currency, and when your pass starts and ends. We keep these records for accounting and refunds. If you delete your account, the record stays but is no longer linked to you.'
+        title: 'Purchases and refunds',
+        body: 'Stripe handles checkout and may offer Link. We send a temporary checkout reference. We keep payment references, amount, currency, dates and status for access, refunds, disputes and accounting. We do not store card numbers. Account deletion removes the link to your Learn Microbes account. Payment records and receipts may still be identifiable through the payment provider.'
       },
       {
-        title: 'Other services',
-        body: 'The site is hosted on GitHub Pages, account data is stored with Supabase, and fonts load from Google Fonts. Stripe handles Exam Pass payments. Each of these services has its own privacy policy.'
+        title: 'Hosting and feedback',
+        body: 'GitHub Pages hosts the site. We use Supabase for account services, saved records and private videos. Google Fonts and cdnjs supply fonts and icons. These services can receive connection information such as your IP address. External forms, including Google Forms, receive information you submit. Keep patient details, records and other confidential information out of searches, notes, feedback and email.'
       },
       {
-        title: 'Feedback, contact, and deletion',
-        body: `If you send feedback or email Learn Microbes, we use what you share to respond and improve the site. To get a copy of your account data or have it deleted, email ${SUPPORT_EMAIL}.`
+        title: 'Retention and deletion',
+        body: 'Account records remain while you use your account. When a verified deletion request is completed, we remove account-linked study records and mailing list entries for the verified address. Let us know about other addresses you used. Backup copies may persist until they rotate out. Accounting, dispute and refund records may need to be retained separately. Local browser data must be cleared on each device.'
+      },
+      {
+        title: 'Privacy requests',
+        body: 'For a copy, correction, deletion or email opt-out, contact ' + SUPPORT_EMAIL + ' from the address you used. We may ask you to verify ownership. Never send passwords or payment details.'
       }
     ]
   },
@@ -249,18 +254,23 @@ export default function InfoPage({ page }: InfoPageProps) {
   }
 
   return (
-    <div className="about-container info-page">
+    <div className={page === 'privacy' ? 'about-container info-page lm-privacy-page' : 'about-container info-page'}>
       <div className="about-header-card">
         <div className="about-subtitle">{content.kicker}</div>
         <h1 className="about-title">{content.title}</h1>
         <p className="about-description">{content.intro}</p>
       </div>
 
+      {page === 'privacy' && <PrivacyControls />}
       <div className="about-statement-card">
         {content.sections.map((section) => (
           <div className="about-statement" key={section.title}>
             <h2>{section.title}</h2>
-            <p>{section.body}</p>
+            <p>
+              {section.body}
+              {page === 'privacy' && section.title === 'Privacy requests' &&
+                <a href={'mailto:' + SUPPORT_EMAIL + '?subject=Privacy%20request'}>Email a privacy request</a>}
+            </p>
           </div>
         ))}
       </div>

@@ -9,6 +9,8 @@ const reviewPaths = [
   '/practice',
   '/study-quiz',
   '/mock-exam',
+  '/daily',
+  '/study-plan',
   '/ascp-microbiology-review',
   '/case-study-simulator',
   '/flashcards',
@@ -52,7 +54,11 @@ export const routeAliases: Record<string, string> = {
 };
 
 /** The real route an alias stands for, or the pathname unchanged. */
-export const resolveRouteAlias = (pathname: string) => routeAliases[pathname] ?? pathname;
+const stripTrailingSlashes = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
+export const resolveRouteAlias = (pathname: string) => {
+  const path = stripTrailingSlashes(pathname);
+  return routeAliases[path] ?? path;
+};
 
 const matchesPath = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
@@ -84,12 +90,13 @@ const isAccountPath = (pathname: string) => ['/account', '/login', '/register', 
 // GitHub Pages answers /lab-run with /lab-run/ because public/lab-run is a
 // folder, so a trailing slash is ignored here.
 export const isTabRoot = (pathname: string) => {
-  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  const path = resolveRouteAlias(pathname);
   return ['/', '/learn', '/visuals', '/practice', '/lab-run', '/search'].includes(path) || isAccountPath(path);
 };
 
 /** Where "Back" goes when there is no in-app history to return to. */
-export const getParentPath = (pathname: string) => {
+export const getParentPath = (rawPath: string) => {
+  const pathname = resolveRouteAlias(rawPath);
   if (matchesPath(pathname, '/lab-run')) return '/lab-run';
   if (matchesPath(pathname, '/learn')) return '/learn';
   if (matchesPath(pathname, '/visuals')) return '/visuals';
@@ -128,6 +135,8 @@ export const getInitials = (name: string) => {
 // The Learn menu, grouped the same way the live site groups it: methods first,
 // then the organism groups, then the diagnostics and review topics. Each entry
 // jumps to its section of /learn.
+export const learnOverview = { label: 'All Learn topics', path: '/learn' };
+
 export const learnGroups: Array<{ label: string; categories: string[] }> = [
   {
     label: 'Foundations & Methods',

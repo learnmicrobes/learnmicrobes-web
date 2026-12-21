@@ -1,7 +1,7 @@
 import MembershipPreview, { casePassEnabled } from './MembershipPreview';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CONSENT_TEXT } from '../EmailCapture/EmailCaptureForm';
+import { SUPPORT_EMAIL } from '../../config/contact';
 import { supabase } from '../../lib/supabaseClient';
 import { EXAM_PASS_ON_SALE } from '../../config/examPass';
 import { trackEvent } from '../../utils/analytics';
@@ -94,6 +94,7 @@ function InterestPreview() {
     const { error } = await supabase.from('pro_waitlist').insert({
       email: address,
       interests,
+      consent_text_version: 'feature-interest-2026-12-20',
       note: note.trim() ? note.trim().slice(0, NOTE_LIMIT) : null
     });
 
@@ -104,7 +105,6 @@ function InterestPreview() {
     }
 
     // Counts only, never the address or what anyone typed.
-    trackEvent('pro_waitlist_submitted', { interest_count: interests.length, has_note: Boolean(note.trim()) });
     setStatus('done');
     setMessage('Thanks. Your answers help decide what gets built.');
     setEmail('');
@@ -169,7 +169,9 @@ function InterestPreview() {
             disabled={status === 'sending'}
             aria-describedby="pro-consent"
           />
-          <p className="pro-consent" id="pro-consent">{CONSENT_TEXT}</p>
+          <p className="pro-consent" id="pro-consent">
+            Email me about these features if they launch. <a href={'mailto:' + SUPPORT_EMAIL + '?subject=Unsubscribe'}>Email to unsubscribe</a>
+          </p>
 
           <fieldset className="pro-interests">
             <legend>Which of these would you use?</legend>
@@ -186,7 +188,7 @@ function InterestPreview() {
             ))}
           </fieldset>
 
-          <label className="pro-field-label" htmlFor="pro-note">What would you want most?</label>
+          <label className="pro-field-label" htmlFor="pro-note">What would you want most? Leave out patient information.</label>
           <textarea
             id="pro-note"
             value={note}

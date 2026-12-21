@@ -1,13 +1,9 @@
-.lm-membership {width:min(100%,680px);margin:auto;text-align:left;color:var(--ink)}
-.lm-membership section,.case-offer {padding:clamp(1rem,4vw,2rem);background:var(--surface);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--notebook-card-shadow);margin:1rem 0}
-.lm-membership h1,.case-offer h1 {font-size:clamp(1.55rem,4vw,2.15rem);line-height:1.15;margin:.7rem 0}
-.lm-membership p,.case-offer p {line-height:1.55;color:var(--ink-muted)}
-.lm-membership table {width:100%;border-collapse:collapse;margin:1rem 0;font-size:clamp(.78rem,2vw,1rem)}
-.lm-membership th,.lm-membership td {padding:.85rem .25rem;border-bottom:1px solid var(--rule)}
-.lm-membership tr>*:last-child {color:var(--accent-strong);font-weight:700;background:var(--surface-sunken)}
-.lm-membership tr>*:not(:first-child){text-align:center}
-.lm-membership small,.case-offer small {display:block;color:var(--ink-muted);line-height:1.5}
-.lm-membership .membership-cta,.case-offer .membership-cta {display:block;text-align:center;margin:1rem 0;background:var(--accent-fill);color:var(--accent-fill-ink);padding:.95rem .65rem;border:0;border-radius:11px;width:100%;box-sizing:border-box;cursor:pointer;font:inherit;font-weight:650;text-decoration:none}
+/* The case preview also uses this sheet. Keep its controls independent. */
+.case-offer {padding:clamp(1rem,4vw,2rem);background:var(--surface);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--notebook-card-shadow);margin:1rem 0}
+.case-offer h1 {font-size:clamp(1.55rem,4vw,2.15rem);line-height:1.15;margin:.7rem 0}
+.case-offer p {line-height:1.55;color:var(--ink-muted)}
+.case-offer small {display:block;color:var(--ink-muted);line-height:1.5}
+.case-offer .membership-cta {display:block;text-align:center;margin:1rem 0;background:var(--accent-fill);color:var(--accent-fill-ink);padding:.95rem .65rem;border:0;border-radius:11px;width:100%;box-sizing:border-box;cursor:pointer;font:inherit;font-weight:650;text-decoration:none}
 .membership-reset {background:transparent;border:0;font:inherit;cursor:pointer;color:var(--accent-strong);padding:.75rem 0;text-decoration:underline}
 .case-offer {max-width:650px;margin:1rem auto}
 .case-offer .case-kicker {display:block;margin-top:1.2rem}
@@ -16,84 +12,262 @@
 .case-access a {font-weight:650}
 .case-action small svg {margin-right:.3rem}
 .case-library .pilot-switch button {padding:.5rem .25rem}
-.case-access a,.lm-membership > a {color:var(--accent-strong);font-weight:650;text-underline-offset:3px}
+.case-access a {color:var(--accent-strong);font-weight:650;text-underline-offset:3px}
 @media(max-width:640px){
   .case-library .case-access,.case-library .pilot-switch {width:auto;margin-inline:1rem}
   .case-library .case-access {gap:.6rem}
   .case-library .case-access strong {font-size:.85rem}
   .case-library .case-access a {font-size:.85rem}
-  .lm-membership > a {margin-left:1rem}
-  .case-offer,.lm-membership section {margin-inline:.75rem}
-  .lm-membership table {font-size:.84rem}
+  .case-offer {margin-inline:.75rem}
 }
 
-.lm-membership .membership-selection,
-.lm-membership .membership-terms {
-  display: grid;
-  gap: .3rem;
-  padding: 1rem;
-  border-radius: 10px;
-  line-height: 1.45;
-  background: var(--accent-wash);
-  color: var(--accent-strong);
-}
-.lm-membership .membership-selection {
-  background: var(--surface-sunken);
+.lm-membership {
+  width: min(100%, 660px);
+  margin: 0 auto;
   color: var(--ink);
+  text-align: left;
+  font-size: var(--text-md);
+  line-height: 1.5;
 }
-.lm-membership .membership-selection > span:last-child,
-.lm-membership .membership-terms span { font-size: var(--text-sm); }
-.lm-membership .membership-terms strong { font-size: var(--text-lg); }
-.lm-membership .membership-free {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: .8rem;
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--rule);
-}
-.lm-membership section a:not(.membership-cta) {
+.lm-membership.membership-offer { width: min(100%, 1040px); }
+.lm-membership a:not(.membership-cta), .lm-membership .membership-reset {
   color: var(--accent-strong);
   font-weight: 600;
   text-underline-offset: 3px;
 }
-.lm-membership .membership-cta { white-space: normal; overflow-wrap: anywhere; }
-.lm-membership th:first-child { text-align: left; }
-.lm-membership section { overflow-wrap: anywhere; }
-.lm-membership td { overflow-wrap: normal; }
-@media (max-width: 350px) {
-  .lm-membership section { padding-inline: .65rem; margin-inline: .4rem; }
-  .lm-membership th, .lm-membership td { padding-inline: .15rem; }
+.lm-membership > a, .lm-membership > .membership-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
 }
-/* Price box: centered, price is the main idea, one small-text size below it. */
-.lm-membership .membership-terms {
-  justify-items: center;
+.lm-membership .membership-panel {
+  margin: .5rem 0 1.5rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow-sm);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.lm-membership .membership-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+  grid-template-areas: "intro order" "comparison order";
+  gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+}
+.lm-membership .membership-intro { grid-area: intro; }
+.lm-membership h1 {
+  color: var(--ink);
+  font-size: clamp(var(--text-xl), 3.2vw, var(--text-2xl));
+  letter-spacing: -.025em;
+  line-height: 1.15;
+  margin: .45rem 0 0;
+  text-wrap: balance;
+}
+.lm-membership p {
+  margin: .65rem 0 0;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.lm-membership .membership-intro strong { color: var(--ink); font-weight: 600; }
+.lm-membership .membership-selection {
+  display: flex;
+  gap: .9rem;
+  align-items: center;
+  margin-top: .8rem;
+}
+.lm-membership .membership-selection img {
+  flex: none;
+  width: 26%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+.lm-membership .membership-selection h1 { margin: 0; font-size: var(--text-xl); }
+.lm-membership .membership-selection em { display: block; margin-top: .25rem; color: var(--ink-muted); }
+
+.lm-membership .membership-order {
+  grid-area: order;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  align-items: center;
   text-align: center;
-  gap: .4rem;
-  padding: 1.4rem 1rem 1.2rem;
+  background: var(--accent-wash);
+  padding: clamp(1.1rem, 2.5vw, 1.8rem) clamp(.8rem, 2vw, 1.6rem);
+  border-radius: var(--radius-lg);
 }
-.lm-membership .membership-terms strong { font-size: clamp(1.35rem, 3.5vw, 1.6rem); line-height: 1.3; }
-.lm-membership .membership-terms .founding-circled { font-size: inherit; }
-.lm-membership .membership-terms .founding-note { margin: 0; color: var(--ink-muted); }
-.lm-membership .membership-terms > span { font-size: var(--text-sm); color: var(--ink-muted); }
-/* Everything under the buy button sits on the same center line and text size. */
-.lm-membership .membership-cta + p,
-.lm-membership .membership-cta ~ small,
-.lm-membership .membership-terms ~ small,
-.lm-membership .membership-reset {
-  display: block;
-  margin: .6rem auto 0;
-  text-align: center;
-  font-size: var(--text-sm);
+.lm-membership .membership-terms { display: grid; justify-items: center; gap: .45rem; }
+.lm-membership .membership-terms strong {
+  font-size: var(--text-lg);
+  color: var(--ink);
+  line-height: 1.25;
+  font-weight: 600;
 }
-/* In the centered price box the circle carries the pencil look; the arrow would float. */
+.lm-membership .membership-price {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.lm-membership .membership-daily {
+  font-size: var(--text-md);
+  color: var(--accent-strong);
+  font-weight: 600;
+}
 .lm-membership .membership-terms .founding-arrow { display: none; }
-/* Whole card on one center line: kicker, heading, intro, and the bottom links. */
-.lm-membership section > .lm-kicker,
-.lm-membership section > h1,
-.lm-membership section > p { text-align: center; }
-.lm-membership section > h1 { margin: .5rem auto .6rem; max-width: 20ch; }
-.lm-membership section > p { max-width: 36rem; margin-inline: auto; }
-.lm-membership table + p { font-size: var(--text-sm); margin: 0 auto 1rem; }
-.lm-membership .membership-free { justify-content: center; gap: .6rem 2rem; }
+.lm-membership .founding-note, .lm-membership .membership-start {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-wrap: balance;
+}
+.lm-membership .founding-note { margin: 0; }
+.lm-membership .membership-cta {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: .9rem .6rem;
+  margin: 1rem 0 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--accent-fill-ink);
+  background: var(--accent-fill);
+  text-decoration: none;
+  text-align: center;
+  box-sizing: border-box;
+  cursor: pointer;
+  white-space: normal;
+}
+.lm-membership .membership-cta:hover { background: var(--accent-fill-hover); }
+.lm-membership .membership-cta:disabled { cursor: wait; opacity: .75; }
+.lm-membership a:focus-visible, .lm-membership button:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+.lm-membership .membership-order .membership-reset { padding: .6rem 0 0; }
+.lm-membership .membership-order p { text-wrap: balance; }
+
+.lm-membership .membership-comparison { grid-area: comparison; }
+.lm-membership table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+  table-layout: fixed;
+  color: var(--ink);
+}
+.lm-membership th, .lm-membership td {
+  padding: .7rem .25rem;
+  border-bottom: 1px solid var(--rule);
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: normal;
+}
+.lm-membership th:first-child { width: 39%; text-align: left; padding-left: 0; }
+.lm-membership th:nth-child(2) { width: 23%; }
+.lm-membership tr > :last-child {
+  color: var(--accent-strong);
+  background: var(--accent-wash);
+  font-weight: 700;
+}
+.lm-membership thead th:last-child { border-radius: var(--radius-md) var(--radius-md) 0 0; }
+.lm-membership .membership-samples { padding: 0; margin: 0 0 1rem; }
+.lm-membership .membership-samples h2 {
+  margin: 0 0 .75rem;
+  font-size: var(--text-lg);
+  color: var(--ink);
+}
+.lm-membership .membership-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .8rem;
+}
+.lm-membership .membership-links a {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  min-height: 84px;
+  padding-right: .6rem;
+  line-height: 1.35;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  border: 1px solid var(--rule);
+  background: var(--surface-card);
+  overflow: hidden;
+  text-decoration: none;
+}
+.lm-membership .membership-links a:hover { border-color: var(--accent); }
+.lm-membership .membership-links img {
+  width: 30%;
+  max-width: 100px;
+  align-self: stretch;
+  object-fit: cover;
+  flex: none;
+}
+.lm-membership .membership-links small {
+  display: block;
+  margin-top: .15rem;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.lm-membership .membership-status { text-align: center; }
+.lm-membership .membership-status > strong { display: block; margin-top: 1rem; }
+.lm-membership .membership-free {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem 1.5rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+@media (max-width: 900px) {
+  /* The pass has its own contextual back link. Keep the comparison unobstructed. */
+  body:has(.lm-membership) .lm-back-fab { display: none; }
+  .lm-membership.membership-offer { max-width: 660px; }
+  .lm-membership .membership-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "order" "comparison";
+    gap: 1rem;
+  }
+  .lm-membership .membership-links { grid-template-columns: minmax(0, 1fr); }
+  .lm-membership .membership-links a { min-height: 76px; }
+  .lm-membership .membership-links img { height: 76px; }
+}
+@media (max-width: 620px) {
+  .lm-membership { box-sizing: border-box; padding-inline: .75rem; }
+  .lm-membership .membership-panel { margin-top: 0; }
+  .lm-membership .membership-selection h1 { font-size: var(--text-lg); }
+}
+@media (max-width: 350px) {
+  .lm-membership { padding-inline: .5rem; }
+  .lm-membership .membership-panel { padding-inline: .7rem; }
+  .lm-membership th, .lm-membership td { padding-inline: .1rem; }
+}
+
+/* Keep the free and paid values side by side even at large text sizes. */
+.lm-membership .membership-comparison { container: pass-comparison / inline-size; }
+@container pass-comparison (max-width: 16rem) {
+  .lm-membership tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: stretch;
+  }
+  .lm-membership th, .lm-membership td {
+    width: auto;
+    padding: .3rem .1rem;
+    overflow-wrap: anywhere;
+  }
+  .lm-membership tr > th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    border-bottom: 0;
+  }
+  .lm-membership tr > th:nth-child(2) { width: auto; }
+}

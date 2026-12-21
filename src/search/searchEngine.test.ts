@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
+import { quickSearch } from './useSiteSearch';
 import { buildSearchDocs } from './searchDocs';
 import { createSearchIndex, runSearch } from './searchEngine';
 import { editDistanceWithin, normalizeText, stemWord } from './textProcessing';
@@ -72,6 +73,36 @@ describe('site search ranking', () => {
     const response = runSearch(index, 'catalase xyzzyq', { typing: false });
     expect(response.hits.length).toBeGreaterThan(0);
     expect(response.droppedWords).toEqual(['xyzzyq']);
+  });
+
+  it('routes page names and aliases to the same first result on both search surfaces', () => {
+    const paths = {
+      'Exam Pass': '/pro', 'exam-pass': '/pro', pricing: '/pro', refunds: '/refund-policy',
+      '  ReFuNd ': '/refund-policy', 'request a refund': '/refund-policy',
+      account: '/account', 'your bench': '/account', 'quiz history': '/account',
+      'daily question': '/daily', 'Question of the day': '/daily',
+      'study plan': '/study-plan', 'exam countdown': '/study-plan',
+      'reset password': '/login', 'create account': '/register', 'contact support': '/faq',
+      'privacy policy': '/privacy', 'Lab Run': '/lab-run', 'mock exam': '/mock-exam'
+    };
+    for (const [query, path] of Object.entries(paths)) {
+      expect(quickSearch(index, query).docs[0].path).toBe(path);
+      expect(runSearch(index, query, { typing: false }).hits[0].doc.path).toBe(path);
+    }
+  });
+
+  it('keeps site destinations separate from study material and includes them in browsing', () => {
+    const site = index.docs.filter(doc => doc.kind === 'site');
+    expect(new Set(site.map(doc => doc.path)).size).toBe(site.length);
+    for (const doc of site) {
+      for (const name of [doc.title, ...doc.aliases]) {
+        expect(runSearch(index, name).hits.map(hit => hit.doc.path)).toEqual([doc.path]);
+      }
+    }
+    const filtered = runSearch(index, 'refund', { kind: 'learn' });
+    expect(filtered.hits).toHaveLength(0);
+    expect(filtered.counts.site).toBe(1);
+    expect(quickSearch(index, '').docs.map(doc => doc.path)).toContain('/pro');
   });
 
   it('counts results per kind for the filter row', () => {

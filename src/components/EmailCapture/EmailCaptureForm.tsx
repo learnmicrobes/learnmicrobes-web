@@ -1,6 +1,6 @@
 import React, { useId, useState } from 'react';
+import { SUPPORT_EMAIL } from '../../config/contact';
 import { supabase } from '../../lib/supabaseClient';
-import { trackEvent } from '../../utils/analytics';
 import './EmailCaptureForm.css';
 
 export type EmailSignupSource =
@@ -76,7 +76,6 @@ const EmailCaptureForm: React.FC<EmailCaptureFormProps> = ({
       return;
     }
 
-    trackEvent('email_signup_submitted', { source });
     setStatus('done');
     setMessage('You are on the list. Thanks for helping shape what gets built next.');
     setEmail('');
@@ -101,7 +100,7 @@ const EmailCaptureForm: React.FC<EmailCaptureFormProps> = ({
           {status === 'sending' ? 'Sending...' : buttonLabel}
         </button>
       </div>
-      <p className="email-capture-consent" id={`${fieldId}-consent`}>{CONSENT_TEXT}</p>
+      <p className="email-capture-consent" id={`${fieldId}-consent`}>{CONSENT_TEXT} <a href={'mailto:' + SUPPORT_EMAIL + '?subject=Unsubscribe'}>Email to unsubscribe</a></p>
       {message && (
         <p
           className={`email-capture-status ${status === 'error' ? 'error' : 'done'}`}

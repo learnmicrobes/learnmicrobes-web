@@ -36,6 +36,7 @@ const KIND_PRIOR: Record<SearchKind, number> = {
   visual: 1,
   test: 1,
   guide: 0.9,
+  site: 1,
   tool: 0.95
 };
 
@@ -393,7 +394,12 @@ export const runSearch = (index: SearchIndex, rawQuery: string, options: SearchO
   const effectiveQuery = normalizeText(searchedWords.join(' '));
   const queryKey = answerKey(effectiveQuery);
 
-  const scored = candidates.map((docIndex) => {
+  // A complete page name or shortcut is an unambiguous navigation request.
+  // Resolve it before filtering so changing the selected kind keeps counts stable.
+  const normalized = normalizeText(rawQuery);
+  const direct = candidates.find(i => index.docs[i].kind === 'site' &&
+    (index.meta[i].titleNorm === normalized || index.meta[i].aliasNorms.includes(normalized)));
+  const scored = (direct === undefined ? candidates : [direct]).map((docIndex) => {
     const doc = index.docs[docIndex];
     const meta = index.meta[docIndex];
     let score = slotScores.reduce((sum, scores) => sum + (scores.get(docIndex) ?? 0), 0);

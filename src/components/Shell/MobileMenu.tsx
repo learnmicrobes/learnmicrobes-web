@@ -1,5 +1,5 @@
 import { MicrobeAvatar } from '../MicrobeAvatar';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -14,19 +14,23 @@ import {
   faRightFromBracket,
   faSun,
   faToolbox,
-  faUser
+  faUser,
+  faXmark
 } from '@fortawesome/free-solid-svg-icons';
 import { getCategoryDisplayName, slugify } from '../../data/learnCategories';
 import { subjectStainClass } from '../../data/subjectStains';
 import {
   getNavSection,
   learnGroups,
+  learnOverview,
+  resolveRouteAlias,
   type ToolGroup
 } from './navigation';
 import './Shell.css';
 
 type MobileMenuProps = {
   isOpen: boolean;
+  triggerRef: React.RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   isDarkMode: boolean;
   onToggleTheme: () => void;
@@ -38,7 +42,7 @@ type MobileMenuProps = {
 
 /**
  * Phone menu. It keeps the shape the live site's menu has — Home, Learn,
- * Atlas, Tools, Review, Search, with Learn and Tools opening in place —
+ * Atlas, Tools, Review, Lab Run, Search, with Learn and Tools opening in place —
  * so someone who has been using the site does not have to relearn it. Labels
  * follow the desktop header, so a section is called the same thing on both. The
  * theme toggle and the account sit below the divider, because in the 1.0
@@ -46,6 +50,7 @@ type MobileMenuProps = {
  */
 export default function MobileMenu({
   isOpen,
+  triggerRef,
   onClose,
   isDarkMode,
   onToggleTheme,
@@ -54,7 +59,8 @@ export default function MobileMenu({
   displayName,
   onSignOut
 }: MobileMenuProps) {
-  const { pathname } = useLocation();
+  const pathname = resolveRouteAlias(useLocation().pathname);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const [isLearnOpen, setIsLearnOpen] = useState(false);
   const [isToolsOpen, setIsToolsOpen] = useState(false);
 
@@ -65,16 +71,38 @@ export default function MobileMenu({
       return undefined;
     }
 
+    const sheet = sheetRef.current;
+    const trigger = triggerRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    sheet?.querySelector<HTMLElement>('.lm-sheet-close')?.focus({ preventScroll: true });
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         onClose();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const controls = sheet?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled)');
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
-
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (document.activeElement === document.body || sheet?.contains(document.activeElement)) {
+        trigger?.focus({ preventScroll: true });
+      }
+    };
+  }, [isOpen, onClose, triggerRef]);
 
   if (!isOpen) {
     return null;
@@ -85,7 +113,10 @@ export default function MobileMenu({
   return (
     <>
       <div className="lm-sheet-scrim" onClick={onClose} aria-hidden="true" />
-      <div className="lm-sheet" role="dialog" aria-label="Menu">
+      <div className="lm-sheet" role="dialog" aria-modal="true" aria-label="Menu" ref={sheetRef}>
+        <button type="button" className="lm-sheet-close" onClick={onClose} aria-label="Close menu">
+          <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+        </button>
         <Link to="/" className={`lm-sheet-row ${section === 'home' ? 'active' : ''}`} onClick={onClose}>
           <FontAwesomeIcon icon={faHouse} aria-hidden="true" />
           Home
@@ -108,6 +139,9 @@ export default function MobileMenu({
 
         {isLearnOpen && (
           <div className="lm-sheet-sub">
+            <Link className="lm-sheet-sub-link" to={learnOverview.path} onClick={onClose}>
+              {learnOverview.label}
+            </Link>
             {learnGroups.map((group) => (
               <div className="lm-sheet-sub-group" key={group.label}>
                 <span className="lm-sheet-sub-label">{group.label}</span>

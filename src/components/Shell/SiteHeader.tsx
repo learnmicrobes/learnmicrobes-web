@@ -1,5 +1,5 @@
 import { MicrobeAvatar } from '../MicrobeAvatar';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -19,6 +19,8 @@ import {
   getDisplayName,
   getNavSection,
   learnGroups,
+  learnOverview,
+  resolveRouteAlias,
   type ToolGroup
 } from './navigation';
 import './Shell.css';
@@ -33,6 +35,7 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const [signOutError, setSignOutError] = useState('');
   const [isToolsOpen, setIsToolsOpen] = useState(false);
   const [isLearnOpen, setIsLearnOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
@@ -40,7 +43,10 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
   const toolsRef = useRef<HTMLDivElement | null>(null);
   const learnRef = useRef<HTMLDivElement | null>(null);
   const accountRef = useRef<HTMLDivElement | null>(null);
-  const { pathname, hash } = location;
+  const pathname = resolveRouteAlias(location.pathname);
+  const { hash } = location;
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const closeSheet = useCallback(() => setIsMenuOpen(false), []);
 
   useEffect(() => {
     setIsToolsOpen(false);
@@ -50,11 +56,27 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
   }, [pathname, hash]);
 
   useEffect(() => {
+    if (!isMenuOpen && !isLearnOpen && !isToolsOpen && !isAccountOpen) return;
+    // The menu layout can change with the text size even at a fixed viewport.
+    const burger = burgerRef.current;
+    if (!burger || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if ((burger.offsetWidth > 0) === isMenuOpen) return;
+      setIsMenuOpen(false);
+      setIsLearnOpen(false);
+      setIsToolsOpen(false);
+      setIsAccountOpen(false);
+    });
+    observer.observe(burger);
+    return () => observer.disconnect();
+  }, [isMenuOpen, isLearnOpen, isToolsOpen, isAccountOpen]);
+
+  useEffect(() => {
     if (!isToolsOpen && !isLearnOpen && !isAccountOpen) {
       return undefined;
     }
 
-    const handlePointerDown = (event: MouseEvent) => {
+    const handleOutside = (event: MouseEvent | FocusEvent) => {
       const target = event.target;
 
       if (!(target instanceof Node)) {
@@ -75,18 +97,39 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      const menu = (isLearnOpen ? learnRef : isToolsOpen ? toolsRef : accountRef).current;
       if (event.key === 'Escape') {
+        event.preventDefault();
+        menu?.querySelector<HTMLButtonElement>('button[aria-expanded]')?.focus({ preventScroll: true });
         setIsToolsOpen(false);
         setIsLearnOpen(false);
         setIsAccountOpen(false);
+        return;
       }
+
+      if (!menu?.contains(document.activeElement)) return;
+      const items = Array.from(menu.querySelectorAll<HTMLElement>('[role=menuitem]'));
+      if (!items.length) return;
+      const at = items.findIndex(item => item === document.activeElement);
+      let next: number;
+      switch (event.key) {
+        case 'ArrowDown': next = (at + 1) % items.length; break;
+        case 'ArrowUp': next = at <= 0 ? items.length - 1 : at - 1; break;
+        case 'Home': next = 0; break;
+        case 'End': next = items.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      items[next].focus();
     };
 
-    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('focusin', handleOutside);
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('focusin', handleOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isToolsOpen, isLearnOpen, isAccountOpen]);
@@ -98,7 +141,11 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
 
   const handleSignOut = async () => {
     setIsAccountOpen(false);
-    await signOut();
+    const { error } = await signOut();
+    if (error) {
+      setSignOutError(error.message);
+      return;
+    }
     navigate('/');
   };
 
@@ -144,6 +191,8 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
             </button>
             {isLearnOpen && (
               <div className="lm-menu lm-menu--mega" role="menu" aria-label="Learn menu">
+                <Link className="lm-learn-overview" role="menuitem" to={learnOverview.path}
+                  onClick={() => setIsLearnOpen(false)}>{learnOverview.label}</Link>
                 {learnGroups.map((group) => (
                   <div className="lm-menu-group" key={group.label}>
                     <span className="lm-menu-label">{group.label}</span>
@@ -200,6 +249,7 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
                       <Link
                         key={item.path}
                         to={item.path}
+                        onClick={() => setIsToolsOpen(false)}
                         role="menuitem"
                         className={pathname === item.path ? 'active' : ''}
                       >
@@ -282,6 +332,7 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
           <button
             type="button"
             className="lm-icon-btn lm-burger"
+            ref={burgerRef}
             onClick={() => {
               closeMenus();
               setIsMenuOpen((open) => !open);
@@ -296,7 +347,8 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
 
       <MobileMenu
         isOpen={isMenuOpen}
-        onClose={() => setIsMenuOpen(false)}
+        triggerRef={burgerRef}
+        onClose={closeSheet}
         isDarkMode={isDarkMode}
         onToggleTheme={onToggleTheme}
         toolGroups={toolGroups}
@@ -304,6 +356,7 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
         displayName={displayName}
         onSignOut={handleSignOut}
       />
+      {signOutError && <p role="alert">{signOutError}</p>}
     </header>
   );
 }

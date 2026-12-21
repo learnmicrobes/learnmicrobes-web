@@ -46,7 +46,7 @@ export type LabEpisode = EpisodeBase & {
 const allRuns: LabEpisode[] = [
   {
     atlas: 'optochin-test', atlasTitle: 'Optochin test',
-    released: true, access: 'free', season: 1, slug: 'sputum', number: '01', topic: 'Specimen collection', position: 1, name: 'Sputum culture', duration: '1:40',
+    released: true, access: 'free', season: 1, thumb: true, poster: true, slug: 'sputum', number: '01', topic: 'Specimen collection', position: 1, name: 'Sputum culture', duration: '1:40',
     hook: 'Maya’s first case: a rejected sputum',
     question: 'Why would the lab reject a full cup?',
     why: 'A full cup may contain mostly saliva. For routine sputum culture, the lab needs a sample that represents the lower airways.',
@@ -56,7 +56,7 @@ const allRuns: LabEpisode[] = [
   },
   {
     atlas: 'spot-indole', atlasTitle: 'Spot indole test',
-    released: true, access: 'free', season: 1, slug: 'urine', number: '02', topic: 'Specimen collection', position: 2, name: 'Urine culture', duration: '1:36',
+    released: true, access: 'free', season: 1, thumb: true, poster: true, slug: 'urine', number: '02', topic: 'Specimen collection', position: 2, name: 'Urine culture', duration: '1:36',
     hook: 'A clean catch, and why the middle matters',
     question: 'Why collect the middle of the stream?',
     why: 'Skin near the urethra carries bacteria. Letting the first part of the stream go rinses them away, so the middle part better reflects what is in the bladder.',
@@ -66,7 +66,7 @@ const allRuns: LabEpisode[] = [
   },
   {
     atlas: 'coagulase-test', atlasTitle: 'Coagulase test',
-    released: true, access: 'free', season: 1, slug: 'blood', number: '03', topic: 'Specimen collection', position: 3, name: 'Blood culture', duration: '1:19',
+    released: true, access: 'free', season: 1, thumb: true, poster: true, slug: 'blood', number: '03', topic: 'Specimen collection', position: 3, name: 'Blood culture', duration: '1:19',
     hook: 'Four bottles, and why one might not be enough',
     question: 'Why draw several bottles of blood?',
     why: 'Even in a serious infection, there may be very few bacteria in the blood. More blood raises the chance of catching them, and sets from separate draws help tell a true infection from skin contamination.',
@@ -76,7 +76,7 @@ const allRuns: LabEpisode[] = [
   },
   {
     atlas: 'catalase-test', atlasTitle: 'Catalase test',
-    released: true, access: 'free', season: 1, slug: 'wound', number: '04', topic: 'Specimen collection', position: 4, name: 'Wound culture', duration: '0:48',
+    released: true, access: 'free', season: 1, thumb: true, poster: true, slug: 'wound', number: '04', topic: 'Specimen collection', position: 4, name: 'Wound culture', duration: '0:48',
     hook: 'Two leg ulcers, two positive cultures',
     question: 'Does a positive wound culture mean infection?',
     why: 'Open wounds such as leg ulcers are often colonized: bacteria live on the surface without invading tissue. The care team reads the culture together with how the wound is changing.',
@@ -105,7 +105,7 @@ const allRuns: LabEpisode[] = [
     explanation: 'Suspected meningitis cannot wait. A clear appearance describes what Maya sees, but it cannot tell her what is causing the symptoms.'
   },
   {
-    released: true, access: 'free', season: 2, thumb: true, slug: 'staphylococcus-aureus', number: '01', topic: 'Microbe workshops', position: 1,
+    released: true, access: 'free', season: 2, thumb: true, poster: true, slug: 'staphylococcus-aureus', number: '01', topic: 'Microbe workshops', position: 1,
     name: 'Staphylococcus aureus', organism: true, story: 'The Golden Workshop', duration: '5:31',
     atlas: 'coagulase-test', atlasTitle: 'Coagulase test',
     hook: 'A bike mechanic’s small bump turns into an abscess',
@@ -116,7 +116,7 @@ const allRuns: LabEpisode[] = [
     explanation: 'Clusters are a clue to the group, not proof of the species. The coagulase result and the final lab identification name the organism.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'staphylococcus-epidermidis', number: '02', topic: 'Microbe workshops', position: 2,
+    released: true, access: 'pass', season: 2, thumb: true, poster: true, slug: 'staphylococcus-epidermidis', number: '02', topic: 'Microbe workshops', position: 2,
     name: 'Staphylococcus epidermidis', organism: true, story: 'The Moonlit Workshop', duration: '5:22',
     atlas: 'coagulase-test', atlasTitle: 'Coagulase test',
     hook: 'A fever, an IV line, and a skin organism in the blood',
@@ -127,7 +127,7 @@ const allRuns: LabEpisode[] = [
     explanation: 'Epi gets a minus at the coagulase press and an S on the novobiocin ticket. Coagulase negative with novobiocin resistant points to S. saprophyticus instead.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'staphylococcus-saprophyticus', number: '03', topic: 'Microbe workshops', position: 3,
+    released: true, access: 'pass', season: 2, thumb: true, poster: true, slug: 'staphylococcus-saprophyticus', number: '03', topic: 'Microbe workshops', position: 3,
     name: 'Staphylococcus saprophyticus', organism: true, story: 'The Canal Courier', duration: '5:25',
     atlas: 'coagulase-test', atlasTitle: 'Coagulase test',
     hook: 'A burning urge and a ticket marked R',
@@ -138,7 +138,7 @@ const allRuns: LabEpisode[] = [
     explanation: 'Coagulase negative with novobiocin resistance fits S. saprophyticus. It is a typical pattern, so the lab still confirms the identification.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'streptococcus-pyogenes', number: '04', topic: 'Microbe workshops', position: 4,
+    released: true, access: 'pass', season: 2, thumb: true, poster: true, slug: 'streptococcus-pyogenes', number: '04', topic: 'Microbe workshops', position: 4,
     name: 'Streptococcus pyogenes', organism: true, story: 'The Crimson Chain', duration: '7:19',
     atlas: 'bacitracin-susceptibility', atlasTitle: 'Bacitracin susceptibility',
     hook: 'A sore throat and a broken purple chain',
@@ -149,7 +149,7 @@ const allRuns: LabEpisode[] = [
     explanation: 'PYR is a useful clue, but Enterococcus can be positive too, and other groups can be beta hemolytic. The Group A antigen result identifies the group.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'streptococcus-agalactiae', number: '05', topic: 'Microbe workshops', position: 5,
+    released: true, access: 'pass', season: 2, thumb: true, poster: true, slug: 'streptococcus-agalactiae', number: '05', topic: 'Microbe workshops', position: 5,
     name: 'Streptococcus agalactiae', organism: true, story: 'The Missing Star', duration: '5:03',
     atlas: 'camp-test', atlasTitle: 'CAMP test',
     hook: 'A positive pregnancy screen and a missing star',
@@ -160,7 +160,7 @@ const allRuns: LabEpisode[] = [
     explanation: 'Group B Strep is typically CAMP positive, with an arrowhead of enhanced hemolysis, and hippurate positive. Bacitracin susceptible and PYR positive are Group A clues.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'streptococcus-pneumoniae', number: '06', topic: 'Microbe workshops', position: 6,
+    released: true, access: 'pass', season: 2, thumb: true, poster: true, slug: 'streptococcus-pneumoniae', number: '06', topic: 'Microbe workshops', position: 6,
     name: 'Streptococcus pneumoniae', organism: true, story: 'The Silent Lighthouse', duration: '5:21',
     atlas: 'optochin-test', atlasTitle: 'Optochin test',
     hook: 'A fever, a cough, and a lighthouse with one note',
@@ -171,7 +171,7 @@ const allRuns: LabEpisode[] = [
     explanation: 'Optochin susceptibility and bile solubility are typical of pneumococcus. Viridans streptococci are usually optochin resistant and bile insoluble.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'viridans-streptococci', number: '07', topic: 'Microbe workshops', position: 7,
+    released: true, access: 'pass', season: 2, thumb: true, poster: true, slug: 'viridans-streptococci', number: '07', topic: 'Microbe workshops', position: 7,
     name: 'Viridans streptococci', story: 'The Second Green Light', duration: '5:59',
     atlas: 'bile-solubility', atlasTitle: 'Bile solubility',
     hook: 'Two weeks of fever and a damaged heart valve',
@@ -182,7 +182,7 @@ const allRuns: LabEpisode[] = [
     explanation: 'Viridans streptococci are typically optochin resistant and bile insoluble, the opposite of pneumococcus. Exceptions exist, so the lab reads the full report.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'enterococcus', number: '08', topic: 'Microbe workshops', position: 8,
+    released: true, access: 'pass', season: 2, thumb: true, poster: true, slug: 'enterococcus', number: '08', topic: 'Microbe workshops', position: 8,
     name: 'Enterococcus', organism: true, story: 'The Password at the Gate', duration: '5:16',
     atlas: 'bile-esculin', atlasTitle: 'Bile esculin',
     hook: 'A VRE screen in a patient who feels fine',
@@ -193,7 +193,7 @@ const allRuns: LabEpisode[] = [
     explanation: 'Enterococci are bile esculin positive and grow in high salt. They are also PYR positive, a clue they share with Group A Strep.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, slug: 'micrococcus', number: '09', topic: 'Microbe workshops', position: 9,
+    released: true, access: 'pass', season: 2, thumb: true, poster: true, slug: 'micrococcus', number: '09', topic: 'Microbe workshops', position: 9,
     name: 'Micrococcus', organism: true, story: 'The Four-Bead Mystery', duration: '5:00',
     atlas: 'microdase-test', atlasTitle: 'Microdase test',
     hook: 'Four purple beads and a stopped watch',
@@ -222,7 +222,7 @@ export const seasonEpisodes = (season: number): AnyEpisode[] =>
 export const isFree = (episode: LabEpisode) => episode.access === 'free';
 export const runPath = (episode: LabEpisode) => '/lab-run/' + episode.slug;
 // Bump when artwork files are replaced so browsers and the service worker fetch the new image.
-const ART_VERSION = '2';
+const ART_VERSION = '3';
 export const thumbSrc = (episode: AnyEpisode) => '/lab-run/' + (episode.thumb ? 'thumbs/' : '') + episode.slug + '.webp?v=' + ART_VERSION;
-export const posterSrc = (episode: LabEpisode) => episode.poster ? '/lab-run/posters/' + episode.slug + '.webp' : undefined;
+export const posterSrc = (episode: LabEpisode) => episode.poster ? '/lab-run/posters/' + episode.slug + '.webp?v=' + ART_VERSION : undefined;
 

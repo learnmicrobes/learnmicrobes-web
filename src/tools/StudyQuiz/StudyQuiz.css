@@ -28,6 +28,7 @@ body.dark-mode .study-quiz-page {
 }
 
 .study-quiz-layout {
+  container: quiz-layout / inline-size;
   display: grid;
   gap: 1.5rem;
   max-width: 1180px;
@@ -559,6 +560,7 @@ body.dark-mode .study-quiz-difficulty button.active {
 /* overflow: clip, not hidden: hidden makes the card a scroll container, which
    stops the sticky action bar from sticking to the screen. */
 .study-quiz-card {
+  scroll-margin-top: 96px;
   --quiz-card-pad: 1.35rem;
   position: relative;
   margin-block: 0;
@@ -689,6 +691,7 @@ body.dark-mode .study-quiz-timer-alert {
 }
 
 .study-quiz-choice-body {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 0.28rem;
   min-width: 0;
@@ -890,7 +893,7 @@ body.dark-mode .study-quiz-timer-alert {
    StudyQuiz.tsx). */
 .study-quiz-feedback {
   scroll-margin-top: 96px;
-  scroll-margin-bottom: 96px;
+  scroll-margin-bottom: max(96px, 4.5rem);
 }
 
 .study-quiz-mobile-save-row {
@@ -1689,7 +1692,7 @@ body.dark-mode .study-quiz-timer-alert {
   }
 
   .study-quiz-choices button {
-    grid-template-columns: 30px minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 0.65rem;
     font-size: var(--text-md);
   }
@@ -1770,7 +1773,7 @@ body.dark-mode .study-quiz-page {
   border-color: transparent;
   border-radius: 999px;
   background: var(--sage-100);
-  color: var(--sage-700);
+  color: var(--accent-strong);
   font-weight: 700;
   letter-spacing: 0.06em;
 }
@@ -1797,13 +1800,13 @@ body.dark-mode .study-quiz-page {
 }
 
 .study-quiz-choice-letter {
-  width: 30px;
-  height: 30px;
+  width: max(30px, 1.4em);
+  height: max(30px, 1.4em);
   border: 0;
   border-radius: 8px;
   background: var(--sage-200);
-  color: var(--sage-700);
-  font-size: 1rem;
+  color: var(--ink);
+  font-size: var(--text-md);
 }
 
 .study-quiz-choices button[aria-pressed="true"]:not(.correct):not(.incorrect) {
@@ -1824,8 +1827,8 @@ body.dark-mode .study-quiz-page {
 
 .study-quiz-choices button.correct .study-quiz-choice-letter {
   border: 0;
-  background: var(--sage-600);
-  color: #ffffff;
+  background: var(--sage-700);
+  color: var(--accent-fill-ink);
 }
 
 .study-quiz-choices button.incorrect {
@@ -1862,6 +1865,13 @@ body.dark-mode .study-quiz-page {
 
 .study-quiz-feedback p {
   color: var(--ink);
+}
+
+.study-quiz-feedback .study-quiz-review-result {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-md);
+  font-weight: 600;
 }
 
 .study-quiz-feedback-label {
@@ -1925,5 +1935,31 @@ body.dark-mode .study-quiz-feedback.correct {
 
 /* Keep the fixed feedback link clear of the quiz controls on small tablets. */
 @media (min-width: 621px) and (max-width: 800px) {
-  .study-quiz-actions {padding-right: 11rem}
+  .study-quiz-actions {padding-right: min(11rem, 176px)}
+}
+
+.study-quiz-page, .lm-starter { overflow-wrap: anywhere; }
+.lm-starter .lm-btn { white-space: normal; padding-block: .4em; text-align: center; }
+.lm-starter :is(button, summary, a):focus-visible,
+.study-quiz-feedback strong:focus-visible,
+.starter-feedback strong:focus-visible,
+.study-quiz-page :is(button, a):focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+.study-quiz-choices button { scroll-margin-block: 7rem; }
+.study-quiz-actions button { overflow-wrap: anywhere; }
+.study-quiz-actions { gap: min(.75rem, 12px); }
+.study-quiz-card { container: quiz-card / inline-size; }
+@container quiz-layout (max-width: 17rem) {
+  .study-quiz-hero { grid-template-columns: minmax(0, 1fr) auto; }
+  .study-quiz-hero-copy { grid-column: 1 / -1; }
+  .study-quiz-card { padding-inline: 12px; --quiz-card-pad: 12px; }
+  .study-quiz-hero { padding-inline: 12px; }
+  .study-quiz-score-card { flex-wrap: wrap; max-width: 100%; padding-inline: 8px; }
+}
+@container quiz-card (max-width: 15rem) {
+  .study-quiz-actions { grid-template-columns: minmax(0, 1fr); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); gap: 6px; }
+  .study-quiz-actions button { padding: 8px; }
+  .study-quiz-choices button { padding: 12px; gap: 10px; }
 }

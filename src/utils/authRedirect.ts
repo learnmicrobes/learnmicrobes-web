@@ -1,11 +1,19 @@
+export const hasPasswordRecoveryUrl = () => {
+  if (typeof window === 'undefined') return false;
+  const { hash, search } = window.location;
+  return new URLSearchParams(hash.slice(1)).get('type') === 'recovery' ||
+    new URLSearchParams(search).get('type') === 'recovery';
+};
+
 export const getSafeAuthRedirectPath = (value: string | null) => {
-  if (!value || !value.startsWith('/') || value.startsWith('//')) {
+  if (!value || !value.startsWith('/') || value.startsWith('//') || /[\\\r\n\t]/.test(value)) {
     return null;
   }
 
-  const normalizedValue = value.toLowerCase();
+  const normalizedValue = new URL(value, 'https://local.invalid').pathname.toLowerCase();
 
   if (
+    normalizedValue.startsWith('//') ||
     normalizedValue.startsWith('/login') ||
     normalizedValue.startsWith('/auth') ||
     normalizedValue.startsWith('/register')

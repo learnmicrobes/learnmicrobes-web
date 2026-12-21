@@ -1,5 +1,8 @@
-import { test, expect, jest } from '@jest/globals';
-import { socialLanding, trackReturnVisit, observeOffer } from './analytics';
+import { test, expect, beforeEach, jest } from '@jest/globals';
+import { analyticsSection, socialLanding, trackReturnVisit, safeParams, syncAnalytics, trackEvent } from './analytics';
+import { analyticsChoice, chooseAnalytics, visitKey } from './privacy';
+
+beforeEach(() => { localStorage.clear(); });
 
 test('recognizes published and future tagged creatives without accepting arbitrary text', () => {
   for (const [channel, campaign, creative] of [
@@ -14,31 +17,74 @@ test('recognizes published and future tagged creatives without accepting arbitra
   }
 });
 
-test('counts a return once per UTC day and distinguishes day seven', () => {
-  const send = jest.fn();
-  window.gtag = send;
-  for (const day of [100,100,101,107,107,108]) trackReturnVisit(day * 86400000);
-  expect(send.mock.calls).toEqual([
-    ['event', 'visit_cohort_started', {}],
-    ['event', 'return_visit', { day_seven: false }],
-    ['event', 'return_visit', { day_seven: true }],
-    ['event', 'return_visit', { day_seven: false }]
-  ]);
+
+test('no metrics or visit counter before opt-in or on localhost', () => {
+  expect(analyticsChoice()).toBe('unset');
+  trackReturnVisit();
+  expect(localStorage.getItem(visitKey)).toBeNull();
+  chooseAnalytics('allowed');
+  syncAnalytics();
+  trackEvent('page_view');
+  expect(document.querySelector('iframe')).toBeNull();
+  expect(localStorage.getItem(visitKey)).toBeNull();
 });
 
-test('an offer below the fold is only counted once after crossing the threshold', () => {
-  const send = jest.fn();
-  window.gtag = send;
-  let report: (items: {intersectionRatio: number}[]) => void = () => {};
-  Object.defineProperty(window, 'IntersectionObserver', { configurable: true, value: class {
-    constructor(callback: typeof report) { report = callback; }
-    observe() {}
-    disconnect() {}
-  }});
-  const link = document.body.appendChild(document.createElement('a'));
-  link.dataset.offer = 'exam_results';
-  observeOffer(link);
-  for (const intersectionRatio of [0,0.2,0.5,1]) report([{intersectionRatio}]);
-  expect(send.mock.calls).toEqual([['event','exam_pass_offer_viewed',{placement:'exam_results'}]]);
-  link.remove();
+test('decline removes analytics only and preserves other saves', () => {
+  localStorage.setItem(visitKey,'100,101');
+  localStorage.setItem('learnmicrobes_study_v2:user:test:quiz','saved');
+  document.cookie = '_ga=fixture; path=/';
+  document.cookie = '_ga_M85ZTJD2ER=fixture; path=/';
+  chooseAnalytics('declined');
+  expect(analyticsChoice()).toBe('declined');
+  expect(document.cookie).not.toContain('_ga');
+  expect(localStorage.getItem(visitKey)).toBeNull();
+  expect(localStorage.getItem('learnmicrobes_study_v2:user:test:quiz')).toBe('saved');
+});
+
+test('privacy signals take precedence over a saved opt-in', () => {
+  chooseAnalytics('allowed');
+  Object.defineProperty(navigator,'globalPrivacyControl',{configurable:true,value:true});
+  try {
+    expect(analyticsChoice()).toBe('browser');
+    expect(chooseAnalytics('allowed')).toBe(false);
+  } finally { Reflect.deleteProperty(navigator,'globalPrivacyControl'); }
+});
+
+test('an unreadable or read-only preference store cannot keep analytics running after refusal', () => {
+  chooseAnalytics('allowed');
+  const blocked = () => { throw new Error('Storage blocked'); };
+  const set = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+  const remove = jest.spyOn(Storage.prototype, 'removeItem').mockImplementation(blocked);
+  try {
+    expect(chooseAnalytics('declined')).toBe(false);
+    expect(analyticsChoice()).toBe('declined');
+  } finally {
+    set.mockRestore();
+    remove.mockRestore();
+    chooseAnalytics('declined');
+  }
+});
+
+test('Do Not Track overrides permission', () => {
+  chooseAnalytics('allowed');
+  Object.defineProperty(navigator,'doNotTrack',{configurable:true,value:'1'});
+  try { expect(analyticsChoice()).toBe('browser'); }
+  finally { Reflect.deleteProperty(navigator,'doNotTrack'); }
+});
+
+test('only fixed sections are reported, excluding callbacks and private routes', () => {
+  const section = (path: string) => analyticsSection(new URL(path, 'https://learnmicrobes.com'));
+  expect(section('/lab-run/sample-slug?random=private')).toBe('/lab-run');
+  for (const path of ['/login/', '/register','/account','/search','/auth','/privacy','/unknown',
+    '/?Q=private','/pro?pass=success','/mock-exam?pass=success','/?code=secret','/#access_token=secret','/?redirectTo=private']) {
+    expect(section(path)).toBeNull();
+  }
+});
+
+test('drop sensitive and unexpected event fields by default', () => {
+  const raw = { user_id:'a', email:'email', query:'text', placement:'unknown', destination:'https://sensitive', score_band:90 };
+  for (const name of ['profile_updated','search_used','unknown','feedback_clicked']) expect(safeParams(name,raw)).toBeNull();
+  expect(safeParams('mock_completed',raw)).toEqual({});
+  expect(safeParams('exam_pass_offer_viewed',{...raw,placement:'exam_results'})).toEqual({placement:'exam_results'});
+  expect(safeParams('review_week_landing',{channel:'instagram',creative:'private'})).toEqual({channel:'instagram'});
 });

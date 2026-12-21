@@ -1,3 +1,4 @@
+import { useStudyStorage } from '../hooks/useStudyStorage';
 import { trackEvent } from '../utils/analytics';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -15,14 +16,15 @@ const label = (s: string) => subjects[s] || s.charAt(0).toUpperCase() + s.slice(
 
 export default function StudyPlan() {
   const now = useClock();
+  const storage = useStudyStorage();
   const today = dayKey(now);
-  const [plan, setPlan] = useState(getPlan);
+  const [plan, setPlan] = useState(() => getPlan(storage));
   const [editing, edit] = useState(!plan);
   const [draft, change] = useState<Plan>(plan || {exam:exams[0],date:'',days:[0,2,4,5],reminder:''});
   const [error, fail] = useState('');
   const {activeUntil} = useExamPass();
   const pro = !!activeUntil;
-  const log = getLog();
+  const log = getLog(storage);
   const monday = -((now.getDay()+6)%7);
   const week = days.map((_,i) => dayKey(now, monday+i));
   const count = week.filter(key => log[key]).length;
@@ -38,7 +40,7 @@ export default function StudyPlan() {
   const done = Object.keys(log[today] || {}).length;
   function persist(value: Plan | null) {
     try {
-      savePlan(value);
+      savePlan(storage, value);
       if (value && !plan) trackEvent('study_plan_created');
       setPlan(value); edit(!value); fail('');
       if (!value) change({exam:exams[0],date:'',days:[0,2,4,5],reminder:''});

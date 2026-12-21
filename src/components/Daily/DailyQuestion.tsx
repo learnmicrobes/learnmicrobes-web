@@ -1,3 +1,5 @@
+import { useStudyStorage } from '../../hooks/useStudyStorage';
+import { readStudyJson, type StudyStorage } from '../../utils/studyStorage';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -38,41 +40,24 @@ type StoredStreak = { count: number; lastStamp: string };
 const resultKey = (stamp: string) => `learnmicrobes_daily_result_${stamp}`;
 const STREAK_KEY = 'learnmicrobes_daily_streak';
 
-const readJson = <T,>(key: string): T | null => {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch {
-    // Private window or blocked storage. The page works, it just forgets.
-    return null;
-  }
-};
-
-const writeJson = (key: string, value: unknown) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Nothing to do; the answer still shows for this visit.
-  }
-};
-
 /**
  * A streak only moves on today's question. Answering an old one from the archive
  * is reading, not a return visit, and counting it would make the number a lie.
  */
-const advanceStreak = (today: string): StoredStreak => {
-  const current = readJson<StoredStreak>(STREAK_KEY);
+const advanceStreak = (storage: StudyStorage, today: string): StoredStreak => {
+  const current = readStudyJson<StoredStreak>(storage, STREAK_KEY);
   if (current?.lastStamp === today) {
     return current;
   }
   const yesterday = getDateDayNumber(today) - 1;
   const continuing = current && getDateDayNumber(current.lastStamp) === yesterday;
   const next: StoredStreak = { count: continuing ? current.count + 1 : 1, lastStamp: today };
-  writeJson(STREAK_KEY, next);
+  storage.setItem(STREAK_KEY, JSON.stringify(next));
   return next;
 };
 
 export default function DailyQuestionPage() {
+  const storage = useStudyStorage();
   const [searchParams] = useSearchParams();
   const today = useMemo(() => getLocalDateStamp(), []);
 
@@ -88,9 +73,9 @@ export default function DailyQuestionPage() {
   const [streak, setStreak] = useState<StoredStreak | null>(null);
 
   useEffect(() => {
-    setResult(readJson<StoredResult>(resultKey(dateStamp)));
-    setStreak(readJson<StoredStreak>(STREAK_KEY));
-  }, [dateStamp]);
+    setResult(readStudyJson<StoredResult>(storage, resultKey(dateStamp)));
+    setStreak(readStudyJson<StoredStreak>(storage, STREAK_KEY));
+  }, [dateStamp, storage]);
 
   const answer = (choice: number) => {
     if (result) {
@@ -98,9 +83,9 @@ export default function DailyQuestionPage() {
     }
     const next: StoredResult = { choice, revealed: false };
     setResult(next);
-    writeJson(resultKey(dateStamp), next);
+    storage.setItem(resultKey(dateStamp), JSON.stringify(next));
     if (isToday) {
-      setStreak(advanceStreak(today));
+      setStreak(advanceStreak(storage, today));
     }
   };
 
@@ -110,7 +95,7 @@ export default function DailyQuestionPage() {
     }
     const next: StoredResult = { choice: -1, revealed: true };
     setResult(next);
-    writeJson(resultKey(dateStamp), next);
+    storage.setItem(resultKey(dateStamp), JSON.stringify(next));
   };
 
   const isCorrect = result ? result.choice === daily.answerIndex : false;

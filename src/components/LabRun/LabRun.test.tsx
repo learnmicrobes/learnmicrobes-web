@@ -23,7 +23,36 @@ const render = (slug:string) => renderToStaticMarkup(
 
 test('free episodes play from public; anything else needs a pass', () => {
   for (const e of labRuns.filter(isFree)) {
-    expect(render(e.slug)).toContain('/lab-run/'+e.slug+'.mp4');
+    const html = render(e.slug);
+    expect(html).toContain('/lab-run/'+e.slug+'.mp4');
+    expect(html).toContain('aria-labelledby="lr-episode-title" aria-description="Lab Run video with English captions"');
+    expect(html).toContain('id="lr-episode-title"');
+  }
+});
+
+test('English tracks follow episode access and valid cue timing', () => {
+  for (const e of labRuns) {
+    const src = '/lab-run/' + e.slug + '.vtt';
+    const rendered = render(e.slug);
+    expect(existsSync('public' + src)).toBe(isFree(e));
+    if (!isFree(e)) {
+      expect(rendered).not.toContain('<track');
+      expect(rendered).not.toContain(src);
+      continue;
+    }
+    expect(rendered).toContain('<track kind="captions" src="' + src + '"');
+    const vtt = readFileSync('public' + src, 'utf8').replace(/\r/g, '');
+    expect(vtt.startsWith('WEBVTT\n\n')).toBe(true);
+    const cues = vtt.trim().split('\n\n').slice(1);
+    expect(cues.length).toBeGreaterThan(0);
+    let end = '';
+    for (const cue of cues) {
+      const [time, line] = cue.split('\n');
+      const [start, , stop, position] = time.split(' ');
+      expect(position).toMatch(/^line:\d+%,center$/);
+      expect(Boolean(line) && start >= end && stop > start).toBe(true);
+      end = stop;
+    }
   }
 });
 
@@ -112,12 +141,21 @@ test('seasons list every episode once and story titles stay under the organism n
   expect(new Set(labRuns.map(e => e.season + '-' + e.position)).size).toBe(labRuns.length);
 });
 
+test('released episodes in seasons 1 and 2 have matching, versioned cards and covers', () => {
+  for (const e of labRuns.filter(e => e.season === 1 || e.season === 2)) {
+    const [card, version] = thumbSrc(e).split('?');
+    expect(card).toBe('/lab-run/thumbs/' + e.slug + '.webp');
+    expect(version).toMatch(/^v=[0-9]+$/);
+    expect(posterSrc(e)).toBe('/lab-run/posters/' + e.slug + '.webp?' + version);
+  }
+});
+
 test('every art file an episode points at is in public/', () => {
   for (const e of [...labRuns, ...upcomingRuns]) {
     expect(existsSync('public' + thumbSrc(e).split('?')[0])).toBe(true);
   }
   for (const e of labRuns) {
     const poster = posterSrc(e);
-    if (poster) expect(existsSync('public' + poster)).toBe(true);
+    if (poster) expect(existsSync('public' + poster.split('?')[0])).toBe(true);
   }
 });

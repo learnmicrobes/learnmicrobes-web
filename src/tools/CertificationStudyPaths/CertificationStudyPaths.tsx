@@ -1,3 +1,5 @@
+import { useStudyStorage } from '../../hooks/useStudyStorage';
+import type { StudyStorage } from '../../utils/studyStorage';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -203,9 +205,9 @@ const studyAreas: StudyArea[] = [
 
 const statusClass = (status: StudyArea['status']) => status.toLowerCase().replace(/\s+/g, '-');
 
-const readCompletedSteps = () => {
+const readCompletedSteps = (storage: StudyStorage) => {
   try {
-    const saved = localStorage.getItem(COMPLETION_STORAGE_KEY);
+    const saved = storage.getItem(COMPLETION_STORAGE_KEY);
     return saved ? JSON.parse(saved) as string[] : [];
   } catch {
     return [];
@@ -461,8 +463,9 @@ const MiniDiagnosticModal: React.FC<MiniDiagnosticModalProps> = ({ onClose, onCh
 );
 
 const CertificationStudyPaths: React.FC = () => {
+  const storage = useStudyStorage();
   const navigate = useNavigate();
-  const [completedSteps, setCompletedSteps] = useState<string[]>(() => readCompletedSteps());
+  const [completedSteps, setCompletedSteps] = useState<string[]>(() => readCompletedSteps(storage));
   const [quizTarget, setQuizTarget] = useState<QuizTarget | null>(null);
   const [activeAreaId, setActiveAreaId] = useState('');
   const [highlightedAreaId, setHighlightedAreaId] = useState('');
@@ -470,7 +473,7 @@ const CertificationStudyPaths: React.FC = () => {
   const [isDiagnosticOpen, setIsDiagnosticOpen] = useState(false);
   const [level, setLevel] = useState<ExamLevel>(() => {
     try {
-      return localStorage.getItem(LEVEL_STORAGE_KEY) === 'SM' ? 'SM' : 'M';
+      return storage.getItem(LEVEL_STORAGE_KEY) === 'SM' ? 'SM' : 'M';
     } catch {
       return 'M';
     }
@@ -485,8 +488,8 @@ const CertificationStudyPaths: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(COMPLETION_STORAGE_KEY, JSON.stringify(completedSteps));
-  }, [completedSteps]);
+    storage.setItem(COMPLETION_STORAGE_KEY, JSON.stringify(completedSteps));
+  }, [completedSteps, storage]);
 
   useEffect(() => {
     document.body.classList.toggle('cert-quiz-modal-open', Boolean(quizTarget));
@@ -537,7 +540,7 @@ const CertificationStudyPaths: React.FC = () => {
   const chooseLevel = (nextLevel: ExamLevel) => {
     setLevel(nextLevel);
     try {
-      localStorage.setItem(LEVEL_STORAGE_KEY, nextLevel);
+      storage.setItem(LEVEL_STORAGE_KEY, nextLevel);
     } catch {
       // Private windows can refuse storage; the choice still applies for this visit.
     }

@@ -1,3 +1,4 @@
+import { useStudyStorage } from '../../hooks/useStudyStorage';
 import React, { useState, useEffect } from 'react';
 import { faFlask, faVial, faVialCircleCheck, faBookOpen, faVials } from '@fortawesome/free-solid-svg-icons';
 import './calculator.css';
@@ -1104,9 +1105,10 @@ const getBacteriaCharacteristics = (name: string): string => {
 };
 
 const BioCalculator = () => {
+  const storage = useStudyStorage();
   const [mode, setMode] = useState<'calculator' | 'quiz'>('calculator');
   const [testResults, setTestResults] = useState<Record<string, TestResult>>(() => {
-    const saved = localStorage.getItem('learnmicrobes_calc_state');
+    const saved = storage.getItem('learnmicrobes_calc_state');
     return saved ? JSON.parse(saved) : {};
   });
   const [resultText, setResultText] = useState('Select positive tests above to identify the bacteria.');
@@ -1123,8 +1125,8 @@ const BioCalculator = () => {
 
   // Auto-save calculator state
   useEffect(() => {
-    localStorage.setItem('learnmicrobes_calc_state', JSON.stringify(testResults));
-  }, [testResults]);
+    storage.setItem('learnmicrobes_calc_state', JSON.stringify(testResults));
+  }, [testResults, storage]);
 
   useEffect(() => {
     localStorage.setItem('learnmicrobes_bio_calculator_help', showCalculatorHelp ? 'open' : 'closed');
@@ -1157,7 +1159,7 @@ const BioCalculator = () => {
 
   const resetTests = () => {
     setTestResults({});
-    localStorage.removeItem('learnmicrobes_calc_state');
+    storage.removeItem('learnmicrobes_calc_state');
     setResultText('Select positive tests above to identify the bacteria.');
     setEducationalNotes('');
   };

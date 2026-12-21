@@ -1,8 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight, faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
-import { trackEvent } from '../../utils/analytics';
+import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import { bestSnippet } from '../../search/searchEngine';
 import { quickSearch, useSearchIndex } from '../../search/useSiteSearch';
 import Highlight from '../../search/Highlight';
@@ -21,12 +20,13 @@ export default function HeaderSearch() {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const baseId = useId();
   const panelId = `${baseId}-panel`;
   const listId = `${baseId}-results`;
   // The index loads the first time the panel opens, not with every page.
-  const index = useSearchIndex(isOpen);
+  const { index, failed, retry } = useSearchIndex(isOpen);
   const trimmedQuery = query.trim();
 
   const search = useMemo(() => (index ? quickSearch(index, query) : null), [index, query]);
@@ -40,6 +40,10 @@ export default function HeaderSearch() {
   useEffect(() => {
     setActiveIndex(0);
   }, [query]);
+
+  useEffect(() => {
+    if (isOpen) document.getElementById(`${listId}-${activeIndex}`)?.scrollIntoView({ block: 'nearest' });
+  }, [isOpen, activeIndex, listId, query]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -56,7 +60,9 @@ export default function HeaderSearch() {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         setIsOpen(false);
+        triggerRef.current?.focus({ preventScroll: true });
       }
     };
 
@@ -70,11 +76,6 @@ export default function HeaderSearch() {
   }, [isOpen]);
 
   const selectResult = (doc: SearchDoc) => {
-    trackEvent('search_used', {
-      location: 'header_search',
-      result_title: doc.title,
-      result_path: doc.path
-    });
     setQuery('');
     setIsOpen(false);
     navigate(doc.path);
@@ -105,7 +106,7 @@ export default function HeaderSearch() {
   };
 
   const caption = !search
-    ? 'Loading…'
+    ? (failed ? 'Search could not load.' : 'Loading…')
     : results.length === 0
       ? 'Nothing matched'
       : search.correctedQuery
@@ -113,12 +114,15 @@ export default function HeaderSearch() {
         : (trimmedQuery ? 'Best matches' : 'Popular starting points');
 
   return (
-    <div className="lm-header-search" ref={wrapperRef}>
+    <div className="lm-header-search" ref={wrapperRef} onBlur={event => {
+      if (event.relatedTarget && !wrapperRef.current?.contains(event.relatedTarget)) setIsOpen(false);
+    }}>
       <button
         type="button"
         className={`lm-icon-btn ${isOpen ? 'active' : ''}`.trim()}
         onClick={() => setIsOpen((open) => !open)}
-        aria-label="Search the bench reference"
+        ref={triggerRef}
+        aria-label="Search Learn Microbes"
         aria-expanded={isOpen}
         aria-controls={isOpen ? panelId : undefined}
       >
@@ -135,30 +139,34 @@ export default function HeaderSearch() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={handleInputKeyDown}
-              placeholder="Organism, test, medium, or term"
+              placeholder="Topics, tools or help"
+              enterKeyHint="search"
+              autoCapitalize="off"
               aria-label="Search Learn Microbes"
               role="combobox"
               autoComplete="off"
               spellCheck={false}
               aria-expanded={results.length > 0}
-              aria-controls={listId}
+              aria-autocomplete="list"
+              aria-controls={results.length ? listId : undefined}
               aria-activedescendant={results[activeIndex] ? `${listId}-${activeIndex}` : undefined}
             />
           </div>
 
-          <span className="lm-search-caption">{caption}</span>
+          <span className="lm-search-caption" role="status">{caption}</span>
 
           {results.length > 0 ? (
-            <div className="lm-search-results" id={listId} role="listbox">
+            <div className="lm-search-results" aria-label="Search suggestions" id={listId} role="listbox">
               {results.map((doc, position) => (
                 <button
                   type="button"
                   key={doc.id}
                   id={`${listId}-${position}`}
                   role="option"
+                  tabIndex={-1}
                   aria-selected={position === activeIndex}
                   className={position === activeIndex ? 'active' : ''}
-                  onMouseEnter={() => setActiveIndex(position)}
+                  onMouseMove={() => setActiveIndex(position)}
                   onClick={() => selectResult(doc)}
                 >
                   <span>{searchKindLabels[doc.kind]}</span>
@@ -171,10 +179,16 @@ export default function HeaderSearch() {
             <p className="lm-search-empty">No close matches. The full search page has suggestions.</p>
           ) : null}
 
-          <button type="button" className="lm-search-all" onClick={openFullSearch}>
-            {trimmedQuery ? `See all results for "${trimmedQuery}"` : 'Browse the A–Z index'}
-            <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
-          </button>
+          {failed ? (
+            <button type="button" className="lm-search-all" onClick={() => {
+              inputRef.current?.focus();
+              retry();
+            }}>Try again</button>
+          ) : (
+            <button type="button" className="lm-search-all" onClick={openFullSearch}>
+              {trimmedQuery ? 'See full search results' : 'Browse the A–Z index'}
+            </button>
+          )}
         </div>
       )}
     </div>

@@ -1,3 +1,6 @@
+import { SUPPORT_EMAIL } from '../../config/contact';
+import { useStudyStorage } from '../../hooks/useStudyStorage';
+import type { StudyStorage } from '../../utils/studyStorage';
 import { logStudy } from '../../utils/studyPlan';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -178,10 +181,10 @@ type Library = Record<string, Bookmark>;
 
 const storageKey = 'lm.caseLibrary.v1';
 
-function readLibrary(catalog: CaseStudy[]): Library {
+function readLibrary(storage: StudyStorage, catalog: CaseStudy[]): Library {
   const library: Library = {};
   try {
-    const raw = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    const raw = JSON.parse(storage.getItem(storageKey) || '{}');
     for (const item of catalog) {
       const entry: Bookmark = raw?.[item.id];
       if (!entry || !Array.isArray(entry.choices) || !Number.isInteger(entry.index)
@@ -209,41 +212,62 @@ export default function CaseStudySimulator() {
 }
 
 function PassLibrary() {
-  const { activeUntil, isLoading, failed } = useExamPass();
+  const { activeUntil, isLoading, failed, refresh } = useExamPass();
   const expires = activeUntil?.getTime();
-  const [loaded, setLoaded] = useState<{expires:number; cases:LibraryCase[] | null}>();
+  const [attempt, retry] = useState(0);
+  const [loaded, setLoaded] = useState<{expires:number; cases:LibraryCase[]; missing:Set<string>}>();
   useEffect(() => {
-    if (!expires || !supabase) {
+    if (!expires) {
       setLoaded(undefined);
       return;
     }
     let cancelled = false;
     const load = async () => {
-      const result = await supabase!.from('pro_cases').select('id,content');
+      const rows = new Map<string, LibraryCase>();
+      try {
+        const result = await supabase?.from('pro_cases').select('id,content');
+        if (result && !result.error) for (const row of result.data ?? []) rows.set(row.id, row.content);
+      } catch { /* Free cases and retry stay available. */ }
       if (cancelled) return;
-      const rows = new Map<string, LibraryCase>((result.data ?? []).map(r => [r.id, r.content]));
-      const complete = !result.error && publicCases.every(c => freeCase(c.id) ||
-        (rows.get(c.id)?.id === c.id && rows.get(c.id)?.stages?.length === c.stages.length));
-      setLoaded({ expires, cases: complete ? publicCases.map(c => freeCase(c.id) ? c : rows.get(c.id)!) : null });
+      const missing = new Set<string>();
+      const cases = publicCases.map(item => {
+        if (freeCase(item.id)) return item;
+        const row = rows.get(item.id);
+        if (row && row.id === item.id && row.area === item.area && row.title === item.title &&
+            Array.isArray(row.takeaways) && Array.isArray(row.relatedLinks) &&
+            Array.isArray(row.stages) && row.stages.length === item.stages.length &&
+            row.stages.every(stage => stage?.id && Array.isArray(stage.findings) && Array.isArray(stage.choices) &&
+              stage.choices.every(choice => choice?.id && typeof choice.correct === 'boolean') &&
+              stage.choices.filter(choice => choice.correct).length === 1)) return row;
+        missing.add(item.id);
+        return item;
+      });
+      setLoaded({ expires, cases, missing });
     };
     void load();
     return () => { cancelled = true; };
-  }, [expires]);
-  if (isLoading || (expires && loaded?.expires !== expires)) return <p>Checking your pass…</p>;
-  const unlocked = expires && loaded?.expires === expires ? loaded.cases : null;
+  }, [expires, attempt]);
+  if (isLoading || (expires && loaded?.expires !== expires)) return <p>Checking your pass.</p>;
+  const ready = expires && loaded?.expires === expires ? loaded : undefined;
   return <>
-    {(failed || (expires && !unlocked)) && <p role="alert">We couldn't load your pass. Your free cases are available. <button onClick={() => window.location.reload()}>Retry</button></p>}
-    <CaseLibrary key={unlocked ? 'paid' : 'free'} catalog={unlocked || publicCases} paid={!!unlocked} />
+    {failed && <p role="alert">Could not verify access. Free cases are available. <button onClick={() => refresh()}>Retry</button></p>}
+    {!!ready?.missing.size && <p role="alert">
+      {ready.missing.size === 1 ? 'One case is temporarily unavailable.' : ready.missing.size + ' cases are temporarily unavailable.'}
+      {' '}Your pass is active. <button onClick={() => retry(n => n + 1)}>Retry loading cases</button>
+      {' '}<a href={'mailto:' + SUPPORT_EMAIL}>Contact support</a>
+    </p>}
+    <CaseLibrary key={ready ? 'paid-' + ready.missing.size : 'free'} catalog={ready?.cases ?? publicCases} paid={!!ready} missing={ready?.missing} />
   </>;
 }
 
-function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] }) {
+function CaseLibrary({ paid, catalog, missing }: { paid: boolean; catalog: LibraryCase[]; missing?: Set<string> }) {
+  const storage = useStudyStorage();
   const [params, setParams] = useSearchParams();
   const pro = paid;
-  const canOpen = (item: CaseStudy) => pro || freeCase(item.id);
+  const canOpen = (item: CaseStudy) => (pro && !missing?.has(item.id)) || freeCase(item.id);
   const [offer, setOffer] = useState<CaseStudy | null>(null);
   const [tier, setTier] = useState(casePassEnabled && params.get('tier') === 'free' ? 'Free' : 'All');
-  const [library, setLibrary] = useState(() => readLibrary(catalog));
+  const [library, setLibrary] = useState(() => readLibrary(storage, catalog));
   const requested = catalog.find(item => item.id === params.get('start') && canOpen(item) && casePassEnabled);
   const bookmark = requested ? library[requested.id] : undefined;
   const resumeAt = requested && bookmark && bookmark.index < requested.stages.length ? bookmark : undefined;
@@ -294,13 +318,12 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
       ].slice(-20),
       completed: index === activeCase.stages.length || !!library[id]?.completed
     };
-    const next = { ...library, ...readLibrary(catalog), [id]: entry };
+    const next = { ...library, ...readLibrary(storage, catalog), [id]: entry };
     setLibrary(next);
     try {
       // Keep inaccessible bookmarks so a renewal can resume previous work.
-      const previous = JSON.parse(localStorage.getItem(storageKey) || '{}');
-      localStorage.setItem(storageKey, JSON.stringify({ ...previous, ...next }));
-      setSaved(true);
+      const previous = JSON.parse(storage.getItem(storageKey) || '{}');
+      setSaved(storage.setItem(storageKey, JSON.stringify({ ...previous, ...next })));
     } catch { setSaved(false); }
   }
 
@@ -313,6 +336,7 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
   const possible = completed.reduce((n, item) => n + item.stages.length, 0);
 
   const startCase = (caseStudy: CaseStudy, bookmark?: Bookmark) => {
+    if (missing?.has(caseStudy.id)) return;
     if (!canOpen(caseStudy)) {
       trackEvent('case_preview_opened', { caseId: caseStudy.id });
       setOffer(caseStudy);
@@ -363,7 +387,7 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
       feedback?.focus({ preventScroll: true });
       feedback?.scrollIntoView({ block: 'nearest' });
     });
-    if (activeCase) logStudy(activeCase.id + '/' + currentStage.id, benchAreaKey[activeCase.area], choice.correct);
+    if (activeCase) logStudy(storage, activeCase.id + '/' + currentStage.id, benchAreaKey[activeCase.area], choice.correct);
     const next = [...answers, { choiceId, correct: choice.correct }];
     setAnswers(next);
     saveStep(stageIndex, next);
@@ -425,7 +449,7 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
         </section>
         {casePassEnabled && <>
           <div className="case-access">
-            <strong>{pro ? 'Exam Pass · All cases unlocked' : freeCount + ' free · ' + (catalog.length - freeCount) + ' more with the Exam Pass'}</strong>
+            <strong>{pro ? (missing?.size ? 'Exam Pass active' : 'Exam Pass · All cases unlocked') : freeCount + ' free · ' + (catalog.length - freeCount) + ' more with the Exam Pass'}</strong>
             <Link to="/pro">{paid ? 'My pass' : 'What the pass adds →'}</Link>
           </div>
           {!pro && <div className="case-difficulty pilot-switch" role="group" aria-label="Case access">
@@ -480,7 +504,7 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
               const resume = mark && mark.index < item.stages.length;
               const art = item.area.replace(/^analytic-/, '').replace('-procedures', 's');
               return (
-                <button type="button" className="case-card" key={item.id}
+                <button type="button" className="case-card" key={item.id} disabled={missing?.has(item.id)}
                   onClick={() => startCase(item, resume ? mark : undefined)}>
                   <span className="case-card-number">Case {String(number).padStart(2, '0')} · {item.id === 'pilot-ppv' ? 'Laboratory math' : benchAreaLabel[item.area]}</span>
                   <img className={photo ? 'case-thumb photo' : 'case-thumb'} alt="" loading="lazy"
@@ -489,8 +513,8 @@ function CaseLibrary({ paid, catalog }: { paid: boolean; catalog: LibraryCase[] 
                   <span className="case-card-meta">{difficultyLabels[item.difficulty]} · {item.stages.length} steps · ~{Math.ceil(item.stages.length * 1.5)} min</span>
                   {!!mark?.scores?.length && <span className="case-card-meta">Latest score · {latest(item)}/{item.stages.length}</span>}
                   <span className="case-action">
-                    {!canOpen(item) ? 'Preview case' : resume ? 'Resume step ' + (mark.index + 1) : mark?.completed ? '✓ Completed · Retry' : 'Start case'} →
-                    <small>{!canOpen(item) && <FontAwesomeIcon icon={faLock} />}{!freeCase(item.id) ? 'Exam Pass' : casePassEnabled ? 'Free' : photo ? 'Photo case' : ''}</small>
+                    {missing?.has(item.id) ? 'Temporarily unavailable' : !canOpen(item) ? 'Preview case' : resume ? 'Resume step ' + (mark.index + 1) : mark?.completed ? '✓ Completed · Retry' : 'Start case'} →
+                    <small>{!missing?.has(item.id) && !canOpen(item) && <FontAwesomeIcon icon={faLock} />}{!freeCase(item.id) ? 'Exam Pass' : casePassEnabled ? 'Free' : photo ? 'Photo case' : ''}</small>
                   </span>
                 </button>
               );

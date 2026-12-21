@@ -16,6 +16,9 @@ import './LabRun.css';
 
 import { clock, Progress, readProgress, saveProgress } from './progress';
 
+// Preserve the original files for older players during the rollout.
+const PRIVATE_MEDIA = 'cc-v1/';
+
 function EpisodeTitle({episode: e}: {episode: AnyEpisode}) {
   return <>{e.organism ? <i>{e.name}</i> : e.name}</>;
 }
@@ -93,14 +96,66 @@ type UpNext = {episode: LabEpisode; locked: boolean};
 // done(true) also scrolls to the knowledge check.
 type Done = (scroll?: boolean) => void;
 
-function Player({src, poster, done, upNext}: {src: string; poster?: string; done: Done; upNext?: UpNext}) {
+function EnglishTrack({src, fail, selected = true}: {src: string; selected?: boolean; fail: (error: boolean) => void}) {
+  const ref = useRef<HTMLTrackElement>(null);
+  // Track errors do not bubble to the video element. A cached failure may precede the effect.
+  useEffect(() => {
+    const track = ref.current;
+    if (!track) return;
+    const unavailable = () => fail(true);
+    track.addEventListener('error', unavailable);
+    if (track.readyState === HTMLTrackElement.ERROR) unavailable();
+    return () => track.removeEventListener('error', unavailable);
+  }, [src, fail]);
+  return <track kind="captions" src={src} srcLang="en" label="English" default={selected} ref={ref} />;
+}
+
+// A track signed in the private bucket must never be cached by the site worker.
+// Fetch it only after access is confirmed and release its URL with the player.
+function PassCaptions({slug, expires, fail}: {slug: string; expires: number; fail: (error: boolean) => void}) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    let objectUrl = '';
+    const load = async () => {
+      const seconds = Math.min(600, Math.floor((expires - Date.now()) / 1000));
+      if (!supabase || seconds < 1) return fail(true);
+      const {data} = await supabase.storage.from('lab-run-premium').createSignedUrl(PRIVATE_MEDIA + slug + '.vtt', seconds);
+      if (controller.signal.aborted) return;
+      if (!data?.signedUrl) return fail(true);
+      const response = await fetch(data.signedUrl, {signal: controller.signal, cache: 'no-store'});
+      if (!response.ok) throw new Error("Captions unavailable");
+      const text = await response.text();
+      if (controller.signal.aborted) return;
+      if (Date.now() >= expires || !text.startsWith('WEBVTT')) return fail(true);
+      objectUrl = URL.createObjectURL(new Blob([text], {type: 'text/vtt'}));
+      setSrc(objectUrl);
+    };
+    void load().catch(() => { if (!controller.signal.aborted) fail(true); });
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [slug, expires, fail]);
+  return src ? <EnglishTrack src={src} fail={fail} /> : null;
+}
+
+function Player({src, poster, done, upNext, renew, captions}: {src: string; captions: string | {slug: string; expires: number}; renew?: () => void; poster?: string; done: Done; upNext?: UpNext}) {
   const [error, setError] = useState(false);
+  const [captionError, setCaptionError] = useState(false);
   const [muted, setMuted] = useState(false);
   const [ended, setEnded] = useState(false);
   const { user } = useAuth();
   const { slug = '' } = useParams();
+  const finishAction = useRef<HTMLButtonElement>(null);
   const last = useRef(-1);
   const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    // Keep keyboard users in the player without interrupting anyone reading below.
+    if (ended && document.activeElement === ref.current) {
+      finishAction.current?.focus({preventScroll: true});
+    }
+  }, [ended]);
   // GA4 video events, each sent at most once per visit to the episode page.
   const sent = useRef(new Set<string>());
   const report = (name: string) => {
@@ -132,51 +187,64 @@ function Player({src, poster, done, upNext}: {src: string; poster?: string; done
   const replay = () => {
     const v = ref.current;
     setEnded(false);
-    if (v) { v.currentTime = 0; void v.play().catch(() => undefined); }
+    if (v) {
+      v.currentTime = 0;
+      v.focus({preventScroll: true});
+      void v.play().catch(() => undefined);
+    }
   };
-  if (error) return <p className="lr-player-note">Video unavailable. Read the takeaway below or <button type="button" className="lr-text-btn" onClick={() => setError(false)}>retry playback</button>.</p>;
-  return <div className="lr-video">
-    <video src={src} poster={poster} aria-label="Lab Run episode with built-in captions" controls playsInline preload="metadata" ref={ref}
-      onLoadedMetadata={({currentTarget:v}) => {
-        const saved = readProgress(slug, user?.id);
-        if (saved?.seconds && saved.seconds < v.duration) v.currentTime = saved.seconds;
-        autoplay(v);
-      }}
-      onVolumeChange={({currentTarget:v}) => { if (!v.muted) setMuted(false); }}
-      onTimeUpdate={({currentTarget:v}) => {
-        const second = Math.floor(v.currentTime);
-        if (v.paused || second === last.current) return;
-        last.current = second;
-        saveProgress(slug, user?.id, v);
-        if (v.duration > 0 && v.currentTime / v.duration >= 0.5) report('lab_run_halfway');
-      }}
-      onPlay={() => { setEnded(false); report('lab_run_play'); }}
-      onPause={({currentTarget:v}) => saveProgress(slug, user?.id, v)}
-      onEnded={({currentTarget:v}) => {
-        saveProgress(slug, user?.id, v);
-        report('lab_run_complete');
-        setEnded(true);
-        done(false);
-      }} onError={() => setError(true)} />
-    {muted && !ended && <button type="button" className="lr-unmute" onClick={() => {
-      const v = ref.current;
-      if (v) { v.muted = false; void v.play().catch(() => undefined); }
-      setMuted(false);
-    }}><FontAwesomeIcon icon={faVolumeHigh} aria-hidden="true" /> Tap for sound</button>}
-    {ended && <div className="lr-endscreen" role="group" aria-label="Episode finished">
-      <button type="button" className="lm-btn lm-btn--primary" onClick={() => done(true)}>Answer the question <FontAwesomeIcon icon={faArrowDown} aria-hidden="true" /></button>
-      {upNext && <Link className="lr-endscreen-next" to={runPath(upNext.episode)}>
-        <span className={'lr-art' + (upNext.locked ? ' lr-art--locked' : '')}>
-          <img src={thumbSrc(upNext.episode)} alt="" width="640" height="480" />
-          {upNext.locked && <span className="lr-lock" title="Exam Pass"><FontAwesomeIcon icon={faLock} aria-hidden="true" /></span>}
-          <span className="lr-duration">{upNext.episode.duration}</span>
-        </span>
-        <span className="lr-endscreen-label">Next{upNext.locked ? ' · Exam Pass' : ''}</span>
-        <strong><EpisodeTitle episode={upNext.episode} /></strong>
-      </Link>}
-      <button type="button" className="lr-endscreen-replay" onClick={replay}><FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" /> Replay</button>
-    </div>}
-  </div>;
+  if (error) return <p className="lr-player-note">Video unavailable. Read the takeaway below or <button type="button" className="lr-text-btn" onClick={renew ?? (() => setError(false))}>retry playback</button>.</p>;
+  return <>
+    <div className="lr-video">
+      <video src={src} poster={poster} aria-labelledby="lr-episode-title" aria-description="Lab Run video with English captions" controls playsInline preload="metadata" ref={ref}
+        onLoadedMetadata={({currentTarget:v}) => {
+          const saved = readProgress(slug, user?.id);
+          if (saved?.seconds && saved.seconds < v.duration) v.currentTime = saved.seconds;
+          if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) autoplay(v);
+        }}
+        onVolumeChange={({currentTarget:v}) => { if (!v.muted) setMuted(false); }}
+        onTimeUpdate={({currentTarget:v}) => {
+          const second = Math.floor(v.currentTime);
+          if (v.paused || second === last.current) return;
+          last.current = second;
+          saveProgress(slug, user?.id, v);
+          if (v.duration > 0 && v.currentTime / v.duration >= 0.5) report('lab_run_halfway');
+        }}
+        onPlay={() => { setEnded(false); report('lab_run_play'); }}
+        onPause={({currentTarget:v}) => saveProgress(slug, user?.id, v)}
+        onEnded={({currentTarget:v}) => {
+          saveProgress(slug, user?.id, v);
+          report('lab_run_complete');
+          setEnded(true);
+          done(false);
+        }} onError={event => {
+          if (event.target === event.currentTarget) setError(true);
+        }}>
+        {typeof captions === 'string'
+          ? <EnglishTrack src={captions} selected={false} fail={setCaptionError} />
+          : <PassCaptions key={captions.expires} {...captions} fail={setCaptionError} />}
+      </video>
+      {muted && !ended && <button type="button" className="lr-unmute" onClick={() => {
+        const v = ref.current;
+        if (v) { v.muted = false; v.focus({preventScroll: true}); void v.play().catch(() => undefined); }
+        setMuted(false);
+      }}><FontAwesomeIcon icon={faVolumeHigh} aria-hidden="true" /> Tap for sound</button>}
+      {ended && <div className="lr-endscreen" role="group" aria-label="Episode finished">
+        <button ref={finishAction} type="button" className="lm-btn lm-btn--primary" onClick={() => done(true)}>Answer the question <FontAwesomeIcon icon={faArrowDown} aria-hidden="true" /></button>
+        {upNext && <Link className="lr-endscreen-next" to={runPath(upNext.episode)}>
+          <span className={'lr-art' + (upNext.locked ? ' lr-art--locked' : '')}>
+            <img src={thumbSrc(upNext.episode)} alt="" width="640" height="480" />
+            {upNext.locked && <span className="lr-lock" title="Exam Pass"><FontAwesomeIcon icon={faLock} aria-hidden="true" /></span>}
+            <span className="lr-duration">{upNext.episode.duration}</span>
+          </span>
+          <span className="lr-endscreen-label">Next{upNext.locked ? ' · Exam Pass' : ''}</span>
+          <strong><EpisodeTitle episode={upNext.episode} /></strong>
+        </Link>}
+        <button type="button" className="lr-endscreen-replay" onClick={replay}><FontAwesomeIcon icon={faRotateLeft} aria-hidden="true" /> Replay</button>
+      </div>}
+    </div>
+    {captionError && <p className="lr-player-note" role="status">English captions couldn’t load. Reload the page to try again.</p>}
+  </>;
 }
 
 // Paid episode without an active pass: the episode art with a lock, and one way in.
@@ -189,7 +257,7 @@ function LockedPlayer({episode, signedIn}: {episode: LabEpisode; signedIn: boole
     <div className="lr-locked-body">
       <p className="lr-locked-title">Watch with an Exam Pass</p>
       <p>Includes the full episode and its knowledge check.</p>
-      <Link className="lm-btn lm-btn--primary" to="/pro">Get Exam Pass</Link>
+      <Link className="lm-btn lm-btn--primary" to={'/pro?episode=' + encodeURIComponent(episode.slug)}>Get Exam Pass</Link>
       {!signedIn && <p className="lr-locked-more">Already have a pass? <Link to={buildAuthRedirectPath('/login', runPath(episode))}>Sign in</Link></p>}
     </div>
   </div>;
@@ -207,7 +275,7 @@ function PassPlayer({episode, done, pass, upNext}: {episode: LabEpisode; done: D
     setUrl('');
     setError(false);
     if (user?.id && expires > Date.now() && supabase) {
-      supabase.storage.from('lab-run-premium').createSignedUrl(episode.slug + '.mp4', 600)
+      supabase.storage.from('lab-run-premium').createSignedUrl(PRIVATE_MEDIA + episode.slug + '.mp4', Math.max(1, Math.min(600, Math.floor((expires - Date.now()) / 1000))))
         .then(({data}) => {
           if (!current) return;
           if (data?.signedUrl) setUrl(data.signedUrl);
@@ -220,7 +288,7 @@ function PassPlayer({episode, done, pass, upNext}: {episode: LabEpisode; done: D
   if (isLoading) return <p className="lr-player-note">Checking access…</p>;
   if (failed || error) return <p className="lr-player-note">Playback unavailable. <button type="button" className="lr-text-btn" onClick={() => { retry(n => n + 1); void refresh(); }}>Try again</button></p>;
   if (!activeUntil || activeUntil.getTime() <= Date.now()) return <LockedPlayer episode={episode} signedIn />;
-  return url ? <Player src={url} poster={posterSrc(episode)} done={done} upNext={upNext} /> : <p className="lr-player-note">Loading episode…</p>;
+  return url ? <Player key={url} src={url} captions={{slug: episode.slug, expires}} renew={() => { setUrl(''); retry(n => n + 1); void refresh(); }} poster={posterSrc(episode)} done={done} upNext={upNext} /> : <p className="lr-player-note">Loading episode…</p>;
 }
 
 const letters = ['A', 'B', 'C', 'D', 'E'];
@@ -234,7 +302,13 @@ function Watch({episode: e}: {episode: LabEpisode}) {
   const prev = labRuns[index - 1];
   const next = labRuns[index + 1];
   const practice = labSeasons.find(season => season.number === e.season)?.practice;
-  const done = (scroll = true) => { setWatched(true); if (scroll) why.current?.scrollIntoView({block:'center'}); };
+  const done = (scroll = true) => {
+    setWatched(true);
+    if (scroll) {
+      why.current?.querySelector<HTMLButtonElement>('.lr-choice')?.focus({preventScroll: true});
+      why.current?.scrollIntoView({block: 'center'});
+    }
+  };
   const pass = useExamPass();
   // Paid episodes show only the hook question as a preview; the explanation and knowledge check need an active pass.
   const passActive = !!pass.activeUntil && pass.activeUntil.getTime() > Date.now();
@@ -251,7 +325,7 @@ function Watch({episode: e}: {episode: LabEpisode}) {
     </section>
     <section className="lr-detail" aria-label="Episode">
       <div className="lr-player">
-        {isFree(e) ? <Player src={'/lab-run/' + e.slug + '.mp4'} poster={posterSrc(e)} done={done} upNext={upNext} /> : <PassPlayer key={user?.id} episode={e} done={done} pass={pass} upNext={upNext} />}
+        {isFree(e) ? <Player src={'/lab-run/' + e.slug + '.mp4'} captions={'/lab-run/' + e.slug + '.vtt'} poster={posterSrc(e)} done={done} upNext={upNext} /> : <PassPlayer key={user?.id} episode={e} done={done} pass={pass} upNext={upNext} />}
       </div>
       <div ref={why} className="lr-notes lm-panel">
         {watched && <p className="lr-complete" role="status"><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> Episode complete</p>}

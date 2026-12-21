@@ -1,3 +1,4 @@
+import { useStudyStorage } from '../../hooks/useStudyStorage';
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -10,6 +11,7 @@ import { selectCheck } from './selectCheck';
 
 export default function AtlasCheck({slug, title, subject}: {slug: string; title: string; subject: string}) {
   const {user, isAuthReady} = useAuth();
+  const storage = useStudyStorage();
   const [choice, setChoice] = useState('');
   const [blocked, setBlocked] = useState(() => !guestQuestionsLeft());
   const feedback = useRef<HTMLDivElement>(null);
@@ -27,7 +29,7 @@ export default function AtlasCheck({slug, title, subject}: {slug: string; title:
     if (choice) return;
     if (!user && !consumeGuestQuestion()) { setBlocked(true); return; }
     setChoice(value);
-    logStudy(q.id, benchAreaKey[q.area], value === q.answer);
+    logStudy(storage, q.id, benchAreaKey[q.area], value === q.answer);
     trackEvent('atlas_check_answered', tags);
     requestAnimationFrame(() => feedback.current?.scrollIntoView({block: 'nearest'}));
   }

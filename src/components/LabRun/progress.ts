@@ -1,3 +1,5 @@
+import { guestStudy } from '../../utils/studyStorage';
+
 export type Progress = { seconds: number; duration: number; updated: number; complete: boolean };
 
 function key(slug: string, account?: string) {
@@ -6,7 +8,8 @@ function key(slug: string, account?: string) {
 
 export function readProgress(slug: string, account?: string): Progress | undefined {
   try {
-    const item = JSON.parse(localStorage.getItem(key(slug, account)) || 'null');
+    const store = account ? localStorage : guestStudy;
+    const item = JSON.parse(store.getItem(key(slug, account)) || 'null');
     if (item && Number.isFinite(item.duration) && item.duration > 0 &&
         Number.isFinite(item.seconds) && item.seconds >= 0 && item.seconds < item.duration &&
         Number.isFinite(item.updated) && typeof item.complete === 'boolean') return item;
@@ -22,7 +25,8 @@ export function saveProgress(slug: string, account: string | undefined, video: H
     duration, updated: Date.now(), complete: ended || !!previous?.complete
   };
   try {
-    localStorage.setItem(key(slug, account), JSON.stringify(item));
+    const store = account ? localStorage : guestStudy;
+    store.setItem(key(slug, account), JSON.stringify(item));
   } catch { /* Storage is optional. */ }
 }
 

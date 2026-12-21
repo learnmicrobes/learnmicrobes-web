@@ -1,3 +1,5 @@
+import { useStudyStorage } from '../../hooks/useStudyStorage';
+import type { StudyStorage } from '../../utils/studyStorage';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { faLock } from '@fortawesome/free-solid-svg-icons';
@@ -215,8 +217,8 @@ const getNextTestPrompt = (question: string) => {
   return 'Best next move: pick the most reliable branch-point test available from the current isolate.';
 };
 
-const getInitialState = (storageKey: string) => {
-  const saved = localStorage.getItem(storageKey);
+const getInitialState = (storage: StudyStorage, storageKey: string) => {
+  const saved = storage.getItem(storageKey);
   if (!saved) {
     return null;
   }
@@ -445,7 +447,8 @@ const RoadmapExperience: React.FC<RoadmapExperienceProps> = ({
   const location = useLocation();
   const currentAuthRedirect = `${location.pathname}${location.search}`;
   const { user } = useAuth();
-  const savedState = getInitialState(storageKey);
+  const storage = useStudyStorage();
+  const savedState = getInitialState(storage, storageKey);
   const savedMode = localStorage.getItem(`${storageKey}_mode`);
   const savedHotkeys = localStorage.getItem(`${storageKey}_hotkeys`);
   const savedGuidance = localStorage.getItem(`${storageKey}_guidance`);
@@ -517,13 +520,13 @@ const RoadmapExperience: React.FC<RoadmapExperienceProps> = ({
   const showRoadmapSearchResults = roadmapSearch.trim().length >= 2;
 
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify({
+    storage.setItem(storageKey, JSON.stringify({
       currentStepId,
       history,
       currentConclusion,
       conclusionTests
     }));
-  }, [storageKey, currentStepId, history, currentConclusion, conclusionTests]);
+  }, [storage, storageKey, currentStepId, history, currentConclusion, conclusionTests]);
 
   useEffect(() => {
     localStorage.setItem(`${storageKey}_mode`, detailMode);
@@ -581,7 +584,7 @@ const RoadmapExperience: React.FC<RoadmapExperienceProps> = ({
     setCurrentConclusion('');
     setConclusionTests([]);
     setRoadmapSearch('');
-    localStorage.removeItem(storageKey);
+    storage.removeItem(storageKey);
   };
 
   const handleResumeFrom = (index: number) => {

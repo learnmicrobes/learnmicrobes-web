@@ -4,6 +4,7 @@
    names a bench term. Before anything is typed it is an A–Z index of the site. */
 
 .search-page {
+  overflow-wrap: anywhere;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
@@ -22,6 +23,7 @@
 
 /* ---------- Hero: heading, box, filters ---------- */
 .search-hero {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 14px;
   padding-top: 4px;
@@ -749,3 +751,9 @@
     padding: 16px;
   }
 }
+
+.search-page :is(button, a):focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: -2px;
+}
+.search-alpha-title, .search-hit-link { scroll-margin-top: 10rem; }

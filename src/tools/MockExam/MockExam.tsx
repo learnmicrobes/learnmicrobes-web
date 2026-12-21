@@ -1,16 +1,20 @@
+import { useStudyStorage } from '../../hooks/useStudyStorage';
+import { readStudyJson, type StudyStorage } from '../../utils/studyStorage';
 import { practiceFocus } from './practiceFocus';
 import { catalog, casePassEnabled } from '../../data/caseCatalog.generated';
-import { logStudy } from '../../utils/studyPlan';
+import { logStudyBatch } from '../../utils/studyPlan';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight, faCheckCircle, faClock, faCompress, faExpand, faFlag, faXmarkCircle } from '@fortawesome/free-solid-svg-icons';
+import { faCheckCircle, faClock, faCompress, faExpand, faFlag, faXmarkCircle } from '@fortawesome/free-solid-svg-icons';
 import { questionBank } from '../../data/questionBank';
 import type { QuestionBankItem } from '../../data/questionBank';
 import { useAuth } from '../../context/AuthContext';
-import { useQuizHistory } from '../../hooks/useQuizHistory';
+import { activateExam, commitCurrent, durationMs, restoreExam, scoreAt, STATE_KEY, type ExamState } from './examSession';
+import { recordResult } from './examHistory';
+import { useExamTab } from './useExamTab';
 import { useExamPass } from '../../hooks/useExamPass';
-import { EXAM_PASS_ON_SALE, EXAM_PASS_PRICE, buildExamPassCheckoutUrl, formatPassDate } from '../../config/examPass';
+import { EXAM_PASS_ON_SALE, EXAM_PASS_PRICE, EXAM_PASS_DAILY_NOTE, formatPassDate } from '../../config/examPass';
 import FoundingPriceNote from '../../components/Pro/FoundingPriceNote';
 import { SUPPORT_EMAIL } from '../../config/contact';
 import { supabase } from '../../lib/supabaseClient';
@@ -20,92 +24,40 @@ import {
   MOCK_AREA_LABELS,
   MOCK_DIFFICULTY_LABELS,
   MOCK_EXAM_LENGTH,
-  MOCK_EXAM_SECONDS,
   buildSchedule,
   pickQuestion,
   planBlueprint,
   reviseAnswer,
   shuffle,
   summarizeExam,
-  toggleFlag,
-  updateAbility
+  toggleFlag
 } from './mockExamEngine';
 import type { MockResponse } from './mockExamEngine';
 import './MockExam.css';
 
-const STATE_KEY = 'learnmicrobes_mock_exam_state';
 const SEEN_KEY = 'learnmicrobes_mock_exam_seen';
-const STATE_VERSION = 1;
 const SEEN_LIMIT = 1000;
 const LOW_TIME_SECONDS = 5 * 60;
-
-type ExamState = {
-  version: number;
-  // reviewing: every question has been served, the clock still runs, and
-  // answers can be changed before scoring, as on the real exam.
-  status: 'running' | 'reviewing' | 'finished';
-  startedAt: number;
-  deadline: number;
-  finishedAt: number | null;
-  timedOut: boolean;
-  schedule: string[];
-  ability: number;
-  responses: MockResponse[];
-  saved: boolean;
-  // Optional so exams saved before flagging existed still load.
-  flagged?: string[];
-};
 
 const publishedQuestions = questionBank.filter((question) => question.status === 'published');
 const questionsById = new Map(publishedQuestions.map((question) => [question.id, question]));
 
-const readJson = <T,>(key: string): T | null => {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : null;
-  } catch {
-    return null;
-  }
+const loadSeen = (storage: StudyStorage) => {
+  const seen = readStudyJson<string[]>(storage, SEEN_KEY);
+  return new Set<string>(Array.isArray(seen) ? seen : []);
 };
 
-const writeJson = (key: string, value: unknown) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Private mode or a full quota: the exam still runs, it just will not survive a reload.
-  }
-};
-
-const clearState = () => {
-  try {
-    localStorage.removeItem(STATE_KEY);
-  } catch {
-    // Nothing to clear.
-  }
-};
-
-// A saved exam is only trusted if every question in it still exists.
-const loadState = (): ExamState | null => {
-  const saved = readJson<ExamState>(STATE_KEY);
-  if (!saved || saved.version !== STATE_VERSION || !Array.isArray(saved.responses)) {
-    return null;
-  }
-  return saved.responses.every((response) => questionsById.has(response.id)) ? saved : null;
-};
-
-const loadSeen = () => new Set(readJson<string[]>(SEEN_KEY) ?? []);
-
-const nextQuestion = (state: ExamState): MockResponse | null => {
+const nextQuestion = (state: ExamState, storage: StudyStorage): MockResponse | null => {
   const slot = state.responses.length;
   if (slot >= state.schedule.length) {
     return null;
   }
   const question = pickQuestion({
     pool: publishedQuestions,
-    area: state.schedule[slot] as QuestionBankItem['area'],
+    area: state.schedule[slot],
     ability: state.ability,
     usedIds: new Set(state.responses.map((response) => response.id)),
-    seenIds: loadSeen(),
+    seenIds: loadSeen(storage),
     random: Math.random
   });
   if (!question) {
@@ -147,10 +99,41 @@ const formatDuration = (ms: number) => {
 };
 
 export default function MockExam() {
+  const { user } = useAuth();
+  const [params] = useSearchParams();
+  const returned = params.get('pass') === 'success';
+  const access = useExamTab(returned ? undefined : user?.id);
+  if (returned) return <Navigate replace to="/pro?pass=success" />;
+  if (access === 'waiting') return <p role="status">Checking for an open exam.</p>;
+  if (access === 'busy') return (
+    <div className="mock-exam">
+      <h1>Check your other tabs</h1>
+      <p>Continue in the original exam tab, or close it and try again here. A running timer continues.</p>
+      <button className="lm-btn lm-btn--secondary" onClick={() => window.location.reload()}>Try again</button>
+    </div>
+  );
+  return <ExamPage />;
+}
+
+function ExamPage() {
   const { user, isAuthReady } = useAuth();
-  const { saveQuizAttempt } = useQuizHistory();
-  const [exam, setExam] = useState<ExamState | null>(() => loadState());
-  const [selected, setSelected] = useState<string | null>(null);
+  const userId = user?.id;
+  const storage = useStudyStorage();
+  const [initial] = useState(() => user ? restoreExam(storage, questionsById) : null);
+  const [exam, setExam] = useState<ExamState | null>(initial === 'invalid' ? null : initial);
+  const [invalid, setInvalid] = useState(initial === 'invalid');
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState('');
+  const [writeFailed, setWriteFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const active = useRef(exam);
+  const claiming = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const [now, setNow] = useState(() => Date.now());
   const [confirmingEnd, setConfirmingEnd] = useState(false);
   const [missedOnly, setMissedOnly] = useState(true);
@@ -162,13 +145,9 @@ export default function MockExam() {
   const [flaggedOnly, setFlaggedOnly] = useState(false);
   const fullscreenSupported = useMemo(canFullscreen, []);
   // One free attempt per account. null while the check is still loading.
-  const [freeAttemptUsed, setFreeAttemptUsed] = useState<boolean | null>(null);
+  const [freeAttemptUsed, setFreeAttemptUsed] = useState<boolean | null | 'error'>(null);
+  const [eligibilityCheck, setEligibilityCheck] = useState(0);
   const { activeUntil: passActiveUntil, isLoading: isPassLoading, failed: passFailed, refresh: refreshPass } = useExamPass();
-  // Stripe sends buyers back to /mock-exam?pass=success. The webhook usually
-  // lands within seconds, so the page checks again for about 30 seconds.
-  const [searchParams] = useSearchParams();
-  const returnedFromCheckout = searchParams.get('pass') === 'success';
-  const [confirmStatus, setConfirmStatus] = useState<'idle' | 'waiting' | 'late'>('idle');
   const isRunning = exam?.status === 'running' || exam?.status === 'reviewing';
   const flagged = exam?.flagged ?? [];
 
@@ -213,139 +192,145 @@ export default function MockExam() {
   }, []);
 
   const persist = useCallback((next: ExamState | null) => {
+    if (!mounted.current) return;
+    const ok = next ? storage.setItem(STATE_KEY, JSON.stringify(next)) : storage.removeItem(STATE_KEY);
+    setWriteFailed(!ok);
+    if (!next && !ok) return;
+    active.current = next;
     setExam(next);
-    if (next) {
-      writeJson(STATE_KEY, next);
-    } else {
-      clearState();
-    }
-  }, []);
+  }, [storage]);
 
-  const finish = useCallback((state: ExamState, timedOut: boolean) => {
-    const { responses } = state;
-    const finished: ExamState = { ...state, responses, status: 'finished', finishedAt: Date.now(), timedOut };
+  const finish = useCallback((state: ExamState, time: number) => {
+    if (active.current !== state || (state.status !== 'running' && state.status !== 'reviewing')) return;
+    const finished = scoreAt(state, time);
     persist(finished);
+    const { responses } = finished;
+    logStudyBatch(storage, responses.map(r => ({ id: 'mock-' + r.id, subject: 'mock', correct: r.correct })));
 
-    const seen = loadSeen();
+    const seen = loadSeen(storage);
     responses.forEach((response) => seen.add(response.id));
-    writeJson(SEEN_KEY, Array.from(seen).slice(-SEEN_LIMIT));
+    storage.setItem(SEEN_KEY, JSON.stringify(Array.from(seen).slice(-SEEN_LIMIT)));
 
-    const summary = summarizeExam(responses, state.ability);
+    const summary = summarizeExam(responses, finished.ability);
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => undefined);
     }
-    trackEvent(timedOut ? 'mock_timed_out' : 'mock_completed', {
+    trackEvent(finished.timedOut ? 'mock_timed_out' : 'mock_completed', {
       answered: summary.answered,
       score_band: Math.floor(summary.percent / 10) * 10,
       level: summary.levelReached
     });
     window.scrollTo({ top: 0 });
-  }, [persist]);
+  }, [persist, storage]);
 
-  // Has this account already started its free attempt? A row is written at the
-  // start of an attempt (see start below), so quitting does not reset it. If the
-  // check itself fails, the learner is let in rather than locked out of a free
-  // feature by a network or setup problem.
-  const userId = user?.id ?? null;
+  // A paid start leaves the free attempt available after expiry.
   useEffect(() => {
-    if (!userId) {
-      setFreeAttemptUsed(null);
-      return undefined;
-    }
-    if (!supabase) {
-      setFreeAttemptUsed(false);
-      return undefined;
-    }
+    if (!userId || (exam?.status && exam.status !== 'finished')) return;
     let cancelled = false;
     setFreeAttemptUsed(null);
-    supabase
-      .from('mock_exam_attempts')
-      .select('id')
-      .eq('user_id', userId)
-      .limit(1)
-      .then(({ data, error }) => {
-        if (!cancelled) {
-          setFreeAttemptUsed(!error && Array.isArray(data) && data.length > 0);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [userId]);
-
-  useEffect(() => {
-    if (!returnedFromCheckout || !userId || isPassLoading || passActiveUntil) {
-      setConfirmStatus('idle');
-      return undefined;
+    async function check() {
+      try {
+        if (!supabase) throw new Error();
+        const { data, error } = await supabase.from('mock_exam_attempts')
+          .select('id').eq('user_id', userId).eq('kind', 'free').limit(1);
+        if (!cancelled) setFreeAttemptUsed(error || !Array.isArray(data) ? 'error' : data.length > 0);
+      } catch { if (!cancelled) setFreeAttemptUsed('error'); }
     }
-    setConfirmStatus('waiting');
-    let tries = 0;
-    const timer = window.setInterval(() => {
-      tries += 1;
-      refreshPass().then((until) => {
-        if (until) {
-          window.clearInterval(timer);
-        } else if (tries >= 10) {
-          window.clearInterval(timer);
-          setConfirmStatus('late');
-        }
-      });
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [returnedFromCheckout, userId, isPassLoading, passActiveUntil, refreshPass]);
+    void check();
+    return () => { cancelled = true; };
+  }, [userId, eligibilityCheck, exam?.status]);
 
   const hasPass = Boolean(passActiveUntil);
 
-  const start = () => {
-    if (userId && supabase) {
-      // Not awaited: the clock starts at once, and a failed write only means
-      // this attempt is not counted.
-      supabase
-        .from('mock_exam_attempts')
-        .insert({ user_id: userId, kind: hasPass ? 'pass' : 'free' })
-        .then(() => undefined);
+  const start = async () => {
+    if (!userId || !supabase || claiming.current || (exam && exam.status !== 'pending')) return;
+    claiming.current = true;
+    setStarting(true);
+    setStartError('');
+    try {
+      let pending = exam;
+      if (!pending) {
+        const schedule = buildSchedule(planBlueprint(publishedQuestions), Math.random);
+        if (schedule.length !== MOCK_EXAM_LENGTH || !globalThis.crypto?.randomUUID) {
+          setStartError('This browser could not prepare the exam. Your attempt has not started.');
+          return;
+        }
+        const base: ExamState = {
+          version: 2, attemptId: crypto.randomUUID(), kind: hasPass ? 'pass' : 'free',
+          status: 'pending', startedAt: 0, deadline: durationMs, finishedAt: null,
+          timedOut: false, schedule, ability: 0, responses: [], saved: false, flagged: []
+        };
+        const first = nextQuestion(base, storage);
+        if (!first) {
+          setStartError('No questions are available. Your attempt has not started.');
+          return;
+        }
+        pending = { ...base, responses: [first] };
+        // Write the request ID and first shuffled question before spending a start.
+        if (!storage.setItem(STATE_KEY, JSON.stringify(pending))) {
+          setStartError('Allow browser storage or free up space to save your progress. Your attempt has not started.');
+          return;
+        }
+        active.current = pending;
+        setExam(pending);
+      }
+      const { data, error } = await supabase.rpc('claim_mock_exam', {
+        p_attempt_id: pending.attemptId, p_expected_kind: pending.kind
+      }).single<{ outcome: string; attempt_kind: ExamState['kind']; started: string; checked_at: string }>();
+      if (!mounted.current || active.current !== pending) return;
+      if (error || !data) throw new Error();
+      if (data.outcome === 'used' || data.outcome === 'pass_changed') {
+        persist(null);
+        setStartError(data.outcome === 'used'
+          ? 'Your free attempt already started. To resume, use the browser where you started it.'
+          : 'Your pass is no longer active. We left your free attempt unchanged.');
+        void refreshPass();
+        return;
+      }
+      if (data.outcome !== 'ok') throw new Error();
+      const time = Date.now();
+      const next = activateExam(pending, data.attempt_kind, data.started, data.checked_at, time);
+      persist(next);
+      setNow(time);
+      if (next.kind === 'free') setFreeAttemptUsed(true);
+      trackEvent('mock_started', { signed_in: true, with_pass: next.kind === 'pass' });
+      window.scrollTo({ top: 0 });
+    } catch {
+      setStartError('We could not confirm your start. The clock may already be running. Reconnect and retry this same attempt.');
+    } finally {
+      claiming.current = false;
+      if (mounted.current) setStarting(false);
     }
-    setFreeAttemptUsed(true);
-    const startedAt = Date.now();
-    const base: ExamState = {
-      version: STATE_VERSION,
-      status: 'running',
-      startedAt,
-      deadline: startedAt + MOCK_EXAM_SECONDS * 1000,
-      finishedAt: null,
-      timedOut: false,
-      schedule: buildSchedule(planBlueprint(publishedQuestions), Math.random),
-      ability: 0,
-      responses: [],
-      saved: false
-    };
-    const first = nextQuestion(base);
-    persist(first ? { ...base, responses: [first] } : base);
-    setSelected(null);
-    setNow(startedAt);
-    trackEvent('mock_started', { signed_in: Boolean(user), with_pass: hasPass });
-    window.scrollTo({ top: 0 });
   };
 
-  // The clock is wall time against a fixed deadline, so it keeps running while
-  // the tab is hidden or the phone is locked, the same as a real timed exam.
   useEffect(() => {
-    if (!isRunning) {
-      return undefined;
-    }
-    const tick = () => setNow(Date.now());
+    if (!isRunning) return;
+    const tick = () => {
+      const time = Date.now();
+      setNow(time);
+      const state = active.current;
+      if (state && time >= state.deadline) finish(state, time);
+    };
     tick();
     const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
-  }, [isRunning]);
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('focus', tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+      window.removeEventListener('focus', tick);
+    };
+  }, [isRunning, finish]);
 
-  useEffect(() => {
-    if ((exam?.status === 'running' || exam?.status === 'reviewing') && now >= exam.deadline) {
-      // Drop the question that was on screen but never answered.
-      const answered = exam.responses.filter((response) => response.selected !== null);
-      finish({ ...exam, responses: answered }, true);
-    }
-  }, [exam, now, finish]);
+  // Event handlers also check the deadline. A delayed interval after phone
+  // sleep must never grant another answer or allow a late review edit.
+  function canEdit(state: ExamState) {
+    if (state !== active.current || !isRunning) return false;
+    const time = Date.now();
+    if (time < state.deadline) return true;
+    finish(state, time);
+    return false;
+  }
 
   const current = exam?.status === 'running' ? exam.responses[exam.responses.length - 1] : undefined;
   const currentQuestion = current ? questionsById.get(current.id) : undefined;
@@ -364,22 +349,13 @@ export default function MockExam() {
   }, [currentId]);
 
   const flag = (id: string) => {
-    if (exam) {
+    if (exam && canEdit(exam)) {
       persist({ ...exam, flagged: toggleFlag(flagged, id) });
     }
   };
 
-  // Answered questions only: the one on screen when the exam moved to review
-  // was never answered and counts as not reached.
   const goToReview = (state: ExamState) => {
-    const answered = state.responses.filter((response) => response.selected !== null);
-    const answeredIds = new Set(answered.map((response) => response.id));
-    persist({
-      ...state,
-      responses: answered,
-      flagged: (state.flagged ?? []).filter((id) => answeredIds.has(id)),
-      status: 'reviewing'
-    });
+    persist({ ...state, status: 'reviewing' });
     setReviewingId(null);
     setFlaggedOnly(false);
     window.scrollTo({ top: 0 });
@@ -387,7 +363,7 @@ export default function MockExam() {
 
   const changeAnswer = (response: MockResponse, choice: string) => {
     const question = questionsById.get(response.id);
-    if (!exam || !question) {
+    if (!exam || !question || !canEdit(exam)) {
       return;
     }
     persist({ ...exam, responses: reviseAnswer(exam.responses, response.id, choice, question.answer) });
@@ -399,65 +375,79 @@ export default function MockExam() {
   };
 
   const submitAnswer = () => {
-    if (!exam || !current || !currentQuestion || selected === null) {
-      return;
-    }
-    const correct = selected === currentQuestion.answer;
-    logStudy('mock-' + current.id, 'mock', correct);
-    const answered: MockResponse = { ...current, selected, correct };
-    const responses = [...exam.responses.slice(0, -1), answered];
-    const ability = updateAbility(exam.ability, current.difficulty, correct);
-    const updated: ExamState = { ...exam, responses, ability };
-    setSelected(null);
-
-    const following = nextQuestion(updated);
+    if (!exam || !current || current.selected === null || !canEdit(exam)) return;
+    setConfirmingEnd(false);
+    const updated = commitCurrent(exam);
+    const following = nextQuestion(updated, storage);
     if (!following) {
       goToReview(updated);
       return;
     }
-    persist({ ...updated, responses: [...responses, following] });
+    persist({ ...updated, responses: [...updated.responses, following] });
     window.scrollTo({ top: 0 });
   };
 
   const endEarly = () => {
-    if (!exam) {
-      return;
-    }
+    if (!exam || !canEdit(exam)) return;
     setConfirmingEnd(false);
-    goToReview(exam);
+    goToReview(commitCurrent(exam));
   };
 
   const summary = useMemo(() => (
     exam?.status === 'finished' ? summarizeExam(exam.responses, exam.ability) : null
   ), [exam]);
 
-  // Signed-in learners get the result in their quiz history, once.
   useEffect(() => {
-    if (!exam || exam.status !== 'finished' || exam.saved || !user || !summary) {
-      return;
-    }
-    persist({ ...exam, saved: true });
-    saveQuizAttempt({
-      quizName: 'Mock Exam',
-      category: 'Mock exam (100 questions)',
-      difficulty: 'Adaptive',
-      questionCount: summary.total,
-      correctCount: summary.correct,
-      missedCount: summary.total - summary.correct,
-      scorePercent: summary.percent,
-      weakAreas: summary.weakAreas
-    }).then((result) => {
-      setSaveMessage(result.ok ? 'Saved to your quiz history.' : 'This result could not be saved to your history.');
+    if (!exam || exam.status !== 'finished' || exam.saved || !userId || !summary) return;
+    let cancelled = false;
+    setSaving(true);
+    setSaveMessage('Saving to your quiz history…');
+    recordResult(userId, exam, summary).catch(() => false).then(ok => {
+      if (cancelled || active.current !== exam) return;
+      setSaving(false);
+      if (ok) persist({ ...exam, saved: true });
+      setSaveMessage(ok ? 'Saved to your quiz history.' : 'Quiz history could not be updated. Reconnect and retry.');
     });
-  }, [exam, user, summary, persist, saveQuizAttempt]);
+    return () => { cancelled = true; };
+  }, [exam, userId, summary, persist, retry]);
 
   const restart = () => {
+    if (!exam?.saved) return;
+    setFreeAttemptUsed(null);
     persist(null);
     setSaveMessage('');
     setMissedOnly(true);
     setReviewingId(null);
     window.scrollTo({ top: 0 });
   };
+
+  if (invalid) return (
+    <div className="mock-exam">
+      <h1>We could not restore this exam</h1>
+      <p>The saved attempt is incomplete or its questions have changed. Your quiz history is unchanged. Contact {SUPPORT_EMAIL} before clearing this copy if you need help.</p>
+      <button className="lm-btn lm-btn--secondary" onClick={() => {
+        if (storage.removeItem(STATE_KEY)) setInvalid(false);
+        else setWriteFailed(true);
+      }}>Clear the unreadable local copy</button>
+      {writeFailed && <p role="alert">Could not clear this copy. Check your browser storage.</p>}
+    </div>
+  );
+
+  if (exam?.status === 'pending') return (
+    <div className="mock-exam">
+      <h1>{starting ? 'Confirming your start' : 'Resume your start request'}</h1>
+      <p role="status">{starting ? 'Keep this tab open while we check your attempt.' :
+        startError || 'Your start was interrupted. The clock may already be running. Retry to check the same attempt.'}</p>
+      {!starting && <button className="lm-btn lm-btn--primary mock-exam-retry" onClick={start}>Retry this attempt</button>}
+    </div>
+  );
+
+  const storageNotice = writeFailed && (
+    <div role="alert" className="mock-exam-panel">
+      <p>Progress could not be saved on this device. Keep this tab open, free up space and try again.</p>
+      <button className="lm-btn lm-btn--secondary" onClick={() => persist(exam)}>Retry local save</button>
+    </div>
+  );
 
   if (!exam) {
     const plan = planBlueprint(publishedQuestions);
@@ -467,29 +457,17 @@ export default function MockExam() {
           <span className="lm-kicker">M(ASCP) microbiology practice</span>
           <h1>Adaptive mock exam</h1>
           <p className="mock-exam-lead">
-            {MOCK_EXAM_LENGTH} questions in 2 hours 30 minutes. Each answer moves the next question:
-            a correct answer makes it slightly harder, a miss slightly easier.
+            {MOCK_EXAM_LENGTH} questions in 2 hours 30 minutes. Correct answers raise the target difficulty.
+            Missed answers lower it.
           </p>
           {!user && <p className="mock-exam-note">One free attempt with an account. Starting the exam uses your attempt, so set aside the full time before you begin.</p>}
         </header>
-
-        {user && confirmStatus !== 'idle' && (
-          <section className="mock-exam-panel mock-exam-used" aria-live="polite" aria-labelledby="mock-exam-confirm-title">
-            <h2 id="mock-exam-confirm-title">
-              {confirmStatus === 'waiting' ? 'Confirming your Exam Pass' : 'Your pass has not shown up yet'}
-            </h2>
-            <p>
-              {confirmStatus === 'waiting'
-                ? 'Thanks for your purchase. This usually takes a few seconds.'
-                : `Payments sometimes take a minute to reach us. Refresh this page in a minute. If your pass is still missing, email ${SUPPORT_EMAIL} with your Link receipt and we will sort it out.`}
-            </p>
-          </section>
-        )}
 
         <section className="mock-exam-panel" aria-labelledby="mock-exam-rules-title">
           <h2 id="mock-exam-rules-title">Before you start</h2>
           <ul className="mock-exam-rules">
             <li>The clock keeps running if you leave the page or lock your phone.</li>
+            <li>Each selection saves in this browser. Sign back in here to resume. Clearing site data removes your answers.</li>
             <li>One question at a time. You cannot skip ahead.</li>
             <li>Flag any question you are unsure of. After the last question you can review and change answers while time remains.</li>
             <li>Answers and explanations appear at the end, not during the exam.</li>
@@ -509,7 +487,12 @@ export default function MockExam() {
           </ul>
         </section>
 
-        {!isAuthReady || (user && (freeAttemptUsed === null || isPassLoading || confirmStatus === 'waiting')) ? null : user && passFailed ? (
+        {startError && <p role="alert">{startError}</p>}
+        {!isAuthReady || (user && (freeAttemptUsed === null || isPassLoading)) ? (
+          <p role="status">Checking your exam access…</p>
+        ) : user && freeAttemptUsed === 'error' ? (
+          <button type="button" className="lm-btn lm-btn--secondary" onClick={() => setEligibilityCheck(n => n + 1)}>Could not check your attempt. Retry</button>
+        ) : user && passFailed ? (
           <button type="button" className="lm-btn lm-btn--secondary" onClick={() => refreshPass()}>Could not verify your pass. Retry</button>
         ) : user && freeAttemptUsed && !hasPass ? (
           <section className="mock-exam-panel mock-exam-used" aria-labelledby="mock-exam-used-title">
@@ -527,16 +510,13 @@ export default function MockExam() {
             )}
             <div className="mock-exam-used-actions">
               {casePassEnabled && <Link to="/case-study-simulator?tier=free">Browse free clinical cases</Link>}
-              {EXAM_PASS_ON_SALE && !returnedFromCheckout && (
+              {EXAM_PASS_ON_SALE && (
                 <>
-                  <a
-                    ref={observeOffer} data-offer="exam_intro"
-                    href={buildExamPassCheckoutUrl(user.id, user.email)}
-                    className="lm-btn lm-btn--primary lm-btn--block"
-                    onClick={() => trackEvent('exam_pass_checkout_opened', { placement: 'exam_intro' })}
-                  >
-                    Get the Exam Pass{EXAM_PASS_PRICE ? `, ${EXAM_PASS_PRICE}` : ''}
-                  </a>
+                  <Link ref={observeOffer} data-offer="exam_intro" to="/pro?from=mock"
+                    className="lm-btn lm-btn--primary lm-btn--block">
+                    Get the Exam Pass{EXAM_PASS_PRICE ? ', ' + EXAM_PASS_PRICE : ''}
+                  </Link>
+                  {EXAM_PASS_DAILY_NOTE && <span className="mock-exam-daily">{EXAM_PASS_DAILY_NOTE}</span>}
                   <FoundingPriceNote className="mock-exam-founding" />
                 </>
               )}
@@ -558,13 +538,12 @@ export default function MockExam() {
           </section>
         ) : user ? (
           <>
-            <button type="button" className="lm-btn lm-btn--primary lm-btn--block mock-exam-start" onClick={start}>
-              Start the 2:30 clock
-              <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+            <button type="button" className="lm-btn lm-btn--primary lm-btn--block mock-exam-start" disabled={starting} onClick={start}>
+              Start the 2 h 30 min exam
             </button>
             <p className="mock-exam-note mock-exam-signin">
               {passActiveUntil
-                ? `Exam Pass active until ${formatPassDate(passActiveUntil)}. Start as many mock exams as you like until then.`
+                ? `Exam Pass active until ${formatPassDate(passActiveUntil)}. Unlimited starts until then. Paid starts preserve any unused free attempt.`
                 : 'This is your one free full attempt, so start when you have 2 hours 30 minutes.'}
             </p>
             {passActiveUntil && casePassEnabled && <Link to="/case-study-simulator">Open your unlocked cases →</Link>}
@@ -583,7 +562,6 @@ export default function MockExam() {
               className="lm-btn lm-btn--primary lm-btn--block mock-exam-start"
             >
               Create a free account to start
-              <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
             </Link>
             <p className="mock-exam-note mock-exam-signin">
               Your results save to your quiz history.{' '}
@@ -658,16 +636,17 @@ export default function MockExam() {
 
     return (
       <div className="mock-exam mock-exam--running">
+        {storageNotice}
         {renderBar(`Question ${number} of ${MOCK_EXAM_LENGTH}`, (number - 1) / MOCK_EXAM_LENGTH)}
 
         <section className="mock-exam-question" aria-labelledby="mock-exam-prompt">
-          {renderQuestion(current, currentQuestion, selected, setSelected)}
+          {renderQuestion(current, currentQuestion, current.selected, choice => changeAnswer(current, choice))}
 
           <button
             type="button"
             className="lm-btn lm-btn--primary lm-btn--block"
             onClick={submitAnswer}
-            disabled={selected === null}
+            disabled={current.selected === null}
           >
             {number === MOCK_EXAM_LENGTH ? 'Go to review' : 'Next question'}
           </button>
@@ -676,7 +655,7 @@ export default function MockExam() {
         <div className="mock-exam-end">
           {confirmingEnd ? (
             <div className="mock-exam-confirm" role="group" aria-label="End the exam early">
-              <p>Stop here and go to review? Questions you have not reached count as missed.</p>
+              <p>Go to review now? Your selected answers will count. Unanswered questions count as missed.</p>
               <div>
                 <button type="button" className="lm-btn lm-btn--secondary lm-btn--sm" onClick={endEarly}>Go to review</button>
                 <button type="button" className="lm-btn lm-btn--ghost lm-btn--sm" onClick={() => setConfirmingEnd(false)}>Keep going</button>
@@ -696,6 +675,7 @@ export default function MockExam() {
     const position = exam.responses.indexOf(reviewing) + 1;
     return (
       <div className="mock-exam mock-exam--running">
+        {storageNotice}
         {renderBar(`Review: question ${position}`, 1)}
 
         <section className="mock-exam-question" aria-labelledby="mock-exam-prompt">
@@ -717,6 +697,7 @@ export default function MockExam() {
 
     return (
       <div className="mock-exam mock-exam--running">
+        {storageNotice}
         {renderBar('Review', 1)}
 
         <header className="mock-exam-intro">
@@ -738,7 +719,7 @@ export default function MockExam() {
             {exam.responses.length} answered, {flagged.length} flagged.
             {unreached > 0 && ` ${unreached} not reached, which count as missed.`}
           </p>
-          {listed.length === 0 && <p className="mock-exam-note">No flagged questions.</p>}
+          {listed.length === 0 && <p className="mock-exam-note">{flaggedOnly ? 'No flagged questions.' : 'No questions answered.'}</p>}
           <ol className="mock-exam-review-list">
             {listed.map(({ response, position }) => {
               const question = questionsById.get(response.id);
@@ -763,7 +744,7 @@ export default function MockExam() {
           </ol>
         </section>
 
-        <button type="button" className="lm-btn lm-btn--primary lm-btn--block" onClick={() => finish(exam, false)}>
+        <button type="button" className="lm-btn lm-btn--primary lm-btn--block" onClick={() => finish(exam, Date.now())}>
           Finish and score
         </button>
       </div>
@@ -791,18 +772,23 @@ export default function MockExam() {
           <span>{summary.correct} of {summary.total} correct</span>
         </div>
         <div>
-          <strong>{MOCK_DIFFICULTY_LABELS[summary.levelReached]}</strong>
-          <span>Level reached</span>
+          <strong>{summary.answered ? MOCK_DIFFICULTY_LABELS[summary.levelReached] : '—'}</strong>
+          <span>Final target level</span>
         </div>
         <div>
           <strong>{formatDuration(duration)}</strong>
           <span>{summary.answered} answered</span>
         </div>
       </section>
-      {saveMessage && <p className="mock-exam-note" role="status">{saveMessage}</p>}
+      {storageNotice}
+      <p className="mock-exam-note">Your score is the percentage correct out of all {summary.total} questions. It does not predict an official exam result.</p>
+      <p className="mock-exam-note" role="status">{exam.saved ? 'Saved to your quiz history.' : saveMessage}</p>
+      {!exam.saved && !saving && (
+        <button className="lm-btn lm-btn--secondary mock-exam-retry" onClick={() => setRetry(n => n + 1)}>Retry saving result</button>
+      )}
 
       <section className="mock-exam-panel" aria-labelledby="mock-exam-areas-title">
-        <h2 id="mock-exam-areas-title">By area</h2>
+        <h2 id="mock-exam-areas-title">By area · answered questions</h2>
         <ul className="mock-exam-areas">
           {summary.byArea.map((area) => (
             <li key={area.area} className={area.percent < 70 ? 'is-weak' : undefined}>
@@ -828,17 +814,16 @@ export default function MockExam() {
           onClick={() => trackEvent('mock_review_practice_clicked')}>
           {focus ? 'Practice ' + focus.label + ' for free' : 'Practice by subject for free'}
         </Link>
-        {user && freeAttemptUsed && !isPassLoading && !passFailed && !hasPass && EXAM_PASS_ON_SALE && !returnedFromCheckout && (
+        {user && freeAttemptUsed === true && !isPassLoading && !passFailed && !hasPass && EXAM_PASS_ON_SALE && (
           <div className="mock-next-pass">
             <h3>Want another timed attempt?</h3>
             <p>The Exam Pass includes unlimited mock exams{casePassEnabled && ' and all ' + catalog.length + ' clinical cases'} for 90 days. One payment, no automatic renewal.</p>
-            <a className="lm-btn lm-btn--primary" ref={observeOffer} data-offer="exam_results"
-              href={buildExamPassCheckoutUrl(user.id, user.email)}
-              onClick={() => trackEvent('exam_pass_checkout_opened', { placement: 'exam_results' })}>
-              Get the Exam Pass{EXAM_PASS_PRICE ? ' · ' + EXAM_PASS_PRICE : ''}
-            </a>
+            <Link className="lm-btn lm-btn--primary" ref={observeOffer} data-offer="exam_results" to="/pro?from=mock">
+              Get the Exam Pass{EXAM_PASS_PRICE ? ', ' + EXAM_PASS_PRICE : ''}
+            </Link>
+            {EXAM_PASS_DAILY_NOTE && <span className="mock-exam-daily">{EXAM_PASS_DAILY_NOTE}</span>}
             <FoundingPriceNote className="mock-exam-founding" />
-            {casePassEnabled && <Link to="/pro" onClick={() => trackEvent('mock_compare_clicked')}>Compare plans</Link>}
+
           </div>
         )}
       </section>
@@ -852,11 +837,11 @@ export default function MockExam() {
           </label>
         </div>
         {reviewed.length === 0 && (
-          <p className="mock-exam-note">Nothing missed among the questions you answered.</p>
+          <p className="mock-exam-note">{summary.answered ? 'All your submitted answers were correct.' : 'No answers submitted.'}</p>
         )}
         {summary.answered < summary.total && (
           <p className="mock-exam-note">
-            {summary.total - summary.answered} questions were not reached and count as missed.
+            {summary.total - summary.answered} {summary.total - summary.answered === 1 ? 'question was unanswered and counts' : 'questions were unanswered and count'} as missed.
           </p>
         )}
         <ol className="mock-exam-review">
@@ -897,7 +882,7 @@ export default function MockExam() {
       </section>
 
 
-      <button type="button" className="lm-btn lm-btn--primary lm-btn--block" onClick={restart}>
+      <button type="button" className="lm-btn lm-btn--primary lm-btn--block" onClick={restart} disabled={!exam.saved || saving}>
         Done
       </button>
     </div>

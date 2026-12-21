@@ -1,3 +1,5 @@
+import { useStudyStorage } from '../../hooks/useStudyStorage';
+import type { StudyStorage } from '../../utils/studyStorage';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -26,18 +28,18 @@ type SavedQuizSnapshot = {
   answeredCount: number;
 };
 
-const readNumber = (key: string) => {
+const readNumber = (storage: StudyStorage, key: string) => {
   try {
-    const value = Number(window.localStorage.getItem(key));
+    const value = Number(storage.getItem(key));
     return Number.isFinite(value) && value > 0 ? value : 0;
   } catch (error) {
     return 0;
   }
 };
 
-const readSavedQuiz = (): SavedQuizSnapshot | null => {
+const readSavedQuiz = (storage: StudyStorage): SavedQuizSnapshot | null => {
   try {
-    const raw = window.localStorage.getItem(QUIZ_STORAGE_KEY);
+    const raw = storage.getItem(QUIZ_STORAGE_KEY);
 
     if (!raw) {
       return null;
@@ -165,6 +167,7 @@ const pluralize = (count: number, word: string) => `${count.toLocaleString()} ${
 export default function PracticePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const storage = useStudyStorage();
   const { quizAttempts, weakestAreas } = useQuizHistory();
   const [difficulty, setDifficulty] = useState<StudyQuizDifficulty>('intermediate');
   const [savedQuiz, setSavedQuiz] = useState<SavedQuizSnapshot | null>(null);
@@ -174,10 +177,10 @@ export default function PracticePage() {
   const quizStats = useMemo(() => getStudyQuizStats(), []);
 
   useEffect(() => {
-    setSavedQuiz(readSavedQuiz());
-    setStreak(readNumber(STREAK_STORAGE_KEY));
-    setBestStreak(readNumber(BEST_STREAK_STORAGE_KEY));
-  }, []);
+    setSavedQuiz(readSavedQuiz(storage));
+    setStreak(readNumber(storage, STREAK_STORAGE_KEY));
+    setBestStreak(readNumber(storage, BEST_STREAK_STORAGE_KEY));
+  }, [storage]);
 
   const lastAttempt = quizAttempts[0] ?? null;
   const difficultyLabel = studyQuizDifficultyLabels[difficulty];

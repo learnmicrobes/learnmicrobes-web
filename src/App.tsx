@@ -1,16 +1,18 @@
+import { useStudyStorage } from './hooks/useStudyStorage';
+import { devicePreferences, tabPreferences } from './utils/studyStorage';
 import { PlanShortcut } from './components/PlanShortcut';
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faArrowRight,
-  faChevronRight,
   faFire,
   faPlay,
   faTrophy
 } from '@fortawesome/free-solid-svg-icons';
-import { FEEDBACK_FORM_URL } from './config/forms';
-import { socialLanding, trackEvent, trackReturnVisit } from './utils/analytics';
+import FeedbackButton from './components/Privacy/FeedbackButton';
+import PrivacyControls from './components/Privacy/PrivacyControls';
+import { subscribePrivacy } from './utils/privacy';
+import { socialLanding, trackEvent, syncAnalytics } from './utils/analytics';
 import { buildAuthRedirectPath } from './utils/authRedirect';
 import { useAuth } from './context/AuthContext';
 import { learnIndex, visualIndex } from './data/contentIndex.generated';
@@ -25,12 +27,9 @@ import { toolGroups, resolveRouteAlias } from './components/Shell/navigation';
 import { getDailyRotation, getDateDayNumber, getLocalDateStamp } from './data/dailyRotation';
 import './App.css';
 import './Home.css';
-import { isFree, labRuns, runPath } from './data/labRun';
-
-// Free episodes, so a first-time visitor can always play the one the home hero offers.
-// The newest one is the default (prerendered HTML); the browser then shuffles among them.
-const freeLabRuns = labRuns.filter(isFree);
-const defaultHeroLabRun = freeLabRuns[freeLabRuns.length - 1];
+import { labRuns, runPath } from './data/labRun';
+import { homeEpisode, homeStart } from './components/Home/homeStart';
+import { clock } from './components/LabRun/progress';
 
 const getDailyFeaturedBenchCard = () => {
   const dayNumber = getDateDayNumber(getLocalDateStamp());
@@ -51,7 +50,6 @@ const HOME_SCREEN_HINT_QUIET_MS = 60 * 24 * 60 * 60 * 1000;
 // and the one students use least.
 type HomeTask = {
   title: string;
-  cta: string;
   path: string;
   /** Our own drawn artwork in public/home-tasks. */
   image: string;
@@ -61,37 +59,31 @@ const homeTasks: HomeTask[] = [
   {
     image: '/home-tasks/practice.webp',
     title: 'Practice by subject',
-    cta: 'Open practice',
     path: '/practice'
   },
   {
     image: '/home-tasks/ascp-prep.svg',
     title: 'Prepare for M(ASCP)',
-    cta: 'Open ASCP prep',
     path: '/ascp-microbiology-review'
   },
   {
     image: '/home-tasks/learn.webp',
     title: 'Learn the fundamentals',
-    cta: 'Open the learn hub',
     path: '/learn'
   },
   {
     image: '/home-tasks/atlas.webp',
     title: 'Explore the Visual Atlas',
-    cta: 'Open the atlas',
     path: '/visuals'
   },
   {
     image: '/home-tasks/bench-tests.webp',
     title: 'Interpret a lab test',
-    cta: 'Open bench tests',
     path: '/biochemical-tests'
   },
   {
     image: '/home-tasks/unknown-isolate.webp',
     title: 'Work through an unknown',
-    cta: 'Open the workup',
     path: '/unknown-isolate-workup'
   }
 ];
@@ -111,55 +103,27 @@ const DailyPreview = lazy(() => import('./data/dailyQuestion').then(({ getDailyQ
 })));
 const FeaturedBenchVisual = lazy(() => import('./components/Home/FeaturedBenchVisual'));
 
-type HomeQuizProgress = { starter?: number; answered: number; streak: number; bestStreak: number };
-
-// Reads the same keys StudyQuiz writes, without importing StudyQuiz (and with it
-// the question bank) into the app shell.
-const readHomeQuizProgress = (): HomeQuizProgress => {
-  try {
-    const raw = window.localStorage.getItem('learnmicrobes_study_quiz_state');
-    const parsed = raw ? (JSON.parse(raw) as { answeredIds?: unknown }) : null;
-    const answeredIds = parsed?.answeredIds;
-    const answered = Array.isArray(answeredIds) ? answeredIds.length : 0;
-    const readCount = (key: string) => {
-      const value = Number(window.localStorage.getItem(key));
-      return Number.isFinite(value) && value > 0 ? value : 0;
-    };
-
-    return {
-      starter: JSON.parse(localStorage.getItem('lm.starter.v1') || '[]')?.length ?? 0,
-      answered,
-      streak: readCount('learnmicrobes_study_quiz_streak'),
-      bestStreak: readCount('learnmicrobes_study_quiz_best_streak')
-    };
-  } catch (error) {
-    return { answered: 0, streak: 0, bestStreak: 0 };
-  }
-};
-
 export default function App() {
-  const [heroLabRun, setHeroLabRun] = useState(defaultHeroLabRun);
-  useEffect(() => {
-    if (freeLabRuns.length > 1) setHeroLabRun(freeLabRuns[Math.floor(Math.random() * freeLabRuns.length)]);
-  }, []);
   const location = useLocation();
   const lastLanding = useRef('');
   useEffect(() => {
-    trackReturnVisit();
+    syncAnalytics();
     const landing = socialLanding(location.search);
     if (!landing || lastLanding.current === location.key) return;
     lastLanding.current = location.key;
     trackEvent('review_week_landing', landing);
   }, [location.key, location.search]);
+  useEffect(() => subscribePrivacy(syncAnalytics), []);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const storage = useStudyStorage();
   const [isMobile, setIsMobile] = useState(false);
   // Dismissing the Add to Home Screen hint used to hide it forever, so anyone who
   // tapped Dismiss once could never find the install steps again. It now goes
   // quiet for a while and comes back, and the new key means the people already
   // holding the old permanent flag see it once more.
   const [isHomeScreenHintDismissed, setIsHomeScreenHintDismissed] = useState(() => {
-    const dismissedAt = Number(localStorage.getItem(HOME_SCREEN_HINT_KEY));
+    const dismissedAt = Number(devicePreferences.getItem(HOME_SCREEN_HINT_KEY));
     return Number.isFinite(dismissedAt) && dismissedAt > 0
       && Date.now() - dismissedAt < HOME_SCREEN_HINT_QUIET_MS;
   });
@@ -167,19 +131,13 @@ export default function App() {
   const isStarterQuiz = location.pathname === '/study-quiz' && new URLSearchParams(location.search).get('starter') === '1';
   const [showDepthNudge, setShowDepthNudge] = useState(false);
   const [isNudgeDismissed, setIsNudgeDismissed] = useState(
-    () => sessionStorage.getItem('lm_nudge_dismissed') === 'true'
+    () => tabPreferences.getItem('lm_nudge_dismissed') === 'true'
   );
 
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    const saved = localStorage.getItem('darkMode');
-    if (saved !== null) {
-      return JSON.parse(saved);
-    }
-    return false;
-  });
+  const [isDarkMode, setIsDarkMode] = useState(() => devicePreferences.getItem('darkMode') === 'true');
 
   useEffect(() => {
-    localStorage.setItem('darkMode', JSON.stringify(isDarkMode));
+    devicePreferences.setItem('darkMode', JSON.stringify(isDarkMode));
     if (isDarkMode) {
       document.body.classList.add('dark-mode');
     } else {
@@ -215,9 +173,9 @@ export default function App() {
       return;
     }
 
-    const raw = sessionStorage.getItem('lm_page_count') ?? '0';
+    const raw = tabPreferences.getItem('lm_page_count') ?? '0';
     const count = parseInt(raw, 10) + 1;
-    sessionStorage.setItem('lm_page_count', String(count));
+    tabPreferences.setItem('lm_page_count', String(count));
 
     if (count >= 6) {
       setShowDepthNudge(true);
@@ -225,7 +183,7 @@ export default function App() {
   }, [location.pathname, isNudgeDismissed, user]);
 
   const dismissHomeScreenHint = () => {
-    localStorage.setItem(HOME_SCREEN_HINT_KEY, String(Date.now()));
+    devicePreferences.setItem(HOME_SCREEN_HINT_KEY, String(Date.now()));
     setIsHomeScreenHintDismissed(true);
   };
 
@@ -309,22 +267,6 @@ export default function App() {
   // Date maths only — no question bank in the shell. See data/dailyRotation.ts.
   const todaysSubject = useMemo(() => getDailyRotation(getLocalDateStamp()).poolLabel, []);
 
-  const openExternalForm = (url: string) => {
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
-
-  const handleFeedbackClick = (locationName: string) => {
-    trackEvent('feedback_clicked', {
-      location: locationName,
-      destination: FEEDBACK_FORM_URL
-    });
-    trackEvent('lead_form_viewed', {
-      location: locationName,
-      form_name: 'feedback_form'
-    });
-    openExternalForm(FEEDBACK_FORM_URL);
-  };
-
   const handleCreateAccountClick = (locationName: string) => {
     trackEvent('signup_cta_clicked', {
       location: locationName,
@@ -337,14 +279,20 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
-  const [homeQuizProgress, setHomeQuizProgress] = useState<HomeQuizProgress>(readHomeQuizProgress);
-
-  // Refresh when returning home, so a quiz answered a minute ago shows up.
-  useEffect(() => {
-    if (isHomeRoute) {
-      setHomeQuizProgress(readHomeQuizProgress());
-    }
-  }, [isHomeRoute]);
+  // Refresh on each visit and keep guest and account progress separate.
+  const home = useMemo(() => {
+    if (!isHomeRoute) return null;
+    const count = (key: string) => {
+      const n = Number(storage.getItem(key));
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    };
+    return {
+      ...homeStart(storage, !!user?.id),
+      watch: homeEpisode(user?.id),
+      streak: count('learnmicrobes_study_quiz_streak'),
+      bestStreak: count('learnmicrobes_study_quiz_best_streak')
+    };
+  }, [isHomeRoute, storage, user?.id]);
 
   const featuredCardRef = useRef<HTMLDivElement | null>(null);
   const [isFeaturedNear, setIsFeaturedNear] = useState(false);
@@ -704,53 +652,45 @@ export default function App() {
       />
 
       <main className={`app-main ${isHomeRoute ? 'app-main--home' : ''}`.trim()}>
-        {isHomeRoute ? (
+        {home ? (
           <div className="home-v1">
             <section className="home-hero" aria-labelledby="home-title">
               <div className="home-hero-copy">
                 <span className="lm-kicker">Clinical microbiology &amp; ASCP review</span>
                 <h1 id="home-title">Learn the bench, not the list.</h1>
-                <p>
-                  Practice clinical microbiology with short quizzes, real lab images, memorable organism videos and timed mock exams.
-                </p>
+                <p>{home.description}</p>
                 <div className="home-hero-actions">
-                  {user ? (
-                    <Link
-                      className="lm-btn lm-btn--primary"
-                      to={homeQuizProgress.answered > 0 ? '/study-quiz' : '/practice'}
-                    >
-                      {homeQuizProgress.answered > 0 ? 'Resume quiz' : 'Start practicing'}
-                    </Link>
-                  ) : (
-                    <>
-                      <Link className="lm-btn lm-btn--primary" to={homeQuizProgress.answered ? '/study-quiz' : '/study-quiz?starter=1'}>
-                        {homeQuizProgress.answered ? 'Continue practice' : homeQuizProgress.starter === 5 ? 'Review my 5 answers' : homeQuizProgress.starter ? 'Resume quick practice' : 'Try 5 free questions'}
-                      </Link>
-                      <Link className="lm-btn lm-btn--secondary" to="/mock-exam">Take a free mock exam</Link>
-                      <small className="home-access-note">Practice as a guest · Free account for the mock exam</small>
-                    </>
-                  )}
-                  {heroLabRun && (
-                    <Link
-                      to={runPath(heroLabRun)}
-                      className="home-hero-watch"
-                      onClick={() => trackEvent('tool_opened', { location: 'home_hero_lab_run', tool_name: 'Lab Run', path: runPath(heroLabRun) })}
-                    >
-                      <span className="home-hero-watch-maya" aria-hidden="true">
-                        <img src={`${process.env.PUBLIC_URL}/lab-run/maya.png`} alt="" width="330" height="516" />
-                      </span>
-                      <span className="home-hero-watch-copy">
-                        <span className="home-hero-watch-kicker">Lab Run · Free episode</span>
-                        <strong>{heroLabRun.hook}</strong>
-                        <span>{heroLabRun.question} · {heroLabRun.duration}</span>
-                      </span>
-                      <span className="home-hero-watch-play" aria-hidden="true"><FontAwesomeIcon icon={faPlay} /></span>
-                    </Link>
-                  )}
-                  <AppWaitlist />
+                  <Link className="lm-btn lm-btn--primary" to={home.primary.path}>
+                    {home.primary.text}
+                  </Link>
+                  <Link className="home-hero-alternate" to={home.secondary.path}>
+                    <strong>{home.secondary.text}</strong>
+                    {!user && <span>Free account required</span>}
+                  </Link>
                 </div>
-
               </div>
+              {home.watch && (
+                <Link
+                  to={runPath(home.watch.episode)}
+                  className="home-hero-watch"
+                  onClick={() => trackEvent('tool_opened', { location: 'home_hero_lab_run', tool_name: 'Lab Run' })}
+                >
+                  <span className="home-hero-watch-maya" aria-hidden="true">
+                    <img src="/lab-run/maya.png" alt="" width="330" height="516" />
+                  </span>
+                  <span className="home-hero-watch-copy">
+                    <span className="home-hero-watch-kicker">
+                      Lab Run · {home.watch.progress?.seconds ? 'Continue watching' : 'Free episode'}
+                    </span>
+                    <strong>{home.watch.episode.question}</strong>
+                    <span>
+                      {home.watch.episode.organism ? <i>{home.watch.episode.name}</i> : home.watch.episode.name}
+                      {' · '}{home.watch.progress?.seconds ? clock(home.watch.progress.seconds) + ' / ' : ''}{home.watch.episode.duration}
+                    </span>
+                  </span>
+                  <span className="home-hero-watch-play" aria-hidden="true"><FontAwesomeIcon icon={faPlay} /></span>
+                </Link>
+              )}
               <div className="home-hero-media" aria-hidden="true">
                 <img
                   src={`${process.env.PUBLIC_URL}/learn-microbes-bench-cover.webp`}
@@ -763,9 +703,8 @@ export default function App() {
               </div>
             </section>
 
-            <PlanShortcut />
             <section className="home-tasks" aria-labelledby="home-tasks-title">
-              <h2 id="home-tasks-title" className="lm-kicker home-tasks-title">What are you trying to do?</h2>
+              <h2 id="home-tasks-title" className="lm-kicker home-tasks-title">Choose a study tool</h2>
               <div className="home-task-grid">
                 {homeTasks.map((task) => (
                   <Link
@@ -778,73 +717,50 @@ export default function App() {
                     <span className="home-task-copy">
                       <strong>{task.title}</strong>
                     </span>
-                    <span className="home-task-cta">
-                      {task.cta}
-                      <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
-                    </span>
                   </Link>
                 ))}
               </div>
             </section>
 
-
-            {isMobile && !isHomeScreenHintDismissed && (
-              <section className="dashboard-home-screen-hint" aria-label="Add Learn Microbes to your phone">
-                <div className="dashboard-home-screen-hint-copy">
-                  <AppPhone className="dashboard-home-screen-hint-phone" />
-                  <span className="dashboard-kicker">Mobile study shortcut</span>
-                  <h2>Save Learn Microbes to your phone.</h2>
-                  <p>
-                    Open it like an app from your Home Screen. On iPhone Safari, tap Share then Add to Home Screen. On Android Chrome, tap the menu then Add to Home screen or Install app.
-                  </p>
-                </div>
-                <button type="button" onClick={dismissHomeScreenHint} aria-label="Dismiss Add to Home Screen hint">
-                  Dismiss
-                </button>
-              </section>
-            )}
+            <PlanShortcut />
 
             <section className="home-account" aria-labelledby="home-account-title">
               {user ? (
                 <div className="home-account-panel lm-panel">
                   <div className="home-account-copy">
                     <span className="lm-kicker home-kicker-row">
-                      {homeQuizProgress.answered > 0 ? 'Pick up where you left off' : 'Start here'}
-                      {homeQuizProgress.streak > 0 && <FontAwesomeIcon icon={faFire} className="home-streak-icon" aria-hidden="true" />}
+                      Study quiz
+                      {home.streak > 0 && <FontAwesomeIcon icon={faFire} className="home-streak-icon" aria-hidden="true" />}
                     </span>
                     <h2 id="home-account-title">
-                      {homeQuizProgress.answered > 0 ? 'Resume your quiz' : 'A few questions is enough to start.'}
+                      Your study progress
                     </h2>
                     <p>
-                      {homeQuizProgress.answered > 0
-                        ? `${homeQuizProgress.answered} question${homeQuizProgress.answered === 1 ? '' : 's'} answered in your last session. Continue where you stopped, or pick a new area.`
+                      {home.answered > 0
+                        ? `${home.answered} question${home.answered === 1 ? '' : 's'} answered in your last session. Continue where you stopped, or pick a new area.`
                         : 'Pick an area and answer a few questions. Every answer comes with an explanation.'}
                     </p>
                   </div>
-                  {(homeQuizProgress.streak > 0 || homeQuizProgress.bestStreak > 0) && (
+                  {(home.streak > 0 || home.bestStreak > 0) && (
                     <div className="home-account-stats">
                       <div className="lm-stat">
                         <span className="lm-stat-icon" aria-hidden="true"><FontAwesomeIcon icon={faFire} /></span>
                         <div>
-                          <strong>{homeQuizProgress.streak}</strong>
+                          <strong>{home.streak}</strong>
                           <small>Answer streak</small>
                         </div>
                       </div>
                       <div className="lm-stat">
                         <span className="lm-stat-icon" aria-hidden="true"><FontAwesomeIcon icon={faTrophy} /></span>
                         <div>
-                          <strong>{homeQuizProgress.bestStreak}</strong>
+                          <strong>{home.bestStreak}</strong>
                           <small>Best streak</small>
                         </div>
                       </div>
                     </div>
                   )}
-                  <Link
-                    className="lm-btn lm-btn--primary lm-btn--block"
-                    to={homeQuizProgress.answered > 0 ? '/study-quiz' : '/practice'}
-                  >
-                    {homeQuizProgress.answered > 0 ? 'Resume quiz' : 'Start practicing'}
-                    <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+                  <Link className="lm-btn lm-btn--secondary lm-btn--block" to="/account">
+                    View my account
                   </Link>
                 </div>
               ) : (
@@ -868,7 +784,9 @@ export default function App() {
               )}
             </section>
 
-            <section className="home-daily-grid" aria-label="Question of the day and featured bench card">
+            <AppWaitlist key={user?.id ?? 'guest'} />
+
+            <section className="home-daily-grid" ref={featuredCardRef} aria-label="Question of the day and featured bench card">
               <div className="home-daily lm-panel">
                 <span className="lm-kicker">Question of the day</span>
                 <h2>{todaysSubject}</h2>
@@ -877,7 +795,7 @@ export default function App() {
                 <Link className="lm-btn lm-btn--primary" to="/daily">Answer today&rsquo;s question</Link>
               </div>
 
-              <div className="home-featured lm-panel" ref={featuredCardRef}>
+              <div className="home-featured lm-panel">
                 <span className="lm-kicker">Featured bench card</span>
                 <h2>{featuredBenchCard.title}</h2>
                 <p>{featuredBenchCard.summary}</p>
@@ -903,6 +821,22 @@ export default function App() {
               </div>
             </section>
 
+            {isMobile && !isHomeScreenHintDismissed && (
+              <section className="dashboard-home-screen-hint" aria-label="Add Learn Microbes to your phone">
+                <div className="dashboard-home-screen-hint-copy">
+                  <AppPhone className="dashboard-home-screen-hint-phone" />
+                  <span className="dashboard-kicker">Mobile study shortcut</span>
+                  <h2>Save Learn Microbes to your phone.</h2>
+                  <p>
+                    Open it like an app from your Home Screen. On iPhone Safari, tap Share then Add to Home Screen. On Android Chrome, tap the menu then Add to Home screen or Install app.
+                  </p>
+                </div>
+                <button type="button" onClick={dismissHomeScreenHint} aria-label="Dismiss Add to Home Screen hint">
+                  Dismiss
+                </button>
+              </section>
+            )}
+
             <StudentTestimonials />
 
           </div>
@@ -913,15 +847,10 @@ export default function App() {
         )}
       </main>
 
+      {isHomeRoute && <PrivacyControls prompt />}
       <SiteFooter />
       <MobileBackButton />
-      <button
-        type="button"
-        className="persistent-feedback-btn"
-        onClick={() => handleFeedbackClick('persistent_feedback_button')}
-      >
-        Send feedback
-      </button>
+      <FeedbackButton className="persistent-feedback-btn" />
       {showDepthNudge && !isStarterQuiz && !isNudgeDismissed && !user && (
         <div className="depth-nudge" role="status" aria-live="polite">
           <div className="depth-nudge-inner">
@@ -943,7 +872,7 @@ export default function App() {
               onClick={() => {
                 setShowDepthNudge(false);
                 setIsNudgeDismissed(true);
-                sessionStorage.setItem('lm_nudge_dismissed', 'true');
+                tabPreferences.setItem('lm_nudge_dismissed', 'true');
               }}
             >
               ×

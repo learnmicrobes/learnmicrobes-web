@@ -9,6 +9,9 @@
   --mx-flag-bg: rgba(154, 91, 18, 0.1);
 
   max-width: 760px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  container: mock / inline-size;
   margin: 0 auto;
   padding: 1.5rem 1rem 3rem;
   display: grid;
@@ -84,7 +87,7 @@ body.dark-mode .mock-exam {
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
   gap: 0.4rem 1rem;
 }
 
@@ -98,6 +101,7 @@ body.dark-mode .mock-exam {
 }
 
 .mock-exam-mix strong {
+  flex: none;
   font-family: var(--font-mono);
   font-weight: 500;
   color: var(--accent);
@@ -126,7 +130,7 @@ body.dark-mode .mock-exam {
   top: var(--mx-header, 62px);
   z-index: 5;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.5rem 1rem;
   margin: 0 -1rem;
@@ -192,6 +196,7 @@ body.dark-mode .mock-exam {
 }
 
 .mock-exam-choices {
+  min-inline-size: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -209,6 +214,8 @@ body.dark-mode .mock-exam {
 }
 
 .mock-exam-choice {
+  position: relative;
+  scroll-margin-block: 6rem 2rem;
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: start;
@@ -228,6 +235,8 @@ body.dark-mode .mock-exam {
 }
 
 .mock-exam-choice input {
+  top: 50%;
+  left: 1rem;
   position: absolute;
   opacity: 0;
   pointer-events: none;
@@ -494,6 +503,7 @@ body.mock-exam-focus .mock-exam-bar {
 }
 
 .mock-exam-review-head {
+  flex-wrap: wrap;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -612,6 +622,15 @@ body.mock-exam-focus .mock-exam-bar {
   .mock-next-pass > a:not(.lm-btn) { display: block; text-align: center; }
 }
 
+.mock-exam .mock-exam-daily {
+  display: block;
+  margin: .25rem 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+.mock-exam-used-actions .mock-exam-daily { text-align: center; }
+
 /* Founding price pencil note under the Exam Pass button (styles in FoundingPriceNote.css). */
 .mock-exam-founding { margin: .1rem 0 .3rem; }
 .mock-next-pass .mock-exam-founding { justify-content: flex-start; }
@@ -621,4 +640,24 @@ body.mock-exam-focus .mock-exam-bar {
   color: var(--accent-strong);
   font-weight: 600;
   text-underline-offset: 3px;
+}
+
+/* Let enlarged button labels wrap without widening the exam grid. */
+.mock-exam .lm-btn {
+  max-width: 100%;
+  padding-block: .4em;
+  white-space: normal;
+  text-align: center;
+}
+.mock-exam :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+@container mock (max-width: 18rem) {
+  .mock-exam-panel, .mock-exam-choice { padding: 12px; }
+  .mock-exam-bar, .mock-exam-score { grid-template-columns: minmax(0, 1fr); }
+  .mock-exam-clock { justify-self: start; }
+  .mock-exam-bar { row-gap: 6px; padding-block: 8px; }
+  .mock-exam-choice { gap: 10px; }
+  .mock-exam-intro h1 { font-size: var(--text-xl); }
 }

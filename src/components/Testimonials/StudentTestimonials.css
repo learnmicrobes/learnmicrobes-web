@@ -163,7 +163,9 @@
   }
 
   .testimonial-card {
-    flex: 0 0 min(17rem, calc(100vw - 5rem));
+    flex: 0 0 min(17rem, calc(100vw - 80px));
+    padding: min(1rem, 16px);
+    overflow-wrap: anywhere;
     min-height: 13rem;
     scroll-snap-align: start;
   }

@@ -1,8 +1,13 @@
+import { beginReview, restoreReview, selectDrills, type ReviewRound } from './quizRound';
+import { useStudyStorage } from '../../hooks/useStudyStorage';
+import {
+  quizStateKey as QUIZ_STORAGE_KEY, starterKey, guestStudy, devicePreferences, type StudyStorage,
+  guestQuizCountKey as GUEST_QUIZ_COUNT_STORAGE_KEY, guestQuizLimit as GUEST_QUIZ_QUESTION_LIMIT
+} from '../../utils/studyStorage';
 import { logStudy } from '../../utils/studyPlan';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  faArrowRight,
   faCheckCircle,
   faClock,
   faFire,
@@ -69,7 +74,8 @@ type SavedQuizState = {
   answeredIds?: string[];
   correctIds?: string[];
   missedAttempts?: QuizAttempt[];
-  reviewMissedOnly?: boolean;
+  review?: ReviewRound;
+  questionId?: string;
 };
 
 type LeaderboardEntry = {
@@ -103,18 +109,15 @@ type LeaderboardScope = 'weekly' | 'allTime';
 // Room for the sticky site header when the takeaway scrolls to the top.
 // Keep in step with the scroll margins on .study-quiz-feedback.
 const REVEAL_TOP_CLEARANCE = 96;
-const QUIZ_STORAGE_KEY = 'learnmicrobes_study_quiz_state';
 const STREAK_STORAGE_KEY = 'learnmicrobes_study_quiz_streak';
 const BEST_STREAK_STORAGE_KEY = 'learnmicrobes_study_quiz_best_streak';
 const TIMED_MODE_STORAGE_KEY = 'learnmicrobes_study_quiz_timed_mode';
-const GUEST_QUIZ_COUNT_STORAGE_KEY = 'learnmicrobes_study_quiz_guest_answer_count';
 const QUIZ_TIMER_SECONDS = 60;
-const GUEST_QUIZ_QUESTION_LIMIT = 15;
 
 export function guestQuestionsLeft() {
   try {
     return Math.max(0, GUEST_QUIZ_QUESTION_LIMIT - Math.max(
-      getSavedNumber(GUEST_QUIZ_COUNT_STORAGE_KEY), getSavedQuizState()?.answeredIds?.length ?? 0
+      getSavedNumber(GUEST_QUIZ_COUNT_STORAGE_KEY), getSavedQuizState(guestStudy)?.answeredIds?.length ?? 0
     ));
   } catch { return 0; }
 }
@@ -122,10 +125,7 @@ export function guestQuestionsLeft() {
 export function consumeGuestQuestion() {
   const left = guestQuestionsLeft();
   if (!left) return false;
-  try {
-    localStorage.setItem(GUEST_QUIZ_COUNT_STORAGE_KEY, String(GUEST_QUIZ_QUESTION_LIMIT - left + 1));
-    return true;
-  } catch { return false; }
+  return devicePreferences.setItem(GUEST_QUIZ_COUNT_STORAGE_KEY, String(GUEST_QUIZ_QUESTION_LIMIT - left + 1));
 }
 const CONFETTI_PIECES = 20;
 const LEADERBOARD_ROW_LIMIT = 10;
@@ -171,8 +171,8 @@ const firstSentence = (text: string) => {
   return match ? match[0] : cleaned;
 };
 
-const getSavedQuizState = (): SavedQuizState | null => {
-  const saved = localStorage.getItem(QUIZ_STORAGE_KEY);
+const getSavedQuizState = (storage: StudyStorage): SavedQuizState | null => {
+  const saved = storage.getItem(QUIZ_STORAGE_KEY);
   if (!saved) {
     return null;
   }
@@ -184,8 +184,8 @@ const getSavedQuizState = (): SavedQuizState | null => {
   }
 };
 
-const getSavedNumber = (key: string) => {
-  const saved = Number(localStorage.getItem(key));
+const getSavedNumber = (key: string, storage: StudyStorage = devicePreferences) => {
+  const saved = Number(storage.getItem(key));
   return Number.isFinite(saved) && saved > 0 ? saved : 0;
 };
 
@@ -383,7 +383,8 @@ const buildQuizQuestions = (): QuizQuestion[] => {
       source: question.source
     }));
 
-  return [...authoredQuestions, ...principleQuestions, ...qcQuestions, ...expectedResultQuestions, ...organismQuestions, ...safetyQuestions];
+  const generated = [...principleQuestions, ...qcQuestions, ...expectedResultQuestions, ...organismQuestions, ...safetyQuestions];
+  return [...authoredQuestions, ...selectDrills(authoredQuestions, generated)];
 };
 
 const categoryLabels: Record<QuizCategory, string> = {
@@ -487,8 +488,9 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
   };
 
   const allQuestions = useMemo(() => buildQuizQuestions().map(shuffleChoices), []);
-  const savedState = useMemo(() => getSavedQuizState(), []);
-  const validQuestionIds = useMemo(() => new Set(allQuestions.map((question) => question.id)), [allQuestions]);
+  const storage = useStudyStorage();
+  const savedState = useMemo(() => getSavedQuizState(storage), [storage]);
+  const questionsById = useMemo(() => new Map(allQuestions.map(q => [q.id, q])), [allQuestions]);
 
   // Practice page deep links (/study-quiz?category=mycology&difficulty=beginner) preset the quiz.
   const linkedFilters = useMemo(() => {
@@ -509,19 +511,33 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
   const savedDifficulty = presetDifficulty ?? (savedState?.difficulty && difficultyLabels[savedState.difficulty] ? savedState.difficulty : 'intermediate');
   const [category, setCategory] = useState<QuizCategory>(savedCategory);
   const [difficulty, setDifficulty] = useState<QuizDifficulty>(savedDifficulty);
-  const [questionIndex, setQuestionIndex] = useState(hasInitialFilter ? 0 : savedState?.questionIndex ?? 0);
-  const [selectedAnswer, setSelectedAnswer] = useState('');
-  const [answeredIds, setAnsweredIds] = useState<string[]>((savedState?.answeredIds ?? []).filter((id) => validQuestionIds.has(id)));
-  const [correctIds, setCorrectIds] = useState<string[]>((savedState?.correctIds ?? []).filter((id) => validQuestionIds.has(id)));
+  const [review, setReview] = useState(() => {
+    if (hasInitialFilter && (presetCategory && presetCategory !== savedState?.category ||
+        presetDifficulty && presetDifficulty !== savedState?.difficulty)) return null;
+    return restoreReview(savedState?.review, questionsById);
+  });
+  const reviewMissedOnly = !!review;
+  const [questionIndex, setQuestionIndex] = useState(() => {
+    if (review) return Math.max(0, review.ids.indexOf(savedState?.questionId ?? ''));
+    if (hasInitialFilter || savedState?.review) return 0;
+    // An editorial change can shift every index after a retired drill.
+    if (savedState?.questionId) {
+      const filtered = allQuestions.filter(q => (savedCategory === 'all' || savedCategory === q.category) && q.difficulty === savedDifficulty);
+      return Math.max(0, filtered.findIndex(q => q.id === savedState.questionId));
+    }
+    return Math.max(0, savedState?.questionIndex ?? 0);
+  });
+  const [normalAnswer, setNormalAnswer] = useState('');
+  const [answeredIds, setAnsweredIds] = useState<string[]>((savedState?.answeredIds ?? []).filter((id) => questionsById.has(id)));
+  const [correctIds, setCorrectIds] = useState<string[]>((savedState?.correctIds ?? []).filter((id) => questionsById.has(id)));
   const [guestAnsweredCount, setGuestAnsweredCount] = useState(() => Math.max(
     getSavedNumber(GUEST_QUIZ_COUNT_STORAGE_KEY),
-    (savedState?.answeredIds ?? []).filter((id) => validQuestionIds.has(id)).length
+    (savedState?.answeredIds ?? []).filter((id) => questionsById.has(id)).length
   ));
-  const [missedAttempts, setMissedAttempts] = useState<QuizAttempt[]>((savedState?.missedAttempts ?? []).filter((attempt) => validQuestionIds.has(attempt.questionId)));
-  const [reviewMissedOnly, setReviewMissedOnly] = useState(hasInitialFilter ? false : Boolean(savedState?.reviewMissedOnly));
-  const [streak, setStreak] = useState(() => getSavedNumber(STREAK_STORAGE_KEY));
-  const [bestStreak, setBestStreak] = useState(() => getSavedNumber(BEST_STREAK_STORAGE_KEY));
-  const [isTimedMode, setIsTimedMode] = useState(() => localStorage.getItem(TIMED_MODE_STORAGE_KEY) === 'true');
+  const [missedAttempts, setMissedAttempts] = useState<QuizAttempt[]>((savedState?.missedAttempts ?? []).filter((attempt) => questionsById.has(attempt.questionId)));
+  const [streak, setStreak] = useState(() => getSavedNumber(STREAK_STORAGE_KEY, storage));
+  const [bestStreak, setBestStreak] = useState(() => getSavedNumber(BEST_STREAK_STORAGE_KEY, storage));
+  const [isTimedMode, setIsTimedMode] = useState(() => storage.getItem(TIMED_MODE_STORAGE_KEY) === 'true');
   const [timeRemaining, setTimeRemaining] = useState(QUIZ_TIMER_SECONDS);
   const [showConfetti, setShowConfetti] = useState(false);
   const [quizSaveMessage, setQuizSaveMessage] = useState('');
@@ -536,6 +552,10 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
   const [leaderboardUserRank, setLeaderboardUserRank] = useState<LeaderboardUserRank>(null);
   const [leaderboardScope, setLeaderboardScope] = useState<LeaderboardScope>('weekly');
   const lastSavedAttemptSignature = useRef('');
+  const pendingSaves = useRef(new Set<string>());
+  const answerChanged = useRef(false);
+  const reviewButton = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
   const hasPickedLeaderboardScope = useRef(false);
   const hasAutoSwitchedLeaderboardScope = useRef(false);
   const hasTrackedQuizStart = useRef(false);
@@ -593,36 +613,37 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
   }, [allQuestions, category]);
 
   const visibleQuestions = useMemo(() => (
-    reviewMissedOnly && missedQuestions.length > 0
-      ? missedQuestions
+    review
+      ? review.ids.map(id => questionsById.get(id)!)
       : allQuestions.filter((question) => (
         (category === 'all' || question.category === category) && question.difficulty === difficulty
       ))
-  ), [allQuestions, category, difficulty, missedQuestions, reviewMissedOnly]);
+  ), [allQuestions, category, difficulty, questionsById, review]);
 
   const currentQuestion = visibleQuestions.length > 0
     ? visibleQuestions[questionIndex % visibleQuestions.length]
     : null;
   const currentQuestionId = currentQuestion?.id ?? '';
+  const selectedAnswer = review ? review.answers[currentQuestionId] ?? '' : normalAnswer;
   const isAnswered = Boolean(selectedAnswer);
   const isCorrect = currentQuestion ? selectedAnswer === currentQuestion.answer : false;
   const hasReachedGuestQuestionLimit = !user && guestAnsweredCount >= GUEST_QUIZ_QUESTION_LIMIT;
   const isQuestionLockedForGuest = hasReachedGuestQuestionLimit && !isAnswered;
-  const scoreText = `${correctIds.length}/${answeredIds.length || 0}`;
-  const visibleAnsweredCount = visibleQuestions.filter((question) => answeredIds.includes(question.id)).length;
-  const visibleQuestionIds = useMemo(() => new Set(visibleQuestions.map((question) => question.id)), [visibleQuestions]);
-  const visibleCorrectCount = correctIds.filter((id) => visibleQuestionIds.has(id)).length;
-  const visibleMissedQuestions = useMemo(() => (
-    visibleQuestions.filter((question) => (
-      answeredIds.includes(question.id) && !correctIds.includes(question.id)
-    ))
-  ), [answeredIds, correctIds, visibleQuestions]);
+  const round = useMemo(() => {
+    const answered = visibleQuestions.filter(q => review ? !!review.answers[q.id] : answeredIds.includes(q.id));
+    const missed = answered.filter(q => review ? review.answers[q.id] !== q.answer : !correctIds.includes(q.id));
+    return { answered, missed };
+  }, [visibleQuestions, review, answeredIds, correctIds]);
+  const visibleAnsweredCount = round.answered.length;
+  const visibleMissedQuestions = round.missed;
+  const visibleCorrectCount = visibleAnsweredCount - visibleMissedQuestions.length;
+  const scoreText = `${visibleCorrectCount}/${visibleAnsweredCount}`;
   const progressPercent = visibleQuestions.length > 0
     ? Math.round((visibleAnsweredCount / visibleQuestions.length) * 100)
     : 0;
   const isQuizComplete = visibleQuestions.length > 0 && visibleAnsweredCount === visibleQuestions.length;
   const showGuestSavePrompt = !user && (isQuizComplete || visibleAnsweredCount >= GUEST_SAVE_PROMPT_AFTER);
-  const visibleAccuracyPercent = visibleAnsweredCount >= 3
+  const visibleAccuracyPercent = visibleAnsweredCount >= 3 || isQuizComplete
     ? Math.round((visibleCorrectCount / visibleAnsweredCount) * 100)
     : null;
   const sourceTypeLabel = currentQuestion?.source.startsWith('Learn Microbes original question bank')
@@ -644,6 +665,7 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
       : missedSourceLabels.slice(0, 4);
 
     return {
+      attemptId: review?.attemptId,
       quizName: reviewMissedOnly ? 'Study Quiz - Missed Review' : 'Study Quiz',
       category: reviewMissedOnly ? 'Missed review' : categoryLabels[category],
       difficulty: reviewMissedOnly ? 'Mixed' : difficultyLabels[difficulty],
@@ -657,6 +679,7 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
     category,
     difficulty,
     reviewMissedOnly,
+    review?.attemptId,
     visibleAnsweredCount,
     visibleCorrectCount,
     visibleMissedQuestions
@@ -676,18 +699,18 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
       payload.questionCount,
       payload.correctCount,
       payload.missedCount,
-      answeredIds.filter((id) => visibleQuestionIds.has(id)).sort().join(',')
+      payload.attemptId,
+      round.answered.map(q => q.id).join(','),
+      round.missed.map(q => q.id).join(',')
     ].join('|');
-  }, [
-    answeredIds,
-    buildQuizAttemptPayload,
-    visibleAnsweredCount,
-    visibleQuestionIds
-  ]);
+  }, [round, buildQuizAttemptPayload, visibleAnsweredCount]);
 
-  const hasSavedCurrentAttempt = currentAttemptSignature !== '' && lastSavedAttemptSignature.current === currentAttemptSignature;
+  const hasSavedCurrentAttempt = review?.saved ||
+    (currentAttemptSignature !== '' && lastSavedAttemptSignature.current === currentAttemptSignature);
+  const saveDisabled = !visibleAnsweredCount || isSavingQuizAttempt || hasSavedCurrentAttempt || (reviewMissedOnly && !isQuizComplete);
 
   const saveCurrentQuizAttempt = useCallback(async (isAutomatic = false) => {
+    if (pendingSaves.current.has(currentAttemptSignature) || review?.saved || (review && !isQuizComplete)) return;
     if (visibleAnsweredCount === 0) {
       setQuizSaveMessage('Answer at least one question before saving a quiz session.');
       return;
@@ -710,15 +733,20 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
       return;
     }
 
+    pendingSaves.current.add(signature);
     setIsSavingQuizAttempt(true);
     setQuizSaveMessage('');
 
-    const result = await saveQuizAttempt(payload);
-
-    setIsSavingQuizAttempt(false);
+    const result = await saveQuizAttempt(payload)
+      .catch(() => ({ ok: false, message: 'Could not save this session. Please try again.' }))
+      .finally(() => {
+        pendingSaves.current.delete(signature);
+        setIsSavingQuizAttempt(pendingSaves.current.size > 0);
+      });
 
     if (result.ok) {
       lastSavedAttemptSignature.current = signature;
+      if (review) setReview(active => active === review ? { ...active, saved: true } : active);
       setLeaderboardEntries(null);
       setLeaderboardUserRank(null);
     }
@@ -727,6 +755,8 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
   }, [
     buildQuizAttemptPayload,
     currentAttemptSignature,
+    review,
+    isQuizComplete,
     currentAuthRedirect,
     navigate,
     saveQuizAttempt,
@@ -823,31 +853,31 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
 
 
   useEffect(() => {
-    localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify({
+    storage.setItem(QUIZ_STORAGE_KEY, JSON.stringify({
       category,
       difficulty,
       questionIndex,
       answeredIds,
       correctIds,
       missedAttempts,
-      reviewMissedOnly
+      review,
+      questionId: currentQuestionId
     }));
-  }, [category, difficulty, questionIndex, answeredIds, correctIds, missedAttempts, reviewMissedOnly]);
+  }, [category, difficulty, questionIndex, currentQuestionId, answeredIds, correctIds, missedAttempts, review, storage]);
 
   useEffect(() => {
     if (questionIndex >= visibleQuestions.length) {
       setQuestionIndex(0);
-      setSelectedAnswer('');
+      setNormalAnswer('');
     }
   }, [questionIndex, visibleQuestions.length]);
 
   useEffect(() => {
-    if (visibleQuestions.length === 0 || visibleAnsweredCount !== visibleQuestions.length) {
-      return;
-    }
-
-    saveCurrentQuizAttempt(true);
-  }, [saveCurrentQuizAttempt, visibleAnsweredCount, visibleQuestions.length]);
+    // A restored, newly filtered or previously completed set is never a new result.
+    if (!answerChanged.current) return;
+    answerChanged.current = false;
+    if (isQuizComplete && user) void saveCurrentQuizAttempt(true);
+  }, [isQuizComplete, saveCurrentQuizAttempt, user]);
 
   useEffect(() => {
     setTimeRemaining(QUIZ_TIMER_SECONDS);
@@ -903,15 +933,17 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
   const handleCategoryChange = (nextCategory: QuizCategory) => {
     setCategory(nextCategory);
     setQuestionIndex(0);
-    setSelectedAnswer('');
-    setReviewMissedOnly(false);
+    setNormalAnswer('');
+    setReview(null);
+    setQuizSaveMessage('');
   };
 
   const handleDifficultyChange = (nextDifficulty: QuizDifficulty) => {
     setDifficulty(nextDifficulty);
     setQuestionIndex(0);
-    setSelectedAnswer('');
-    setReviewMissedOnly(false);
+    setNormalAnswer('');
+    setReview(null);
+    setQuizSaveMessage('');
   };
 
   // After an answer the takeaway renders below the choices, usually past the
@@ -932,6 +964,10 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
     }
 
     const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    // Keep keyboard focus with the result as the page scrolls to the takeaway.
+    if (document.activeElement?.matches('.study-quiz-choices button:focus-visible')) {
+      feedback.querySelector('strong')?.focus({ preventScroll: true });
+    }
     const fits = feedback.offsetHeight <= window.innerHeight - REVEAL_TOP_CLEARANCE - actions.offsetHeight - 16;
 
     if (fits) {
@@ -962,6 +998,9 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
       return;
     }
 
+    if (actionsRef.current?.querySelector('button:focus-visible')) {
+      card.focus({ preventScroll: true });
+    }
     const { top } = card.getBoundingClientRect();
 
     // Already sitting below the sticky header: leave the page where it is
@@ -992,29 +1031,35 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
         visibleAnsweredCount + 1 === visibleQuestions.length) {
       trackEvent('quiz_completed', { is_guest: !user, question_count: visibleQuestions.length });
     }
-    logStudy(currentQuestion.id, currentQuestion.category, choice === currentQuestion.answer);
+    logStudy(storage, currentQuestion.id, currentQuestion.category, choice === currentQuestion.answer);
     const isNewGuestAnswer = !user && !answeredIds.includes(currentQuestion.id);
     shouldRevealFeedback.current = true;
-    setSelectedAnswer(choice);
-    setAnsweredIds((ids) => ids.includes(currentQuestion.id) ? ids : [...ids, currentQuestion.id]);
+    setQuizSaveMessage('');
+    answerChanged.current = reviewMissedOnly || !answeredIds.includes(currentQuestion.id);
+    if (review) {
+      setReview({ ...review, answers: { ...review.answers, [currentQuestion.id]: choice } });
+    } else {
+      setNormalAnswer(choice);
+      setAnsweredIds(ids => ids.includes(currentQuestion.id) ? ids : [...ids, currentQuestion.id]);
+    }
     if (isNewGuestAnswer) {
       setGuestAnsweredCount((count) => {
         const nextCount = count + 1;
-        localStorage.setItem(GUEST_QUIZ_COUNT_STORAGE_KEY, String(nextCount));
+        devicePreferences.setItem(GUEST_QUIZ_COUNT_STORAGE_KEY, String(nextCount));
         return nextCount;
       });
     }
 
     if (choice === currentQuestion.answer) {
-      setCorrectIds((ids) => ids.includes(currentQuestion.id) ? ids : [...ids, currentQuestion.id]);
+      if (!review) setCorrectIds((ids) => ids.includes(currentQuestion.id) ? ids : [...ids, currentQuestion.id]);
       setMissedAttempts((attempts) => attempts.filter((attempt) => attempt.questionId !== currentQuestion.id));
       setShowConfetti(true);
       setStreak((currentStreak) => {
         const nextStreak = currentStreak + 1;
-        localStorage.setItem(STREAK_STORAGE_KEY, String(nextStreak));
+        storage.setItem(STREAK_STORAGE_KEY, String(nextStreak));
         setBestStreak((currentBest) => {
           const nextBest = Math.max(currentBest, nextStreak);
-          localStorage.setItem(BEST_STREAK_STORAGE_KEY, String(nextBest));
+          storage.setItem(BEST_STREAK_STORAGE_KEY, String(nextBest));
           return nextBest;
         });
 
@@ -1023,8 +1068,9 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
       return;
     }
 
+    if (!review) setCorrectIds(ids => ids.filter(id => id !== currentQuestion.id));
     setStreak(0);
-    localStorage.setItem(STREAK_STORAGE_KEY, '0');
+    storage.setItem(STREAK_STORAGE_KEY, '0');
     setMissedAttempts((attempts) => [
       {
         questionId: currentQuestion.id,
@@ -1035,8 +1081,22 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
     ]);
   };
 
+  const exitReview = () => {
+    setQuestionIndex(review?.returnIndex ?? 0);
+    setReview(null);
+    setNormalAnswer('');
+    setQuizSaveMessage('');
+    setIsMissedDrawerOpen(false);
+  };
+  const atReviewEnd = reviewMissedOnly && questionIndex === visibleQuestions.length - 1;
+
   const handleNext = () => {
     if (visibleQuestions.length === 0) {
+      return;
+    }
+
+    if (atReviewEnd && isQuizComplete) {
+      if (!isSavingQuizAttempt) exitReview();
       return;
     }
 
@@ -1052,8 +1112,10 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
     }
 
     shouldScrollToQuestion.current = true;
-    setQuestionIndex((index) => (index + 1) % visibleQuestions.length);
-    setSelectedAnswer('');
+    setQuestionIndex(index => atReviewEnd && review
+      ? visibleQuestions.findIndex(q => !review.answers[q.id])
+      : (index + 1) % visibleQuestions.length);
+    setNormalAnswer('');
   };
 
   const handlePrevious = () => {
@@ -1063,7 +1125,7 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
 
     shouldScrollToQuestion.current = true;
     setQuestionIndex((index) => (index - 1 + visibleQuestions.length) % visibleQuestions.length);
-    setSelectedAnswer('');
+    setNormalAnswer('');
     setIsGuestLimitModalOpen(false);
   };
 
@@ -1071,69 +1133,91 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
     setCategory('all');
     setDifficulty('beginner');
     setQuestionIndex(0);
-    setSelectedAnswer('');
-    setReviewMissedOnly(false);
+    setNormalAnswer('');
+    setReview(null);
+    setQuizSaveMessage('');
     setIsGuestLimitModalOpen(false);
   };
 
   const handleRestart = () => {
     hasTrackedQuizStart.current = false;
+    lastSavedAttemptSignature.current = '';
     setQuestionIndex(0);
-    setSelectedAnswer('');
+    setNormalAnswer('');
     setAnsweredIds([]);
     setCorrectIds([]);
     setMissedAttempts([]);
-    setReviewMissedOnly(false);
+    setReview(null);
+    setQuizSaveMessage('');
     setIsGuestLimitModalOpen(false);
     setStreak(0);
     setTimeRemaining(QUIZ_TIMER_SECONDS);
-    localStorage.removeItem(QUIZ_STORAGE_KEY);
-    localStorage.setItem(STREAK_STORAGE_KEY, '0');
+    storage.removeItem(QUIZ_STORAGE_KEY);
+    storage.setItem(STREAK_STORAGE_KEY, '0');
   };
 
   const handleTimedModeToggle = () => {
     setIsTimedMode((timedMode) => {
       const nextTimedMode = !timedMode;
-      localStorage.setItem(TIMED_MODE_STORAGE_KEY, String(nextTimedMode));
+      storage.setItem(TIMED_MODE_STORAGE_KEY, String(nextTimedMode));
       setTimeRemaining(QUIZ_TIMER_SECONDS);
       return nextTimedMode;
     });
   };
 
   const handleReviewMissed = () => {
-    if (reviewMissedOnly) {
-      setReviewMissedOnly(false);
-      setQuestionIndex(0);
-      setSelectedAnswer('');
-      setIsMissedDrawerOpen(false);
+    if (review) {
+      exitReview();
       return;
     }
-
-    if (missedQuestions.length === 0) {
-      return;
-    }
-
+    if (!missedQuestions.length) return;
+    setQuizSaveMessage('');
+    lastSavedAttemptSignature.current = '';
+    setReview(beginReview(missedQuestions, questionIndex));
     setIsMissedDrawerOpen(true);
-    setReviewMissedOnly(true);
     setQuestionIndex(0);
-    setSelectedAnswer('');
+    setNormalAnswer('');
   };
+
+  useEffect(() => {
+    if (!isMissedDrawerOpen) return;
+    const trigger = reviewButton.current;
+    drawerRef.current?.querySelector('button')?.focus({ preventScroll: true });
+    return () => trigger?.focus({ preventScroll: true });
+  }, [isMissedDrawerOpen]);
 
   const handleClearMissed = () => {
     setMissedAttempts([]);
-    setReviewMissedOnly(false);
+    setReview(null);
+    setQuizSaveMessage('');
     setQuestionIndex(0);
-    setSelectedAnswer('');
+    setNormalAnswer('');
     setIsMissedDrawerOpen(false);
   };
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      const tagName = target?.tagName.toLowerCase();
+      const tagName = target?.tagName?.toLowerCase();
       const isEditing = tagName === 'input' || tagName === 'textarea' || target?.isContentEditable;
 
-      if (isEditing || isLeaderboardOpen || isMissedDrawerOpen) {
+      if (isMissedDrawerOpen) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setIsMissedDrawerOpen(false);
+        } else if (event.key === 'Tab') {
+          const controls = drawerRef.current?.querySelectorAll('button');
+          if (!controls?.length) return;
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey ? target === first : target === last) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          }
+        }
+        return;
+      }
+      if (isEditing || isLeaderboardOpen || isGuestLimitModalOpen) {
         return;
       }
 
@@ -1307,15 +1391,16 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
                 type="button"
                 className="study-quiz-save"
                 onClick={() => saveCurrentQuizAttempt(false)}
-                disabled={visibleAnsweredCount === 0 || isSavingQuizAttempt || hasSavedCurrentAttempt}
+                disabled={saveDisabled}
               >
                 {isSavingQuizAttempt ? 'Saving...' : hasSavedCurrentAttempt ? 'Session saved' : user ? 'Save session' : 'Sign in to save'}
               </button>
               <button
                 type="button"
                 className={`study-quiz-review ${reviewMissedOnly ? 'active' : ''}`}
+                ref={reviewButton}
                 onClick={handleReviewMissed}
-                disabled={missedQuestions.length === 0}
+                disabled={!review && missedQuestions.length === 0}
               >
                 {reviewMissedOnly ? 'Exit missed review' : `Review missed (${missedQuestions.length})`}
               </button>
@@ -1334,7 +1419,7 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
           <div className="study-quiz-set-meta">
             <span>{visibleAnsweredCount} / {visibleQuestions.length} answered</span>
             <span>
-              Accuracy: {visibleAccuracyPercent === null ? 'after 3 answers' : `${visibleAccuracyPercent}%`}
+              {review ? `${visibleCorrectCount} correct` : `Accuracy: ${visibleAccuracyPercent === null ? 'after 3 answers' : visibleAccuracyPercent + '%'}`}
             </span>
           </div>
 
@@ -1354,7 +1439,7 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
           {/* The end of a set is the one moment someone has proof the site is
               worth hearing from again, so the update list is offered here and
               nowhere else in the quiz. */}
-          {isQuizComplete && (
+          {isQuizComplete && !review && (
             <section className="study-quiz-updates" aria-labelledby="study-quiz-updates-title">
               <h2 id="study-quiz-updates-title">Hear when new practice lands</h2>
               <EmailCaptureForm source="quiz_result" />
@@ -1364,6 +1449,7 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
           {currentQuestion ? (
             <main
               ref={cardRef}
+              tabIndex={-1}
               className={`study-quiz-card ${isAnswered && !isCorrect ? 'shake' : ''}`}
             >
               {showConfetti && (
@@ -1441,10 +1527,16 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
                 >
                   <div>
                     <FontAwesomeIcon icon={isCorrect ? faCheckCircle : faXmarkCircle} />
-                    <strong>{isCorrect ? 'Correct' : 'Incorrect'}</strong>
+                    <strong tabIndex={-1}>{isCorrect ? 'Correct' : 'Incorrect'}</strong>
                   </div>
                   <span className="study-quiz-feedback-label">Bench takeaway</span>
                   <p>{currentQuestion.explanation}</p>
+                  {review && isQuizComplete && (
+                    <p className="study-quiz-review-result">
+                      Review complete. {visibleCorrectCount} of {visibleQuestions.length} correct.
+                      {user && (isSavingQuizAttempt ? ' Saving…' : hasSavedCurrentAttempt ? ' Saved.' : ' Use Save session to retry saving.')}
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -1452,9 +1544,9 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
                 <button type="button" onClick={handlePrevious} aria-label="Previous question">
                   Previous
                 </button>
-                <button type="button" onClick={handleNext}>
-                  {hasReachedGuestQuestionLimit && !user ? 'Sign in to continue' : 'Next question'}
-                  <FontAwesomeIcon icon={faArrowRight} />
+                <button type="button" onClick={handleNext} disabled={atReviewEnd && isQuizComplete && isSavingQuizAttempt}>
+                  {atReviewEnd && isQuizComplete ? 'Finish review' :
+                    hasReachedGuestQuestionLimit ? 'Sign in to continue' : atReviewEnd ? 'Next unanswered' : 'Next question'}
                 </button>
               </div>
 
@@ -1463,7 +1555,7 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
                   type="button"
                   className="study-quiz-save"
                   onClick={() => saveCurrentQuizAttempt(false)}
-                  disabled={visibleAnsweredCount === 0 || isSavingQuizAttempt || hasSavedCurrentAttempt}
+                  disabled={saveDisabled}
                 >
                   {isSavingQuizAttempt ? 'Saving...' : hasSavedCurrentAttempt ? 'Session saved' : user ? 'Save session' : 'Sign in to save'}
                 </button>
@@ -1518,15 +1610,21 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
         </div>
       )}
 
-      <aside className={`study-quiz-missed-panel ${isMissedDrawerOpen ? 'open' : ''}`} aria-label="Missed question review list" aria-hidden={!isMissedDrawerOpen}>
+      {isMissedDrawerOpen && (
+        <aside ref={drawerRef} className="study-quiz-missed-panel open" role="dialog" aria-modal="true" aria-label="Missed question review list">
           <div className="study-quiz-missed-header">
             <div>
               <span>Review queue</span>
               <h2>Missed questions to revisit</h2>
             </div>
-            <button type="button" onClick={handleReviewMissed}>
-              {reviewMissedOnly ? 'Exit practice' : 'Practice missed'}
-            </button>
+            <button type="button" onClick={() => {
+              setIsMissedDrawerOpen(false);
+              setIsSettingsOpen(false);
+              requestAnimationFrame(() => {
+                cardRef.current?.focus({ preventScroll: true });
+                cardRef.current?.scrollIntoView({ block: 'start' });
+              });
+            }}>Start review ({missedQuestions.length})</button>
             <button type="button" className="study-quiz-clear-missed" onClick={handleClearMissed}>
               Clear queue
             </button>
@@ -1556,13 +1654,14 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
               );
             })}
           </div>
-      </aside>
+        </aside>
+      )}
       <button
         type="button"
         className={`study-quiz-drawer-scrim ${isMissedDrawerOpen ? 'open' : ''}`}
         onClick={() => setIsMissedDrawerOpen(false)}
         aria-label="Close missed review drawer"
-        tabIndex={isMissedDrawerOpen ? 0 : -1}
+        tabIndex={-1}
       />
 
       {isLeaderboardOpen && (
@@ -1679,7 +1778,6 @@ const starterIds = [
   'mycobacteriology-013-acid-fast-cell-wall',
   'postanalytic-001-interim-report-purpose'
 ];
-const starterKey = 'lm.starter.v1';
 const starterQuestions = starterIds.map((id, i) => {
   const q = questionBank.find(item => item.id === id && item.status === 'published');
   if (!q) return null;
@@ -1688,17 +1786,18 @@ const starterQuestions = starterIds.map((id, i) => {
 }).filter((q): q is NonNullable<typeof q> => !!q);
 
 function StarterRound() {
+  const storage = useStudyStorage();
   const { user } = useAuth();
   const [picks, setPicks] = useState<string[]>(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(starterKey) || '[]');
+      const saved = JSON.parse(storage.getItem(starterKey) || '[]');
       if (Array.isArray(saved) && saved.every((v, i) => starterQuestions[i]?.choices.includes(v))) return saved;
     } catch { /* Fresh round */ }
     return [];
   });
   const [index, setIndex] = useState(picks.length);
   const [remaining, setRemaining] = useState(() => Math.max(0, GUEST_QUIZ_QUESTION_LIMIT -
-    Math.max(getSavedNumber(GUEST_QUIZ_COUNT_STORAGE_KEY), getSavedQuizState()?.answeredIds?.length ?? 0)));
+    Math.max(getSavedNumber(GUEST_QUIZ_COUNT_STORAGE_KEY), getSavedQuizState(guestStudy)?.answeredIds?.length ?? 0)));
   const question = starterQuestions[index];
   const chosen = picks[index];
   const done = index === starterQuestions.length;
@@ -1709,17 +1808,21 @@ function StarterRound() {
   const feedback = useRef<HTMLDivElement>(null);
   function answer(choice: string) {
     if (chosen || blocked) return;
-    logStudy(question.id, benchAreaKey[question.area], choice === question.answer);
+    logStudy(storage, question.id, benchAreaKey[question.area], choice === question.answer);
     const next = [...picks, choice];
     setPicks(next);
     if (!user) setRemaining(remaining - 1);
     try {
-      localStorage.setItem(starterKey, JSON.stringify(next));
-      if (!user) localStorage.setItem(GUEST_QUIZ_COUNT_STORAGE_KEY, String(GUEST_QUIZ_QUESTION_LIMIT - remaining + 1));
+      storage.setItem(starterKey, JSON.stringify(next));
+      if (!user) devicePreferences.setItem(GUEST_QUIZ_COUNT_STORAGE_KEY, String(GUEST_QUIZ_QUESTION_LIMIT - remaining + 1));
     } catch { /* Keep this tab usable. */ }
     if (index === 0) trackEvent('starter_first_answer');
     if (next.length === starterQuestions.length) trackEvent('starter_completed');
-    requestAnimationFrame(() => feedback.current?.scrollIntoView({block:'nearest'}));
+    const keyboard = document.activeElement?.matches('.starter-choice:focus-visible');
+    requestAnimationFrame(() => {
+      if (keyboard) feedback.current?.querySelector('strong')?.focus({ preventScroll: true });
+      feedback.current?.scrollIntoView({ block: 'nearest' });
+    });
   }
   return <main className="lm-starter">
     <Link to="/practice">← Practice by subject</Link>
@@ -1749,7 +1852,7 @@ function StarterRound() {
           disabled={!!chosen} onClick={() => answer(choice)}><b>{String.fromCharCode(65+i)}</b>{choice}</button>)}
         {!chosen && !user && <small>{remaining} guest questions left, including this one.</small>}
         {chosen && <div ref={feedback} className="starter-feedback">
-          <strong>{chosen === question.answer ? 'Correct' : 'Correct answer · ' + question.answer}</strong>
+          <strong tabIndex={-1}>{chosen === question.answer ? 'Correct' : 'Correct answer · ' + question.answer}</strong>
           <p>{question.explanation}</p>
           <button className="lm-btn lm-btn--primary" onClick={() => { setIndex(index + 1); window.scrollTo(0,0); }}>
             {index === 4 ? 'See my results' : !user && !remaining ? 'Review my answers' : 'Next question'} →</button>
@@ -1761,6 +1864,8 @@ function StarterRound() {
 
 export default function QuizEntry(props: StudyQuizProps) {
   const location = useLocation();
+  const { user } = useAuth();
+  const owner = user?.id ?? 'guest';
   return !props.embedded && new URLSearchParams(location.search).get('starter') === '1' && starterQuestions.length === starterIds.length
-    ? <StarterRound /> : <StudyQuiz {...props} />;
+    ? <StarterRound key={owner} /> : <StudyQuiz key={owner} {...props} />;
 }

@@ -1,6 +1,6 @@
 import React from 'react';
-import { ALPHA_SIGNUP_FORM_URL, FEEDBACK_FORM_URL } from '../../config/forms';
-import { trackEvent } from '../../utils/analytics';
+import FeedbackButton from '../Privacy/FeedbackButton';
+import { ALPHA_SIGNUP_FORM_URL } from '../../config/forms';
 import './NewsletterSignup.css';
 
 const openExternalForm = (url: string) => {
@@ -9,27 +9,7 @@ const openExternalForm = (url: string) => {
 
 const NewsletterSignup: React.FC = () => {
   const handleJoinAlpha = () => {
-    trackEvent('alpha_join_clicked', {
-      location: 'homepage_lab_list',
-      destination: ALPHA_SIGNUP_FORM_URL
-    });
-    trackEvent('lead_form_viewed', {
-      location: 'homepage_lab_list',
-      form_name: 'beta_tester_form'
-    });
     openExternalForm(ALPHA_SIGNUP_FORM_URL);
-  };
-
-  const handleFeedback = () => {
-    trackEvent('feedback_clicked', {
-      location: 'homepage_lab_list',
-      destination: FEEDBACK_FORM_URL
-    });
-    trackEvent('lead_form_viewed', {
-      location: 'homepage_lab_list',
-      form_name: 'feedback_form'
-    });
-    openExternalForm(FEEDBACK_FORM_URL);
   };
 
   return (
@@ -73,11 +53,9 @@ const NewsletterSignup: React.FC = () => {
             <button type="button" className="newsletter-submit" onClick={handleJoinAlpha}>
               Join the Lab List
             </button>
-            <button type="button" className="newsletter-feedback-btn" onClick={handleFeedback}>
-              Send Feedback
-            </button>
+            <FeedbackButton className="newsletter-feedback-btn" />
             <p id="newsletter-privacy" className="newsletter-privacy">
-              Opens an external form. No account or password is required.
+              Opens an external form. Leave out patient details, passwords and payment information.
             </p>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { useStudyStorage } from '../../hooks/useStudyStorage';
 import { AvatarPicker, MicrobeAvatar } from '../MicrobeAvatar';
 import React, { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -21,12 +22,12 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../context/AuthContext';
+import { hasPasswordRecoveryUrl } from '../../utils/authRedirect';
 import { useBookmarks } from '../../hooks/useBookmarks';
 import { useLearnProgress } from '../../hooks/useLearnProgress';
 import { useQuizHistory } from '../../hooks/useQuizHistory';
 import { useExamPass } from '../../hooks/useExamPass';
 import { formatPassDate } from '../../config/examPass';
-import { trackEvent } from '../../utils/analytics';
 import { useClock } from '../PlanShortcut';
 import { dayKey, getLog, getPlan, remaining } from '../../utils/studyPlan';
 import './AccountPage.css';
@@ -46,7 +47,6 @@ type ProfileRow = {
 };
 
 const defaultLearningGoal = 'Build my clinical microbiology confidence';
-const passwordRecoveryStorageKey = 'learnmicrobes_password_recovery';
 const passwordRequirementMessage = 'Use at least 12 characters with uppercase, lowercase, a number, and a special character.';
 
 const profileSelectFields = 'id, email, display_name, learning_goal, learner_role, country, hardest_topic, email_update_opt_in, last_active_at, created_at, updated_at';
@@ -84,14 +84,6 @@ const isStrongPassword = (value: string) => (
   getPasswordRequirements(value).every((requirement) => requirement.met)
 );
 
-const hasPasswordRecoveryUrl = () => {
-  if (typeof window === 'undefined') {
-    return false;
-  }
-
-  return window.location.hash.includes('type=recovery') || window.location.search.includes('type=recovery');
-};
-
 const getFriendlyDate = (value: string | null | undefined) => {
   if (!value) {
     return 'Not recorded yet';
@@ -114,7 +106,11 @@ const isMissingProfilesTableError = (message: string) => (
 
 const AccountPage: React.FC = () => {
   const navigate = useNavigate();
-  const { isAuthReady, user, signOut } = useAuth();
+  const { isAuthReady, user, signOut, recovering, finishRecovery } = useAuth();
+  // Supabase replaces the user object when a password changes. Reloading the
+  // same profile at that point clears the confirmation and any unsaved edits.
+  const accountId = user?.id;
+  const accountEmail = user?.email;
   const [profile, setProfile] = useState<ProfileRow | null>(null);
   const [displayName, setDisplayName] = useState('');
   const [learningGoal, setLearningGoal] = useState(defaultLearningGoal);
@@ -127,7 +123,7 @@ const AccountPage: React.FC = () => {
   const [isSendingPasswordReset, setIsSendingPasswordReset] = useState(false);
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [isPasswordRecoveryMode, setIsPasswordRecoveryMode] = useState(() => (
-    hasPasswordRecoveryUrl() || sessionStorage.getItem(passwordRecoveryStorageKey) === 'active'
+    hasPasswordRecoveryUrl() || recovering
   ));
   const [isPasswordChangeVisible, setIsPasswordChangeVisible] = useState(false);
   const [newPassword, setNewPassword] = useState('');
@@ -158,12 +154,13 @@ const AccountPage: React.FC = () => {
   const tabs = ['Overview', 'History', 'Saved', 'Settings'] as const;
   const [tab, select] = useState<typeof tabs[number]>(isPasswordRecoveryMode ? 'Settings' : 'Overview');
   const now = useClock();
-  const plan = getPlan();
+  const storage = useStudyStorage();
+  const plan = getPlan(storage);
   const left = plan ? remaining(plan.date, dayKey(now)) : -1;
-  const log = getLog();
+  const log = getLog(storage);
   const monday = -((now.getDay() + 6) % 7);
   const studied = Array.from({length: 7}, (_, i) => log[dayKey(now, monday + i)]).filter(Boolean).length;
-  const firstName = profile?.display_name?.trim().split(/s+/)[0];
+  const firstName = profile?.display_name?.trim().split(/\s+/)[0];
 
   const completedProgress = useMemo(() => (
     progressRows.filter((row) => row.status === 'completed')
@@ -199,11 +196,12 @@ const AccountPage: React.FC = () => {
       return;
     }
 
-    if (!user) {
+    if (!accountId) {
       navigate('/login', { replace: true });
       return;
     }
 
+    let cancelled = false;
     const loadProfile = async () => {
       setIsLoadingProfile(true);
       setErrorMessage('');
@@ -218,8 +216,9 @@ const AccountPage: React.FC = () => {
       const { data, error } = await supabase
         .from('profiles')
         .select(profileSelectFields)
-        .eq('id', user.id)
+        .eq('id', accountId)
         .maybeSingle();
+      if (cancelled) return;
 
       if (error) {
         setErrorMessage(
@@ -244,8 +243,8 @@ const AccountPage: React.FC = () => {
       }
 
       const starterProfile = {
-        id: user.id,
-        email: user.email ?? null,
+        id: accountId,
+        email: accountEmail ?? null,
         display_name: null,
         learning_goal: defaultLearningGoal,
         last_active_at: new Date().toISOString()
@@ -256,6 +255,7 @@ const AccountPage: React.FC = () => {
         .upsert(starterProfile, { onConflict: 'id' })
         .select(profileSelectFields)
         .single();
+      if (cancelled) return;
 
       if (createError) {
         setErrorMessage(createError.message);
@@ -273,35 +273,23 @@ const AccountPage: React.FC = () => {
     };
 
     loadProfile();
-  }, [isAuthReady, navigate, user]);
+    return () => { cancelled = true; };
+  }, [isAuthReady, navigate, accountId, accountEmail]);
 
   useEffect(() => {
-    if (!supabase) {
-      return undefined;
+    if (recovering) {
+      setIsPasswordRecoveryMode(true);
+      select('Settings');
     }
-
-    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        sessionStorage.setItem(passwordRecoveryStorageKey, 'active');
-        setIsPasswordRecoveryMode(true);
-        setStatusMessage('Choose a new password below to finish account recovery.');
-        setErrorMessage('');
-        scrollToAccountFeedback();
-      }
-    });
-
-    return () => {
-      authListener.subscription.unsubscribe();
-    };
-  }, []);
+  }, [recovering]);
 
   useEffect(() => {
-    if (isAuthReady && user && isPasswordRecoveryMode) {
+    if (isAuthReady && accountId && isPasswordRecoveryMode) {
       setStatusMessage('Choose a new password below to finish account recovery.');
       setErrorMessage('');
       scrollToAccountFeedback();
     }
-  }, [isAuthReady, isPasswordRecoveryMode, user]);
+  }, [isAuthReady, isPasswordRecoveryMode, accountId]);
 
   const handleSaveProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -342,16 +330,15 @@ const AccountPage: React.FC = () => {
     setProfile(data as ProfileRow);
     setStatusMessage('Profile saved.');
     scrollToAccountFeedback();
-    trackEvent('profile_updated', {
-      learner_role: learnerRole || 'not_set',
-      hardest_topic: hardestTopic || 'not_set',
-      has_country: Boolean(country.trim()),
-      email_update_opt_in: emailUpdateOptIn
-    });
   };
 
   const handleSignOut = async () => {
-    await signOut();
+    const { error } = await signOut();
+    if (error) {
+      setErrorMessage(error.message);
+      scrollToAccountFeedback();
+      return;
+    }
     navigate('/');
   };
 
@@ -417,7 +404,7 @@ const AccountPage: React.FC = () => {
       return;
     }
 
-    sessionStorage.removeItem(passwordRecoveryStorageKey);
+    finishRecovery();
     setIsPasswordRecoveryMode(false);
     setIsPasswordChangeVisible(false);
     setNewPassword('');
@@ -609,8 +596,8 @@ const AccountPage: React.FC = () => {
             <section className="account-card study-access">
               <span className="account-kicker">Membership</span>
               {checkingPass ? <p>Checking access…</p> : passFailed ? <p>Could not verify membership. <Link to="/pro">Check access</Link></p> : passActiveUntil ? <>
-                <h2>Exam Pass active</h2><p>Access through {formatPassDate(passActiveUntil)}</p>
-                <Link to="/case-study-simulator">Open case library →</Link>
+                <h2>Exam Pass active</h2><p>Access ends {formatPassDate(passActiveUntil)}. No automatic renewal.</p>
+                <Link to="/pro">Open pass benefits and refund information</Link>
               </> : <><h2>Free access</h2><Link to="/pro">See what the Exam Pass adds →</Link></>}
             </section>
             <section className="account-card">

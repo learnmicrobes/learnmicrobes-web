@@ -31,14 +31,18 @@ export const loadSearchIndex = (): Promise<SearchIndex> => {
 };
 
 /**
- * The shared index, or null until it has loaded. Pass `enabled: false` to hold
+ * Share the index and expose a retry when the download fails. Pass false to hold
  * off loading until the person shows intent, such as focusing a search box.
  */
 export const useSearchIndex = (enabled = true) => {
   const [index, setIndex] = useState<SearchIndex | null>(cachedIndex);
 
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     if (!enabled || index) return undefined;
+    setFailed(false);
 
     let active = true;
     loadSearchIndex()
@@ -46,15 +50,15 @@ export const useSearchIndex = (enabled = true) => {
         if (active) setIndex(loaded);
       })
       .catch(() => {
-        // Search boxes show their loading state until a later attempt succeeds.
+        if (active) setFailed(true);
       });
 
     return () => {
       active = false;
     };
-  }, [enabled, index]);
+  }, [enabled, index, attempt]);
 
-  return index;
+  return { index, failed, retry: () => setAttempt(count => count + 1) };
 };
 
 // Kept here rather than in searchDirectory so the shell can read it without
@@ -63,8 +67,9 @@ const popularDocIds = [
   'learn-gram-stain',
   'tool-biochemical-tests',
   'tool-r5',
-  'tool-r1',
-  'tool-atlas-hub'
+  'tool-atlas-hub',
+  'site/daily',
+  'site/pro'
 ];
 
 /** Starting points to offer in an empty search box. */

@@ -1,6 +1,6 @@
 import { expect, test, jest, beforeEach, afterEach } from '@jest/globals';
-import React from 'react';
-import { act } from 'react-dom/test-utils';
+import React, { act } from 'react';
+import { guestStudy, studyStorage } from '../../utils/studyStorage';
 import { createRoot, Root } from 'react-dom/client';
 import AppWaitlist, { APP_WAITLIST_JOINED_KEY } from './AppWaitlist';
 
@@ -21,6 +21,7 @@ let root: Root;
 beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   localStorage.clear();
+  sessionStorage.clear();
   // CRA resets mocks between tests, so the reply is set here.
   mockInsert.mockReset();
   mockInsert.mockResolvedValue({ error: null });
@@ -50,7 +51,7 @@ test('the email field shows right away, with no tap to open', () => {
   mount();
   expect(container.textContent).toContain('In development');
   expect(container.querySelector('form input[type="email"]')).not.toBeNull();
-  expect(container.textContent).toContain('Notify me');
+  expect(container.textContent).toContain('Notify me once');
 });
 
 test('guests type an email, saved lowercase with no account id', async () => {
@@ -63,18 +64,22 @@ test('guests type an email, saved lowercase with no account id', async () => {
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await submit();
-  expect(mockInsert).toHaveBeenCalledWith({ email: 'student@example.com', user_id: null, source: 'home_hero' });
+  expect(mockInsert).toHaveBeenCalledWith({ email: 'student@example.com', user_id: null, source: 'home_hero', consent_text_version: 'app-launch-2026-12-20' });
   expect(container.textContent).toContain('You are on the list');
-  expect(localStorage.getItem(APP_WAITLIST_JOINED_KEY)).toBe('1');
+  expect(guestStudy.getItem(APP_WAITLIST_JOINED_KEY)).toBe('1');
 });
 
 test('signed-in readers join with one tap using their account email', async () => {
   mockUser = { id: 'user-1', email: 'Tech@Lab.org' };
   mount();
   expect(container.querySelector('input')).toBeNull();
-  expect(container.querySelector('.app-waitlist-submit')?.getAttribute('title')).toContain('tech@lab.org');
+  expect(container.textContent).toContain('One launch email to my account address');
+  expect(container.innerHTML.toLowerCase()).not.toContain('tech@lab.org');
   await submit();
-  expect(mockInsert).toHaveBeenCalledWith({ email: 'tech@lab.org', user_id: 'user-1', source: 'home_hero' });
+  expect(studyStorage('user-1').getItem(APP_WAITLIST_JOINED_KEY)).toBe('1');
+  expect(studyStorage('user-2').getItem(APP_WAITLIST_JOINED_KEY)).toBeNull();
+  expect(guestStudy.getItem(APP_WAITLIST_JOINED_KEY)).toBeNull();
+  expect(mockInsert).toHaveBeenCalledWith({ email: 'tech@lab.org', user_id: 'user-1', source: 'home_hero', consent_text_version: 'app-launch-2026-12-20' });
 });
 
 test('a bad address never reaches the database', async () => {

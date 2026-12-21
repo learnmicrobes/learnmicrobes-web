@@ -4,6 +4,7 @@
    wrappers; the panels and tiles inside them carry the boundaries. */
 
 .practice-page {
+  overflow-wrap: anywhere;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 28px;
@@ -73,6 +74,8 @@
 
 /* ---------- Quick start ---------- */
 .practice-start {
+  container: practice-start / inline-size;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 18px;
   padding: 20px 24px;
@@ -470,4 +473,15 @@
   .practice-page {
     padding-top: 16px;
   }
+}
+
+.practice-start-controls, .practice-levels-field { min-width: 0; }
+.practice-start .lm-btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  padding-block: .35em;
+}
+@container practice-start (max-width: 16rem) {
+  .practice-levels { display: grid; grid-template-columns: minmax(0, 1fr); }
 }

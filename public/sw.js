@@ -7,7 +7,7 @@
  * naturally. Everything else is served stale-while-revalidate, so it self-heals
  * within a single visit instead of pinning users to an old build.
  */
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v5';
 const SHELL_CACHE = `learn-microbes-shell-${CACHE_VERSION}`;
 const ASSET_CACHE = `learn-microbes-assets-${CACHE_VERSION}`;
 const CURRENT_CACHES = [SHELL_CACHE, ASSET_CACHE];
@@ -52,6 +52,14 @@ self.addEventListener('fetch', (event) => {
 
   // Never touch cross-origin traffic: Supabase, analytics, fonts, CDNs.
   if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  // Never store searches, authentication callbacks or checkout URLs as cache keys.
+  if (url.search || /^\/(?:account|login|register|auth|search)(?:\/|$)/i.test(url.pathname)) {
+    if (request.mode === 'navigate') {
+      event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_FALLBACK)));
+    }
     return;
   }
 

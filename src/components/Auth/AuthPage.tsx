@@ -1,14 +1,34 @@
 import React, { FormEvent, useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowRight, faEye, faEyeSlash, faFlaskVial, faRightToBracket, faUserPlus } from '@fortawesome/free-solid-svg-icons';
-import { isSupabaseConfigured, supabase } from '../../lib/supabaseClient';
+import { guestHasQuiz, requestGuestQuizTransfer } from '../../utils/studyStorage';
+import { isSupabaseConfigured, sessionStore, supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../context/AuthContext';
 import { trackEvent } from '../../utils/analytics';
-import { buildAuthRedirectPath, getSafeAuthRedirectPath } from '../../utils/authRedirect';
+import { buildAuthRedirectPath, getSafeAuthRedirectPath, hasPasswordRecoveryUrl } from '../../utils/authRedirect';
 import './AuthPage.css';
 
 type AuthMode = 'sign-in' | 'sign-up' | 'reset-password' | 'update-password' | 'email-sent';
+
+const formCopy = {
+  'sign-in': {
+    title: 'Welcome back',
+    body: 'Sign in to continue studying.'
+  },
+  'sign-up': {
+    title: 'Create your account',
+    body: 'Save progress, bookmarks, quiz history, and profile details as you study clinical microbiology.'
+  },
+  'reset-password': {
+    title: 'Reset your password',
+    body: 'Enter your account email to request a reset link.'
+  },
+  'update-password': {
+    title: 'Choose a new password',
+    body: 'Enter a new password to finish account recovery and return to your study account.'
+  }
+};
 
 interface EmailSentPanelProps {
   email: string;
@@ -55,15 +75,6 @@ const EmailSentPanel: React.FC<EmailSentPanelProps> = ({ email, onTryAgain, onGo
 const PASSWORD_REQUIREMENT_MESSAGE = 'Use at least 12 characters with uppercase, lowercase, a number, and a special character.';
 const GENERIC_SIGN_IN_ERROR = 'Invalid login credentials. Check your email and password, then try again.';
 const GENERIC_RESET_MESSAGE = 'If an account exists for that email, we will send a password reset link.';
-const passwordRecoveryStorageKey = 'learnmicrobes_password_recovery';
-
-const hasPasswordRecoveryUrl = () => {
-  if (typeof window === 'undefined') {
-    return false;
-  }
-
-  return window.location.hash.includes('type=recovery') || window.location.search.includes('type=recovery');
-};
 
 // A provider hand-off that fails comes back as error params in the URL (usually the
 // hash) with no session. Without reading them the page just sits there signed out.
@@ -107,13 +118,13 @@ const isStrongPassword = (value: string) => (
 const AuthPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthReady } = useAuth();
+  const { user, isAuthReady, recovering, finishRecovery } = useAuth();
+  // Match the same route as the router, including pre-rendered /register/ links.
+  const entryMode = useMatch('/register') ? 'sign-up' : 'sign-in';
   const [mode, setMode] = useState<AuthMode>(() => (
-    hasPasswordRecoveryUrl() || sessionStorage.getItem(passwordRecoveryStorageKey) === 'active'
+    hasPasswordRecoveryUrl() || recovering
       ? 'update-password'
-      : location.pathname === '/register'
-        ? 'sign-up'
-        : 'sign-in'
+      : entryMode
   ));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -124,20 +135,12 @@ const AuthPage: React.FC = () => {
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [bringQuiz, setBringQuiz] = useState(false);
+  const [hasGuestQuiz] = useState(guestHasQuiz);
   const passwordRequirements = getPasswordRequirements(password);
   const isCreatingAccount = mode === 'sign-up';
   const redirectTo = getSafeAuthRedirectPath(new URLSearchParams(location.search).get('redirectTo'));
   const postAuthPath = redirectTo ?? '/account';
-  const authTitle = mode === 'update-password'
-    ? 'Choose a new password.'
-    : isCreatingAccount
-      ? 'Create your account'
-      : 'Welcome back';
-  const authBody = mode === 'update-password'
-    ? 'Enter a new password to finish account recovery and return to your study account.'
-    : isCreatingAccount
-    ? 'Save progress, bookmarks, quiz history, and profile details as you study clinical microbiology.'
-    : 'Sign in to continue studying.';
 
   // Show what the provider said, then tidy the error out of the address bar.
   useEffect(() => {
@@ -147,60 +150,52 @@ const AuthPage: React.FC = () => {
       return;
     }
 
+    sessionStore?.cancelPersistence();
+    requestGuestQuizTransfer(false);
     setErrorMessage(providerError);
     trackEvent('auth_provider_error', { location: 'auth_page' });
 
     const cleanedQuery = new URLSearchParams(window.location.search);
     ['error', 'error_code', 'error_description'].forEach((key) => cleanedQuery.delete(key));
     const search = cleanedQuery.toString();
-    window.history.replaceState({}, '', `${window.location.pathname}${search ? `?${search}` : ''}`);
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${search ? `?${search}` : ''}`);
   }, []);
 
   useEffect(() => {
+    if (recovering && mode !== 'update-password') {
+      setMode('update-password');
+      setPassword('');
+      setShowPassword(false);
+      return;
+    }
     if (isAuthReady && user && mode !== 'update-password') {
       navigate(postAuthPath, { replace: true });
     }
-  }, [isAuthReady, mode, navigate, postAuthPath, user]);
+  }, [isAuthReady, mode, navigate, postAuthPath, recovering, user]);
 
   useEffect(() => {
     if (mode !== 'sign-in' && mode !== 'sign-up') {
       return;
     }
 
-    if (location.pathname === '/register' && mode !== 'sign-up') {
-      setMode('sign-up');
+    if (mode !== entryMode) {
+      setMode(entryMode);
       setPassword('');
+      setShowPassword(false);
       setErrorMessage('');
       setStatusMessage('');
     }
+  }, [entryMode, mode]);
 
-    if (location.pathname === '/login' && mode !== 'sign-in') {
-      setMode('sign-in');
-      setPassword('');
-      setErrorMessage('');
-      setStatusMessage('');
-    }
-  }, [location.pathname, mode]);
+  function prepareSignIn() {
+    sessionStore?.setPersistence(mode === 'sign-in' && rememberMe);
+    requestGuestQuizTransfer(hasGuestQuiz && bringQuiz);
+  }
 
-  useEffect(() => {
-    if (!supabase) {
-      return undefined;
-    }
-
-    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        sessionStorage.setItem(passwordRecoveryStorageKey, 'active');
-        setMode('update-password');
-        setPassword('');
-        setErrorMessage('');
-        setStatusMessage('Enter a new password to finish account recovery.');
-      }
-    });
-
-    return () => {
-      authListener.subscription.unsubscribe();
-    };
-  }, []);
+  function cancelSignIn() {
+    sessionStore?.cancelPersistence();
+    requestGuestQuizTransfer(false);
+  }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -238,7 +233,7 @@ const AuthPage: React.FC = () => {
         return;
       }
 
-      sessionStorage.removeItem(passwordRecoveryStorageKey);
+      finishRecovery();
       setStatusMessage('Password updated. Redirecting to your account.');
       setPassword('');
       navigate('/account', { replace: true });
@@ -256,13 +251,18 @@ const AuthPage: React.FC = () => {
       return;
     }
 
+    prepareSignIn();
     const { data, error } = mode === 'sign-in'
       ? await supabase.auth.signInWithPassword(credentials)
-      : await supabase.auth.signUp(credentials);
+      : await supabase.auth.signUp(redirectTo ? {
+          ...credentials,
+          options: { emailRedirectTo: window.location.origin + buildAuthRedirectPath('/login', redirectTo) }
+        } : credentials);
 
     setIsSubmitting(false);
 
     if (error) {
+      cancelSignIn();
       setErrorMessage(mode === 'sign-in' ? GENERIC_SIGN_IN_ERROR : error.message);
       return;
     }
@@ -284,12 +284,6 @@ const AuthPage: React.FC = () => {
       });
     }
 
-    // Persist "Remember Me" preference so AuthContext can enforce it on next browser session.
-    if (mode === 'sign-in') {
-      localStorage.setItem('lm_remember_me', rememberMe ? 'true' : 'false');
-      sessionStorage.setItem('lm_session_marker', 'true');
-    }
-
     setStatusMessage(mode === 'sign-in' ? 'Signed in successfully.' : 'Account created and signed in.');
     navigate(postAuthPath, { replace: true });
   };
@@ -309,6 +303,7 @@ const AuthPage: React.FC = () => {
       destination: 'google_oauth'
     });
 
+    prepareSignIn();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -317,6 +312,7 @@ const AuthPage: React.FC = () => {
     });
 
     if (error) {
+      cancelSignIn();
       setIsGoogleSubmitting(false);
       setErrorMessage('Google sign-in could not be completed. Please try again.');
     }
@@ -390,8 +386,8 @@ const AuthPage: React.FC = () => {
       <section className="auth-card" aria-labelledby="auth-title">
         <div className="auth-card-copy">
           <span className="auth-kicker"><img src="/favicon.svg" width="30" height="30" alt="" />Learn Microbes</span>
-          <h1 id="auth-title">{authTitle}</h1>
-          <p>{authBody}</p>
+          <h1 id="auth-title">{formCopy[mode].title}</h1>
+          <p>{formCopy[mode].body}</p>
         </div>
 
         {!isSupabaseConfigured && (
@@ -461,14 +457,15 @@ const AuthPage: React.FC = () => {
                 checked={rememberMe}
                 onChange={(event) => setRememberMe(event.target.checked)}
               />
-              Remember me
+              Remember me on this device
             </label>
           )}
 
-          {mode === 'reset-password' && (
-            <p className="auth-helper-note">
-              Enter your account email and we will send a reset link.
-            </p>
+          {hasGuestQuiz && (mode === 'sign-in' || mode === 'sign-up') && (
+            <label className="auth-remember-me">
+              <input type="checkbox" checked={bringQuiz} onChange={event => setBringQuiz(event.target.checked)} />
+              Keep my guest quiz if I have no saved answers on this device.
+            </label>
           )}
 
           {mode === 'update-password' && (
@@ -518,6 +515,7 @@ const AuthPage: React.FC = () => {
               type="button"
               className="auth-secondary-btn"
               onClick={() => {
+                if (mode === 'update-password') finishRecovery();
                 switchMode('sign-in');
                 navigate(buildAuthRedirectPath('/login', redirectTo), { replace: true });
               }}

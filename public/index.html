@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="%PUBLIC_URL%/icon-192.png" />
@@ -73,49 +74,19 @@
         }
 
         var params = new URLSearchParams(window.location.search);
-        var queryRedirectPath = params.get('lm_path');
-        var redirectPath = queryRedirectPath;
-
-        if (!redirectPath) {
-          try {
-            redirectPath = sessionStorage.getItem('learnmicrobes_redirect_path');
-          } catch (error) {
-            redirectPath = null;
-          }
-        }
+        var redirectPath = window.location.hash.indexOf('#lm_path=') === 0
+          ? new URLSearchParams(window.location.hash.slice(1)).get('lm_path')
+          : params.get('lm_path');
+        try { sessionStorage.removeItem('learnmicrobes_redirect_path'); } catch (error) {}
 
         if (redirectPath) {
           redirectPath = cleanRedirectPath(redirectPath);
-
-          try {
-            sessionStorage.removeItem('learnmicrobes_redirect_path');
-          } catch (error) {
-            // Storage may be unavailable in some social/in-app browsers.
-          }
 
           if (redirectPath && redirectPath.charAt(0) === '/') {
             window.history.replaceState(null, '', redirectPath);
           }
         }
       }());
-    </script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){window.dataLayer.push(arguments);}
-
-      // Local development must not report into the live property. Loaded
-      // unconditionally, every dev session counted as a real user and fired real
-      // events, which inflates the same numbers we judge campaigns and releases
-      // by. gtag() stays defined either way, so trackEvent() needs no guard.
-      if (!new URLSearchParams(window.location.search).has("q") && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname)) {
-        var lmAnalytics = document.createElement('script');
-        lmAnalytics.async = true;
-        lmAnalytics.src = 'https://www.googletagmanager.com/gtag/js?id=G-M85ZTJD2ER';
-        document.head.appendChild(lmAnalytics);
-
-        gtag('js', new Date());
-        gtag('config', 'G-M85ZTJD2ER');
-      }
     </script>
   </head>
   <body>

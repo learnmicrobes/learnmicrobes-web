@@ -1,0 +1,49 @@
+.lm-privacy, .lm-feedback {
+  box-sizing: border-box;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  font: 400 var(--text-md)/1.5 var(--font-ui);
+  text-align: left;
+}
+.lm-privacy { margin: 1rem auto; width: min(48rem, 94%); }
+.lm-privacy-page .about-subtitle, .lm-privacy-page .about-statement a { color: var(--accent-strong); }
+.lm-privacy-page .about-statement a {
+  display: block;
+  width: fit-content;
+  margin-top: .5rem;
+  padding: .6rem 0;
+  text-decoration: underline;
+}
+.lm-feedback { width: min(29rem, 92vw); margin: auto; }
+.lm-feedback::backdrop { background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.lm-privacy h2, .lm-feedback h2 { font-size: var(--text-lg); margin: 0; color: var(--ink); }
+.lm-privacy p, .lm-feedback p { margin: .55rem 0; color: var(--ink-muted); font-size: var(--text-md); }
+.lm-privacy a { color: var(--accent-strong); text-decoration: underline; }
+.lm-privacy-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
+.lm-privacy-actions > :is(button, a) {
+  box-sizing: border-box;
+  flex: 1 1 9rem;
+  font: 600 var(--text-md)/1.35 var(--font-ui);
+  color: var(--accent-strong);
+  background: var(--surface-card);
+  border: 1px solid var(--rule-strong);
+  border-radius: 9px;
+  padding: .7rem .85rem;
+  min-height: 46px;
+  text-align: center;
+  cursor: pointer;
+  text-decoration: none;
+}
+.lm-privacy-actions > :is(button, a):hover { background: var(--accent-wash); }
+.lm-privacy-actions > button[aria-pressed="true"], .lm-privacy-actions > a:last-child {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-fill-ink);
+}
+.lm-privacy-actions > :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 480px) {
+  .lm-privacy-actions > :is(button, a) { flex-basis: 100%; }
+}

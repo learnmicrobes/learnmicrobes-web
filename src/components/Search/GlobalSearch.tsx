@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight, faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { bestSnippet, runSearch, type SearchIndex } from '../../search/searchEngine';
 import { useSearchIndex } from '../../search/useSiteSearch';
 import Highlight from '../../search/Highlight';
@@ -14,12 +14,11 @@ import {
 } from '../../search/searchTypes';
 import { subjectStainClass } from '../../data/subjectStains';
 import AlphaValidationCTA from '../AlphaValidationCTA/AlphaValidationCTA';
-import { trackEvent } from '../../utils/analytics';
 import './GlobalSearch.css';
 
 const PAGE_SIZE = 20;
 
-const suggestedSearches = ['Gram stain', 'MacConkey', 'Oxidase', 'Pink ring', 'Germ tube', 'Giardia', 'AFB', 'Durham tube'];
+const suggestedSearches = ['Gram stain', 'Lab Run', 'Exam Pass', 'Study plan', 'Daily question', 'Refunds', 'Account'];
 
 type KindFilter = SearchKind | 'all';
 
@@ -32,7 +31,7 @@ const isKindFilter = (value: string | null): value is SearchKind => (
 /* ------------------------------------------------------------------------- */
 
 // When one name has several destinations, the title links to the fullest one.
-const kindOrder: SearchKind[] = ['learn', 'visual', 'test', 'term', 'guide', 'tool'];
+const kindOrder: SearchKind[] = ['learn', 'visual', 'test', 'term', 'guide', 'tool', 'site'];
 
 type IndexEntry = {
   title: string;
@@ -73,7 +72,8 @@ const letterId = (letter: string) => (/^[A-Z]$/.test(letter) ? letter : 'digits'
 
 const GlobalSearch: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const stateQuery = useLocation().state?.query;
+  const location = useLocation();
+  const stateQuery = location.state?.query;
   const urlQuery = searchParams.get('q') ?? (typeof stateQuery === 'string' ? stateQuery : '');
   const urlKind = searchParams.get('type');
   const [query, setQuery] = useState(urlQuery);
@@ -82,30 +82,26 @@ const GlobalSearch: React.FC = () => {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLOListElement>(null);
-  const index = useSearchIndex();
+  const { index, failed, retry } = useSearchIndex();
   const trimmedQuery = query.trim();
 
-  // The header panel's "See all results" can land here while the page is
-  // already open, so a new ?q= in the URL replaces what is in the box.
-  const lastWrittenQuery = useRef(urlQuery);
+  // A new search from the header also clears the previous page's type filter.
   useEffect(() => {
-    if (urlQuery !== lastWrittenQuery.current) {
-      lastWrittenQuery.current = urlQuery;
-      setQuery(urlQuery);
-    }
-  }, [urlQuery]);
+    setQuery(current => current.trim() === urlQuery ? current : urlQuery);
+    setKind(isKindFilter(urlKind) ? urlKind : 'all');
+  }, [urlQuery, urlKind, location.key]);
 
-  // Preserve back navigation without exposing typed searches in URLs.
+  // Keep typed searches out of URLs and avoid replacing an unchanged entry.
   useEffect(() => {
+    const nextType = kind === 'all' ? null : kind;
+    if (!searchParams.has('q') && trimmedQuery === urlQuery && nextType === urlKind) return;
     const timer = window.setTimeout(() => {
       const next: Record<string, string> = {};
-      if (kind !== 'all') next.type = kind;
-      lastWrittenQuery.current = trimmedQuery;
+      if (nextType) next.type = nextType;
       setSearchParams(next, { replace: true, state: { query: trimmedQuery } });
     }, 250);
-
     return () => window.clearTimeout(timer);
-  }, [trimmedQuery, kind, setSearchParams]);
+  }, [trimmedQuery, kind, urlQuery, urlKind, searchParams, setSearchParams]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -116,7 +112,7 @@ const GlobalSearch: React.FC = () => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const isTyping = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
-      if (event.key === '/' && !isTyping) {
+      if (event.key === '/' && !isTyping && !document.querySelector('.lm-sheet, .lm-search-panel')) {
         event.preventDefault();
         inputRef.current?.focus();
         inputRef.current?.select();
@@ -136,34 +132,10 @@ const GlobalSearch: React.FC = () => {
     [index, query, trimmedQuery, kind]
   );
 
-  // Count a search once the person stops typing, not on every keystroke.
-  useEffect(() => {
-    if (!response || !trimmedQuery) return undefined;
-
-    const timer = window.setTimeout(() => {
-      trackEvent('search_used', {
-        location: 'search_page',
-        results_count: response.hits.length + (response.answer ? 1 : 0),
-        was_corrected: Boolean(response.correctedQuery)
-      });
-    }, 1200);
-
-    return () => window.clearTimeout(timer);
-  }, [response, trimmedQuery]);
-
   const alphabeticalIndex = useMemo(
     () => (index && !trimmedQuery ? buildAlphabeticalIndex(index, kind) : []),
     [index, trimmedQuery, kind]
   );
-
-  const trackResultClick = (doc: SearchDoc, position: number) => {
-    trackEvent('search_used', {
-      location: 'search_page',
-      result_title: doc.title,
-      result_path: doc.path,
-      result_position: position + 1
-    });
-  };
 
   const searchFor = (value: string) => {
     setQuery(value);
@@ -216,8 +188,7 @@ const GlobalSearch: React.FC = () => {
   return (
     <main className="search-page">
       <section className="search-hero" aria-labelledby="search-title">
-        <span className="lm-kicker">Search</span>
-        <h1 id="search-title">Search the bench reference</h1>
+        <h1 id="search-title">Search Learn Microbes</h1>
 
         <form
           className="search-box"
@@ -226,7 +197,6 @@ const GlobalSearch: React.FC = () => {
             event.preventDefault();
             const first = answer ?? hits[0]?.doc;
             if (first) {
-              trackResultClick(first, 0);
               navigate(first.path);
             }
           }}
@@ -238,7 +208,7 @@ const GlobalSearch: React.FC = () => {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleInputKeyDown}
-            placeholder="Organism, test, medium, or term"
+            placeholder="Topics, tools or help"
             aria-label="Search Learn Microbes"
             autoComplete="off"
             autoCapitalize="off"
@@ -263,14 +233,12 @@ const GlobalSearch: React.FC = () => {
         <div className="search-filters" role="group" aria-label="Filter results by type">
           {(['all', ...searchKinds] as KindFilter[]).map((value) => {
             const count = response ? (value === 'all' ? null : response.counts[value]) : null;
-            const disabled = Boolean(response) && value !== 'all' && count === 0 && kind !== value;
-
+            if (value !== 'all' && count === 0 && kind !== value) return null;
             return (
               <button
                 key={value}
                 type="button"
                 aria-pressed={kind === value}
-                disabled={disabled}
                 onClick={() => setKind(value)}
               >
                 {value === 'all' ? 'All' : searchKindFilterLabels[value]}
@@ -281,7 +249,15 @@ const GlobalSearch: React.FC = () => {
         </div>
       </section>
 
-      {!index ? (
+      {failed ? (
+        <p className="search-loading" role="status">
+          Search could not load.{' '}
+          <button type="button" className="search-inline-button" onClick={() => {
+            inputRef.current?.focus();
+            retry();
+          }}>Try again</button>
+        </p>
+      ) : !index ? (
         <p className="search-loading" role="status">Loading the index…</p>
       ) : trimmedQuery ? (
         <div className={`search-layout ${answer ? 'has-answer' : ''}`.trim()}>
@@ -312,9 +288,8 @@ const GlobalSearch: React.FC = () => {
               {answer.answer.relatedLinks.length > 0 && (
                 <nav className="search-answer-links" aria-label={`Go deeper on ${answer.title}`}>
                   {answer.answer.relatedLinks.map((link) => (
-                    <Link key={link.path} to={link.path} onClick={() => trackResultClick(answer, 0)}>
+                    <Link key={link.path} to={link.path}>
                       {link.label}
-                      <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
                     </Link>
                   ))}
                 </nav>
@@ -361,7 +336,6 @@ const GlobalSearch: React.FC = () => {
                     <Link
                       to={doc.path}
                       className="search-hit-link"
-                      onClick={() => trackResultClick(doc, position)}
                       onKeyDown={(event) => handleResultKeyDown(event, position)}
                     >
                       <span className="search-hit-trail">
@@ -397,7 +371,7 @@ const GlobalSearch: React.FC = () => {
               <div className="search-empty">
                 <h2>Try another way in</h2>
                 <ul>
-                  <li>Search one key word: an organism, a test, or a medium.</li>
+                  <li>Try a topic, a test or the name of a page.</li>
                   <li>Use the full name instead of a nickname, or the nickname instead of the full name.</li>
                   {kind !== 'all' && (
                     <li>
@@ -439,7 +413,7 @@ const GlobalSearch: React.FC = () => {
             <h2 id="search-browse-title">
               {kind === 'all' ? 'Index' : `${searchKindFilterLabels[kind]} index`}
             </h2>
-            <p>Every page, bench card, test and term on the site, A to Z.</p>
+            <p>Browse topics, study tools and help pages from A to Z.</p>
           </div>
 
           <nav className="search-alpha-bar" aria-label="Jump to letter">

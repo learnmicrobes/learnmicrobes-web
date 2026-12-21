@@ -112,6 +112,89 @@ const buildTestDocs = (): SearchDoc[] => biochemicalTestsData.map((test) => ({
   body: join(test.principle, test.reagents, test.procedure, test.qcPositive, test.qcNegative, test.expectedResults)
 }));
 
+// Public destinations only. Never index account data or saved quiz content.
+const sitePages: Array<Pick<SearchDoc, 'path' | 'title' | 'aliases' | 'snippet' | 'trail'>> = [
+  {
+    path: '/pro', title: 'Exam Pass', trail: 'Access & pricing',
+    aliases: ['exam pass price', 'exam pass cost', 'exampass', 'pricing', 'price', 'pro', 'upgrade', 'membership', 'buy exam pass'],
+    snippet: 'Compare free and paid access, check the price and see what the pass includes.'
+  },
+  {
+    path: '/refund-policy', title: 'Refund policy', trail: 'Help & policies',
+    aliases: ['refund', 'refunds', 'request a refund', 'money back', 'exam pass refund', 'refund request'],
+    snippet: 'Check the refund period and how to request a refund for your purchase.'
+  },
+  {
+    path: '/account', title: 'My account', trail: 'Account',
+    aliases: ['account', 'your bench', 'my bench', 'profile', 'settings', 'bookmarks', 'saved items', 'quiz history', 'delete account'],
+    snippet: 'Sign in to manage your profile, bookmarks and quiz history.'
+  },
+  {
+    path: '/daily', title: 'Question of the day', trail: 'Practice',
+    aliases: ['daily question', 'daily', 'daily quiz', 'daily practice', 'todays question'],
+    snippet: 'Try today’s question and read the explanation.'
+  },
+  {
+    path: '/study-plan', title: 'Study plan', trail: 'Practice',
+    aliases: ['study planner', 'my study plan', 'exam countdown', 'exam date', 'set exam date', 'study schedule'],
+    snippet: 'Set an exam date and check your study countdown.'
+  },
+  {
+    path: '/login', title: 'Sign in', trail: 'Account',
+    aliases: ['login', 'log in', 'signin', 'forgot password', 'password reset', 'reset password', 'account recovery'],
+    snippet: 'Sign in or use Forgot password to request a reset link.'
+  },
+  {
+    path: '/register', title: 'Create a free account', trail: 'Account',
+    aliases: ['register', 'registration', 'create account', 'sign up', 'signup', 'new account'],
+    snippet: 'Create an account to keep your study progress.'
+  },
+  {
+    path: '/faq', title: 'Help and FAQ', trail: 'Help & policies',
+    aliases: ['help', 'faq', 'support', 'contact', 'contact us', 'contact support', 'billing', 'payment help', 'report an error'],
+    snippet: 'Find help with access and payments, or learn how to report an issue.'
+  },
+  {
+    path: '/privacy', title: 'Privacy and cookies', trail: 'Help & policies',
+    aliases: ['privacy', 'privacy policy', 'cookies', 'cookie settings', 'tracking', 'opt out'],
+    snippet: 'Read about data use and how to manage privacy choices.'
+  },
+  {
+    path: '/terms', title: 'Terms of use', trail: 'Help & policies',
+    aliases: ['terms', 'terms and conditions', 'terms of service'],
+    snippet: 'Read the terms for using Learn Microbes.'
+  },
+  {
+    path: '/disclaimer', title: 'Disclaimer', trail: 'Help & policies',
+    aliases: ['medical disclaimer', 'education disclaimer'],
+    snippet: 'Read the limits of this educational resource.'
+  },
+  {
+    path: '/about', title: 'About Learn Microbes', trail: 'About',
+    aliases: ['about', 'about us'],
+    snippet: 'Learn who the site is for and how to use it.'
+  },
+  {
+    path: '/mission', title: 'Our mission', trail: 'About',
+    aliases: ['mission'],
+    snippet: 'Read about the goals of Learn Microbes.'
+  },
+  {
+    path: '/image-credits', title: 'Image credits', trail: 'About',
+    aliases: ['credits', 'image sources'],
+    snippet: 'Find the sources and credits for site images.'
+  },
+  {
+    path: '/', title: 'Home', trail: 'Learn Microbes',
+    aliases: ['homepage', 'home page'],
+    snippet: 'Return to quick practice, study tools and featured lessons.'
+  }
+];
+
+const buildSiteDocs = (): SearchDoc[] => sitePages.map(page => ({
+  ...page, id: 'site' + page.path, kind: 'site', keywords: '', body: ''
+}));
+
 const buildDirectoryDocs = (): SearchDoc[] => [...guideDirectory, ...toolDirectory].map((entry) => ({
   id: `${entry.kind}-${entry.id}`,
   kind: entry.kind,
@@ -158,5 +241,6 @@ export const buildSearchDocs = (): SearchDoc[] => [
   ...buildVisualDocs(),
   ...buildTestDocs(),
   ...buildDirectoryDocs(),
+  ...buildSiteDocs(),
   ...buildRoadmapDocs()
 ];

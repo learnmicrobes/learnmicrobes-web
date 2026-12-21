@@ -1,3 +1,5 @@
+import { useStudyStorage } from '../../hooks/useStudyStorage';
+import type { StudyStorage } from '../../utils/studyStorage';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -93,13 +95,13 @@ type LearnFilter = typeof filterOptions[number];
 const beginnerTopicPaths = new Set(beginnerLessonPath.map((lesson) => lesson.path));
 const masteredStorageKey = 'learnmicrobes_mastered_topics';
 
-const readMasteredTopicSlugs = () => {
+const readMasteredTopicSlugs = (storage: StudyStorage) => {
   if (typeof window === 'undefined') {
     return [];
   }
 
   try {
-    const storedValue = window.localStorage.getItem(masteredStorageKey);
+    const storedValue = storage.getItem(masteredStorageKey);
     const parsedValue: unknown = storedValue ? JSON.parse(storedValue) : [];
 
     if (!Array.isArray(parsedValue)) {
@@ -112,16 +114,17 @@ const readMasteredTopicSlugs = () => {
   }
 };
 
-const saveMasteredTopicSlugs = (slugs: string[]) => {
+const saveMasteredTopicSlugs = (storage: StudyStorage, slugs: string[]) => {
   try {
-    window.localStorage.setItem(masteredStorageKey, JSON.stringify(slugs));
+    storage.setItem(masteredStorageKey, JSON.stringify(slugs));
   } catch (error) {
     // Progress is a convenience feature; the page should still work if storage is unavailable.
   }
 };
 
 const useMasteredTopics = () => {
-  const [masteredTopicSlugs, setMasteredTopicSlugs] = useState<string[]>(readMasteredTopicSlugs);
+  const storage = useStudyStorage();
+  const [masteredTopicSlugs, setMasteredTopicSlugs] = useState<string[]>(() => readMasteredTopicSlugs(storage));
 
   const masteredTopicSet = useMemo(() => new Set(masteredTopicSlugs), [masteredTopicSlugs]);
 
@@ -131,10 +134,10 @@ const useMasteredTopics = () => {
         ? currentSlugs.filter((slug) => slug !== slugToToggle)
         : [...currentSlugs, slugToToggle];
 
-      saveMasteredTopicSlugs(nextSlugs);
+      saveMasteredTopicSlugs(storage, nextSlugs);
       return nextSlugs;
     });
-  }, []);
+  }, [storage]);
 
   return { masteredTopicSet, toggleMasteredTopic };
 };

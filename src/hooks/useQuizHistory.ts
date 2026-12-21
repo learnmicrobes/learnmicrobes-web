@@ -17,6 +17,7 @@ export type QuizAttemptRow = {
 };
 
 export type QuizAttemptInput = {
+  attemptId?: string;
   quizName?: string;
   category: string;
   difficulty: string;
@@ -103,6 +104,7 @@ export const useQuizHistory = () => {
     const { data, error } = await supabase
       .from('quiz_attempts')
       .insert({
+        ...(attempt.attemptId ? { id: attempt.attemptId } : {}),
         user_id: user.id,
         quiz_name: attempt.quizName ?? 'Study Quiz',
         category: attempt.category,
@@ -115,6 +117,19 @@ export const useQuizHistory = () => {
       })
       .select('id, user_id, quiz_name, category, difficulty, question_count, correct_count, missed_count, score_percent, weak_areas, completed_at')
       .single();
+
+    // Retrying a review after a lost response must not add a second score.
+    if (error?.code === '23505' && attempt.attemptId) {
+      const existing = await supabase.from('quiz_attempts')
+        .select('quiz_name, question_count, correct_count, missed_count, score_percent')
+        .eq('user_id', user.id).eq('id', attempt.attemptId).single();
+      const row = existing.data;
+      if (!existing.error && row && row.quiz_name === attempt.quizName &&
+          row.question_count === attempt.questionCount && row.correct_count === attempt.correctCount &&
+          row.missed_count === attempt.missedCount && row.score_percent === attempt.scorePercent) {
+        return { ok: true, message: 'Quiz session saved.' };
+      }
+    }
 
     if (error) {
       const message = getQuizHistoryErrorMessage(error.message);

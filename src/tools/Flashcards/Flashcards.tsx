@@ -1,3 +1,5 @@
+import { useStudyStorage } from '../../hooks/useStudyStorage';
+import type { StudyStorage } from '../../utils/studyStorage';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -48,9 +50,9 @@ const difficultyDescriptions: Record<FlashcardDifficulty, string> = {
   advanced: 'QC organisms and the details that separate lookalikes.'
 };
 
-const readMissedIds = (): string[] => {
+const readMissedIds = (storage: StudyStorage): string[] => {
   try {
-    const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+    const raw = storage.getItem(PROGRESS_STORAGE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
   } catch (error) {
@@ -58,9 +60,9 @@ const readMissedIds = (): string[] => {
   }
 };
 
-const saveMissedIds = (ids: string[]) => {
+const saveMissedIds = (storage: StudyStorage, ids: string[]) => {
   try {
-    window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(ids.slice(0, 300)));
+    storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(ids.slice(0, 300)));
   } catch (error) {
     // Review queue is a convenience; the deck still works without storage.
   }
@@ -96,6 +98,7 @@ const scrollBelowNav = (element: HTMLElement | null, onlyIfOffscreen: boolean) =
 };
 
 export default function Flashcards() {
+  const storage = useStudyStorage();
   const allCards = useMemo(() => getFlashcards(), []);
   const stats = useMemo(() => getFlashcardStats(), []);
 
@@ -117,8 +120,8 @@ export default function Flashcards() {
   const cardScrollPending = useRef(false);
 
   useEffect(() => {
-    setMissedIds(readMissedIds());
-  }, []);
+    setMissedIds(readMissedIds(storage));
+  }, [storage]);
 
   // The review list is snapshotted when review mode is entered rather than read
   // live. Depending on the live missed set would rebuild the deck on every rating
@@ -198,7 +201,7 @@ export default function Flashcards() {
         ? current.filter((id) => id !== currentCard.id)
         : current.includes(currentCard.id) ? current : [...current, currentCard.id];
 
-      saveMissedIds(next);
+      saveMissedIds(storage, next);
       return next;
     });
 
@@ -207,7 +210,7 @@ export default function Flashcards() {
     cardScrollPending.current = true;
     setIsFlipped(false);
     setIndex((current) => current + 1);
-  }, [currentCard]);
+  }, [currentCard, storage]);
 
   const goBack = () => {
     if (index === 0) {

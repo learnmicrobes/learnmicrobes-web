@@ -1,13 +1,17 @@
-/* The hero's app line plus a compact email field, shown right away.
-   .home-hero-app in Home.css sets the line's color, size and spacing. */
-
-.home-hero-app.app-waitlist {
+.home-v1 .app-waitlist {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 18px 24px;
+  color: var(--ink);
+  font-size: var(--text-md);
 }
+.app-waitlist-line .lm-app-phone { width: 24px; height: auto; }
 
 .app-waitlist-line {
+  font-weight: 600;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -42,9 +46,9 @@
 }
 
 .app-waitlist-form input {
-  flex: 1 1 180px;
+  flex: 1 1 148px;
   min-width: 0;
-  height: 40px;
+  min-height: 46px;
   padding: 0 12px;
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius-md);
@@ -62,7 +66,7 @@
 
 .app-waitlist-submit {
   flex: 0 0 auto;
-  height: 40px;
+  min-height: 46px;
   padding: 0 16px;
   border: none;
   border-radius: var(--radius-md);
@@ -88,48 +92,19 @@
   opacity: 0.7;
 }
 
-/* .home-hero p sets a large bottom margin; these lines are small print. */
-.home-hero .app-waitlist p {
-  max-width: none;
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1.45;
-}
-
-.home-hero .app-waitlist .app-waitlist-done {
-  display: inline-flex;
-  gap: 8px;
-  align-items: baseline;
-  color: inherit;
-}
-
-.app-waitlist-done svg {
-  color: var(--accent);
-}
-
-.home-hero .app-waitlist .app-waitlist-error {
+.app-waitlist p { margin: 0; font-size: var(--text-md); line-height: 1.5; }
+.app-waitlist .app-waitlist-done { display: inline-flex; gap: 8px; align-items: baseline; }
+.app-waitlist-done svg { color: var(--accent); }
+.app-waitlist .app-waitlist-error {
   flex-basis: 100%;
-  color: #a4341f;
+  color: var(--stain-afb);
   font-weight: 500;
 }
 
-body.dark-mode .home-hero .app-waitlist .app-waitlist-error {
-  color: #f0a28e;
-}
-
-/* On phones the hero line sits on the dark teal band, so the field and
-   messages switch to light ink there. */
 @media (max-width: 900px) {
-  .app-waitlist-form {
-    max-width: none;
-  }
-
-  .app-waitlist-done svg {
-    color: var(--sage-200);
-  }
-
-  .home-hero .app-waitlist .app-waitlist-error,
-  body.dark-mode .home-hero .app-waitlist .app-waitlist-error {
-    color: #ffd2c4;
-  }
+  .home-v1 .app-waitlist { margin: 18px 16px 0; padding: 16px; }
+  .app-waitlist-form { max-width: none; }
+}
+@media (max-width: 480px) {
+  .app-waitlist-submit { width: 100%; }
 }

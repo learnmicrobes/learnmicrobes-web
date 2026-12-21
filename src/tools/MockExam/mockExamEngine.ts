@@ -238,11 +238,11 @@ export const summarizeExam = (
   length: number = MOCK_EXAM_LENGTH
 ): MockSummary => {
   const answered = responses.filter((response) => response.selected !== null);
-  const correct = responses.filter((response) => response.correct).length;
+  const correct = answered.filter((response) => response.correct).length;
 
   const byArea = areaOrder
     .map((area) => {
-      const inArea = responses.filter((response) => response.area === area);
+      const inArea = answered.filter((response) => response.area === area);
       const areaCorrect = inArea.filter((response) => response.correct).length;
       return {
         area,
@@ -255,7 +255,7 @@ export const summarizeExam = (
     .filter((result) => result.total > 0);
 
   const byDifficulty = { beginner: 0, intermediate: 0, advanced: 0 } as Record<QuestionBankDifficulty, number>;
-  responses.forEach((response) => {
+  answered.forEach((response) => {
     byDifficulty[response.difficulty] += 1;
   });
 

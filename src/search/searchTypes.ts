@@ -4,7 +4,7 @@
  * so the header panel, the home search box and the search page all rank the
  * same documents the same way.
  */
-export type SearchKind = 'term' | 'learn' | 'visual' | 'test' | 'guide' | 'tool';
+export type SearchKind = 'term' | 'learn' | 'visual' | 'test' | 'guide' | 'tool' | 'site';
 
 export type GlossaryAnswer = {
   category: string;
@@ -73,6 +73,7 @@ export const searchKindLabels: Record<SearchKind, string> = {
   visual: 'Atlas',
   test: 'Bench test',
   guide: 'Guide',
+  site: 'Site page',
   tool: 'Tool'
 };
 
@@ -83,7 +84,8 @@ export const searchKindFilterLabels: Record<SearchKind, string> = {
   visual: 'Atlas',
   test: 'Tests',
   guide: 'Guides',
+  site: 'Site',
   tool: 'Tools'
 };
 
-export const searchKinds: SearchKind[] = ['term', 'learn', 'visual', 'test', 'guide', 'tool'];
+export const searchKinds: SearchKind[] = ['term', 'learn', 'visual', 'test', 'guide', 'tool', 'site'];
