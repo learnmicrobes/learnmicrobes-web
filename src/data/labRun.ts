@@ -117,7 +117,7 @@ const allRuns: LabEpisode[] = [
     explanation: 'Clusters are a clue to the group, not proof of the species. The coagulase result and the final lab identification name the organism.'
   },
   {
-    released: true, access: 'pass', season: 2, thumb: true, poster: true, slug: 'staphylococcus-epidermidis', number: '02', topic: 'Microbe workshops', position: 2,
+    released: true, access: 'free', season: 2, thumb: true, poster: true, slug: 'staphylococcus-epidermidis', number: '02', topic: 'Microbe workshops', position: 2,
     name: 'Staphylococcus epidermidis', organism: true, story: 'The Moonlit Workshop', duration: '5:22',
     atlas: 'coagulase-test', atlasTitle: 'Coagulase test',
     hook: 'A fever, an IV line, and a skin organism in the blood',
@@ -215,7 +215,7 @@ const allRuns: LabEpisode[] = [
     explanation: 'The address stands for the source. The same name can mean different things in different places.'
   },
   {
-    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'klebsiella-pneumoniae', number: '02', topic: 'Cargo Harbor', position: 2,
+    released: true, access: 'free', season: 3, thumb: true, poster: true, slug: 'klebsiella-pneumoniae', number: '02', topic: 'Cargo Harbor', position: 2,
     name: 'Klebsiella pneumoniae', organism: true, story: 'Bubble Wrap Factory', duration: '3:51',
     atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'Bubble Wrap Factory',
     question: 'Why does Kleo wrap every parcel in bubbles?',
@@ -225,7 +225,7 @@ const allRuns: LabEpisode[] = [
     explanation: 'Picture the wrap around the outside of the box. That’s the part of the image that represents the capsule.'
   },
   {
-    released: true, access: 'pass', season: 3, thumb: true, poster: true, slug: 'klebsiella-oxytoca', number: '03', topic: 'Cargo Harbor', position: 3,
+    released: true, access: 'free', season: 3, thumb: true, poster: true, slug: 'klebsiella-oxytoca', number: '03', topic: 'Cargo Harbor', position: 3,
     name: 'Klebsiella oxytoca', organism: true, story: 'The Second Delivery', duration: '4:08',
     atlas: 'bacteriology', atlasTitle: 'Bacteriology', hook: 'The Second Delivery',
     question: 'What changed on the evening delivery?',

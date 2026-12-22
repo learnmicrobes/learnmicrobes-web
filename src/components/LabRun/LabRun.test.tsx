@@ -25,6 +25,7 @@ test('free episodes play from public; anything else needs a pass', () => {
   for (const e of labRuns.filter(isFree)) {
     const html = render(e.slug);
     expect(html).toContain('/lab-run/'+e.slug+'.mp4');
+    expect(html).toContain('lr-choice');
     expect(html).toContain('aria-labelledby="lr-episode-title" aria-description="Lab Run video with English captions"');
     expect(html).toContain('id="lr-episode-title"');
   }
@@ -160,11 +161,16 @@ test('every art file an episode points at is in public/', () => {
   }
 });
 
-test('Cargo Harbor has one free opener, twelve gated episodes and a single finale title', () => {
+test('free episodes include the first two workshops and the first three Cargo Harbor stories', () => {
   const harbor = labRuns.filter(e => e.season === 3);
   expect(harbor.map(e => e.position)).toEqual(Array.from({length: 13}, (_, i) => i + 1));
-  expect(harbor.filter(isFree).map(e => e.slug)).toEqual(['escherichia-coli']);
-  expect(labRuns.filter(isFree)).toHaveLength(8);
+  expect(labRuns.filter(e => e.season === 2 && isFree(e)).map(e => e.slug)).toEqual([
+    'staphylococcus-aureus', 'staphylococcus-epidermidis'
+  ]);
+  expect(harbor.filter(isFree).map(e => e.slug)).toEqual([
+    'escherichia-coli', 'klebsiella-pneumoniae', 'klebsiella-oxytoca'
+  ]);
+  expect(labRuns.filter(isFree)).toHaveLength(11);
   expect(labRuns).toHaveLength(28);
   expect(render('')).toContain('href="/lab-run#lr-season-3"');
   expect(render('micrococcus')).toContain('/lab-run/escherichia-coli');

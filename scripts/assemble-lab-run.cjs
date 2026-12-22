@@ -3,6 +3,9 @@ const { createHash } = require('node:crypto');
 
 // Keep the transfer parts outside public. Serve one seekable MP4 per free episode.
 const episodes = [
+  ['staphylococcus-epidermidis', 28, 'da6fe37d0250e0d099255d33b2b9771254c39f63cf2df2d98b8acdd7a4fc38a1', 'e94b7b44ad65d2fef258f8b2f2b248ef1148a531843a7b78916363eda652f67b'],
+  ['klebsiella-pneumoniae', 34, '409b61e138f7e3953536c0add87dfe9d88bdc80b56bdffd5e17ed2a928d55ce8', '4c602fbb06f12b888528de0869914651e89ae007e30477b216e93df0d7b4ede2'],
+  ['klebsiella-oxytoca', 32, '89c680140352d18f50d63f13caea8f00270e1868815e8bc79fa84461e82f20bd', 'dc1db3f17c0a1d826e398092c4e1976bce0f886db6ba8de4352c229e5bcb973e'],
   ['escherichia-coli', 35, '00028c5c17b8f0013d0ed904f8ac06aeb07e1206466a08f1dca6cc79e8d499c9', '21ecedd63f454773d15816db4cebefbe4156446d990628abf158ba088ec3dc16'],
   ['sputum', 9, 'f12215e09b9948bb846c467b8b00d4a0940a660b6b6c079a5ba8d33dfa043286', '27bff1466084e953d9ef6e3c50c19476fcf1811a9067677d341fe25d42af5529'],
   ['urine', 10, 'fc6e823ad147b8ead60b0f85c730d66a31eb8f8908a742b3d5d46bb4dd1a1a3a', '29070608c099760e0d2db07d833ad373b333e97660af1af3a7915c39eb990bf8'],
