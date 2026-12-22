@@ -161,8 +161,8 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
         <Link to="/" className="lm-brand" aria-label="Learn Microbes home">
           <img className="lm-brand-mark" src={brandMark} alt="" />
           <span className="lm-brand-text">
-            <span className="lm-brand-name">Learn Microbes</span>
-            <span className="lm-brand-tagline">Clinical microbiology &amp; ASCP review</span>
+            <span className="lm-brand-name">LearnMicrobes</span>
+            <span className="lm-brand-tagline">Clinical Microbiology Reference &amp; Review</span>
           </span>
         </Link>
 

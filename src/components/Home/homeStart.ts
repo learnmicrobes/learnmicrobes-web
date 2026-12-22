@@ -59,6 +59,6 @@ export function homeStart(storage: StudyStorage, signedIn: boolean) {
     : starter === 5 ? 'You finished all five questions. Revisit the explanations or choose a subject below.'
     : !signedIn && left < 5 ? `You have ${left} guest question${left === 1 ? '' : 's'} left. Sign in for more practice.`
     : signedIn ? 'Practice identifying organisms and interpreting lab results. Get an explanation after each answer.'
-    : 'Practice reading lab results and get an explanation after each answer. No account needed.';
+    : 'Look up organisms, interpret lab results, and practice clinical cases. Built for laboratory professionals, medical students, and healthcare learners.';
   return { primary: inExam ? mock : practice, secondary: inExam ? practice : mock, description, answered };
 }

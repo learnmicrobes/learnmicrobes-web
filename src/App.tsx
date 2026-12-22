@@ -660,8 +660,8 @@ export default function App() {
           <div className="home-v1">
             <section className="home-hero" aria-labelledby="home-title">
               <div className="home-hero-copy">
-                <span className="lm-kicker">Clinical microbiology &amp; ASCP review</span>
-                <h1 id="home-title">Learn the bench, not the list.</h1>
+                <span className="lm-kicker">Clinical Microbiology Reference &amp; Review</span>
+                <h1 id="home-title">From the lab bench to clinical practice.</h1>
                 <p>{home.description}</p>
                 <div className="home-hero-actions">
                   <Link className="lm-btn lm-btn--primary" to={home.primary.path}>
@@ -672,6 +672,11 @@ export default function App() {
                     {!user && <span>Free account required</span>}
                   </Link>
                 </div>
+                <nav className="home-paths" aria-label="Study pathways">
+                  <Link to="/visuals">Visual Atlas</Link>
+                  <Link to="/ascp-microbiology-review">ASCP review</Link>
+                  <Link to="/case-study-simulator">Clinical cases</Link>
+                </nav>
               </div>
               {home.watch && (
                 <Link
