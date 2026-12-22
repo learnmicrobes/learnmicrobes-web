@@ -1,7 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 116">
-<path fill="#81f5ca" d="M84 8V22Q84 27 89 27H103Z"/>
-<path fill="none" stroke="white" stroke-width="4.5" d="M21 6H84L106 28V101Q106 110 97 110H22Q13 110 13 101V15Q13 6 21 6ZM84 6V21Q84 27 90 27H105"/>
-<path fill="white" d="M32 38H40V65H56V73H32ZM60 73V38H68L79 52L90 38H98V73H90V51L79 65L68 51V73Z"/>
-<path fill="#81f5ca" d="M32 80H98V85H32Z"/>
-<path stroke="#81f5ca" stroke-width="9" stroke-linecap="round" d="M7 33H17M7 58H17M7 83H17"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="bmk-title bmk-desc">
+  <title id="bmk-title">Learn Microbes brand mark</title>
+  <desc id="bmk-desc">Clinical notebook mark with the letters LM for Learn Microbes.</desc>
+
+  <!--
+    Knockout lockup. The tiled app-icon version (brand-mark.svg) is #2c7873..#1d4a54,
+    which sits almost exactly on top of the #245c69 nav bar and disappears. This one
+    drops the tile and knocks the glyph out in white, then scales it to fill the box
+    the tile used to occupy. Use this on brand-coloured surfaces; use the tiled mark
+    on light grounds, the favicon, and the installed app icon.
+  -->
+  <g transform="translate(32 32) scale(1.42) translate(-28.5 -32.5)">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 13h22.5L48 20.5V47a5 5 0 0 1-5 5H18a5 5 0 0 1-5-5V18a5 5 0 0 1 5-5z" stroke="#ffffff" stroke-width="2.3"/>
+      <path d="M40.5 13v7.5H48" stroke="#ffffff" stroke-width="2.3"/>
+      <path d="M13 22h-4M13 30h-4M13 38h-4M13 46h-4" stroke="#ffffff" stroke-width="2.2" opacity="0.9"/>
+      <path d="M19.5 40.5h22" stroke="#ffffff" stroke-width="1.7" opacity="0.6"/>
+    </g>
+
+    <text
+      x="30.5"
+      y="31"
+      text-anchor="middle"
+      dominant-baseline="central"
+      fill="#ffffff"
+      font-family="Arial, Helvetica, sans-serif"
+      font-weight="700"
+      font-size="16.6"
+      letter-spacing="0"
+    >LM</text>
+  </g>
 </svg>

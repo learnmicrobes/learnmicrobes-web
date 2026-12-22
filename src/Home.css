@@ -658,10 +658,3 @@ body.dark-mode .home-hero-media img { opacity: .64; }
   width: 40px;
   margin-top: 4px;
 }
-
-.home-hero-copy > .lm-kicker { display:block; margin:0 0 12px; color:var(--accent-strong); }
-.home-hero h1 { max-width: 19ch; }
-@media(min-width:1101px){.home-hero-copy > .lm-kicker {display:none}}
-.home-paths {display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;}
-.home-paths a {display:inline-flex;align-items:center;min-height:40px;color:var(--accent-strong);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;}
-@media(max-width:480px){.home-paths{margin-top:6px;gap:0 14px}.home-paths a{font-size:13px}.home-v1 .home-hero-copy > .lm-kicker{font-size:11px;letter-spacing:.06em}}
