@@ -6,12 +6,13 @@ import { existsSync, readFileSync } from 'fs';
 import { labRuns, isFree, labSeasons, posterSrc, seasonEpisodes, thumbSrc, upcomingRuns } from '../../data/labRun';
 import LabRun from './LabRun';
 
+let mockActiveUntil: Date | null = null;
 let mockSignedIn = false;
 jest.mock('../../context/AuthContext', () => ({
   useAuth: () => ({ user: mockSignedIn ? {id:'test-user'} : null })
 }));
 jest.mock('../../hooks/useExamPass', () => ({
-  useExamPass: () => ({activeUntil:null, isLoading:false, failed:false})
+  useExamPass: () => ({activeUntil:mockActiveUntil, isLoading:false, failed:false})
 }));
 jest.mock('../../lib/supabaseClient', () => ({supabase:null}));
 
@@ -88,6 +89,24 @@ test('Exam Pass episodes keep the explanation and knowledge check locked without
   mockSignedIn = false;
   expect(render(free.slug)).toContain('lr-choice');
   expect(render(free.slug)).not.toContain('lr-check-locked');
+});
+
+test('library badges reflect active and expired access across all seasons', () => {
+  mockSignedIn = true;
+  try {
+    mockActiveUntil = new Date(Date.now() + 60000);
+    const active = render('');
+    expect(active).not.toContain('lr-lock');
+    expect(active).not.toContain('lr-art--locked');
+    expect(active).not.toContain('data-icon="lock"');
+    const paidCount = labRuns.filter(e => !isFree(e)).length;
+    expect(active.match(/Included/g)).toHaveLength(paidCount);
+    mockActiveUntil = new Date(Date.now() - 60000);
+    expect(render('').match(/class="lr-lock"/g)).toHaveLength(paidCount);
+  } finally {
+    mockSignedIn = false;
+    mockActiveUntil = null;
+  }
 });
 
 test('library cards soften Exam Pass art without a pass and leave free art sharp', () => {

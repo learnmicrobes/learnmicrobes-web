@@ -98,3 +98,11 @@ test('homepage shortcuts have fixed, distinct events without a title or destinat
   }
   expect(safeParams('home_card_other', params)).toBeNull();
 });
+
+test('Lab Run keeps only coded episode identifiers on its funnel events', () => {
+  for (const event of ['lab_run_open','lab_run_play','lab_run_halfway','lab_run_complete']) {
+    expect(safeParams(event, {episode:'S02E03'})).toEqual({episode:'S02E03'});
+    expect(safeParams(event, {episode:'private-slug'})).toEqual({});
+  }
+  expect(safeParams('page_view', {episode:'S02E03'})).toEqual({});
+});

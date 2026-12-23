@@ -18,7 +18,7 @@ const events = new Set(`
   atlas_check_opened atlas_check_answered atlas_practice_clicked certification_path_opened
   starter_first_answer starter_completed starter_registration_clicked starter_continue_clicked
   quiz_started quiz_completed quiz_gate_reached gate_cta_signup_clicked signup_cta_clicked
-  lab_run_play lab_run_halfway lab_run_complete mock_started mock_completed mock_timed_out
+  lab_run_open lab_run_play lab_run_halfway lab_run_complete mock_started mock_completed mock_timed_out
   mock_review_practice_clicked mock_registration_clicked case_preview_opened case_study_started
   case_study_completed case_study_answered case_compare_clicked case_preview_free_clicked
   pro_page_viewed pro_signin_clicked pro_free_cases_clicked exam_pass_offer_viewed
@@ -38,6 +38,9 @@ export function analyticsSection(url: URL) {
 export function safeParams(name: string, input: AnalyticsEventParams) {
   if (!events.has(name)) return null;
   const output: AnalyticsEventParams = {};
+  if (name.startsWith('lab_run_') && typeof input.episode === 'string' && /^S[0-9]{2}E[0-9]{2}$/.test(input.episode)) {
+    output.episode = input.episode;
+  }
   for (const key of ['day_seven','resumed','is_guest','with_pass']) {
     if (typeof input[key] === 'boolean') output[key] = input[key];
   }

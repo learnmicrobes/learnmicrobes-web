@@ -70,12 +70,13 @@ function EpisodeCard({episode: e, progress, passActive}: {episode: AnyEpisode; p
     {body(<><FontAwesomeIcon icon={faClock} aria-hidden="true" /> Coming soon</>)}
   </li>;
   const free = isFree(e);
+  const locked = !free && !passActive;
   const status = progress?.complete && !progress.seconds ? <span className="lr-status-done"><FontAwesomeIcon icon={faCircleCheck} aria-hidden="true" /> Watched</span>
     : progress?.seconds ? 'In progress'
-    : free ? 'Free' : <><FontAwesomeIcon icon={faLock} aria-hidden="true" /> Exam Pass</>;
+    : free ? 'Free' : !locked ? 'Included' : <><FontAwesomeIcon icon={faLock} aria-hidden="true" /> Exam Pass</>;
   return <li><Link to={runPath(e)} className="lr-card">
-    <span className={'lr-art' + (free || passActive ? '' : ' lr-art--locked')}>{art}
-      {!free && <span className="lr-lock" title="Exam Pass"><FontAwesomeIcon icon={faLock} aria-hidden="true" /></span>}
+    <span className={'lr-art' + (locked ? ' lr-art--locked' : '')}>{art}
+      {locked && <span className="lr-lock" title="Exam Pass"><FontAwesomeIcon icon={faLock} aria-hidden="true" /></span>}
       <span className="lr-duration">{e.duration}</span></span>
     {body(status)}
     <FontAwesomeIcon className="lr-card-icon" icon={faPlay} aria-hidden="true" />
@@ -185,6 +186,11 @@ function PassCaptions({path, expires, fail, mode}: {path: string; mode?: TextTra
   return src ? <EnglishTrack src={src} fail={fail} mode={mode} /> : null;
 }
 
+function reportEpisode(name: string, episode: LabEpisode) {
+  const code = 'S' + String(episode.season).padStart(2, '0') + 'E' + String(episode.position).padStart(2, '0');
+  trackEvent(name, { episode: code });
+}
+
 function Player({session, src, poster, done, upNext, renew, captions}: {session: Session; src: string; captions: string | {path: string; expires: number}; renew?: () => void; poster?: string; done: Done; upNext?: UpNext}) {
   const [error, setError] = useState(false);
   const captionMode = useRef(session.current?.captions);
@@ -207,7 +213,8 @@ function Player({session, src, poster, done, upNext, renew, captions}: {session:
   const report = (name: string) => {
     if (sent.current.has(name)) return;
     sent.current.add(name);
-    trackEvent(name, { episode: slug });
+    const episode = labRuns.find(e => e.slug === slug);
+    if (episode) reportEpisode(name, episode);
   };
   useEffect(() => {
     const video = ref.current;
@@ -429,8 +436,13 @@ function Watch({episode: e}: {episode: LabEpisode}) {
 export default function LabRun(){
   const {user, isAuthReady} = useAuth();
   const {slug} = useParams();
-  if (isAuthReady === false) return <main className="lr-page"><p className="lr-player-note">Loading Lab Run…</p></main>;
   const episode = labRuns.find(e => e.slug===slug);
+  const opened = useRef<LabEpisode | undefined>(undefined);
+  useEffect(() => {
+    if (episode && opened.current !== episode) reportEpisode('lab_run_open', episode);
+    opened.current = episode;
+  }, [episode]);
+  if (isAuthReady === false) return <main className="lr-page"><p className="lr-player-note">Loading Lab Run…</p></main>;
   if (!slug) return <Library />;
   return episode ? <Watch key={slug + (user?.id ?? 'guest')} episode={episode}/> : <NotFound />;
 }
