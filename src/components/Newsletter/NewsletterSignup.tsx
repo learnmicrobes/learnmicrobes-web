@@ -1,5 +1,4 @@
 import React from 'react';
-import FeedbackButton from '../Privacy/FeedbackButton';
 import { ALPHA_SIGNUP_FORM_URL } from '../../config/forms';
 import './NewsletterSignup.css';
 
@@ -53,7 +52,6 @@ const NewsletterSignup: React.FC = () => {
             <button type="button" className="newsletter-submit" onClick={handleJoinAlpha}>
               Join the Lab List
             </button>
-            <FeedbackButton className="newsletter-feedback-btn" />
             <p id="newsletter-privacy" className="newsletter-privacy">
               Opens an external form. Leave out patient details, passwords and payment information.
             </p>

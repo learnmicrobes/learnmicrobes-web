@@ -9,7 +9,6 @@ import {
   faPlay,
   faTrophy
 } from '@fortawesome/free-solid-svg-icons';
-import FeedbackButton from './components/Privacy/FeedbackButton';
 import PrivacyControls from './components/Privacy/PrivacyControls';
 import { subscribePrivacy } from './utils/privacy';
 import { type HomeCard, socialLanding, trackEvent, syncAnalytics } from './utils/analytics';
@@ -861,7 +860,6 @@ export default function App() {
 
       <SiteFooter />
       <MobileBackButton />
-      <FeedbackButton className="persistent-feedback-btn" />
       {isHomeRoute && <PrivacyControls prompt />}
       {showDepthNudge && !isStarterQuiz && !isNudgeDismissed && !user && (
         <div className="depth-nudge" role="status" aria-live="polite">

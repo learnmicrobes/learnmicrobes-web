@@ -188,7 +188,7 @@ const infoPages: Record<InfoPageKey, {
       },
       {
         title: 'How do I report an error in a question or image?',
-        body: 'Use Send feedback or email ' + SUPPORT_EMAIL + '. Include the page link, the question or image title and what looks wrong. Please leave out patient information.'
+        body: 'Email ' + SUPPORT_EMAIL + '. Include the page link, the question or image title and what looks wrong. Please leave out patient information.'
       }
     ]
   },
