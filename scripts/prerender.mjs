@@ -8,8 +8,8 @@
  * 200, so one file per route fixes indexing without changing hosting.
  *
  * Routes come from sitemap.xml, plus every same-site link found on the rendered
- * pages. A page that fails to render simply keeps the old 404-redirect
- * behaviour, so a partial run never makes the site worse.
+ * pages. Required sitemap URLs and published episode links must render
+ * successfully before deployment.
  *
  * Usage (after `npm run build`): npm run prerender
  * Browser: set PUPPETEER_EXECUTABLE_PATH, or a local Chrome/Edge is found.
@@ -163,8 +163,13 @@ const main = async () => {
   const shellHtml = await fs.readFile(path.join(BUILD_DIR, 'index.html'), 'utf8');
   const shellScriptSrcs = Array.from(shellHtml.matchAll(/<script[^>]*\ssrc="([^"]+)"/g), (match) => match[1]);
   const sitemapXml = await fs.readFile(path.join(BUILD_DIR, 'sitemap.xml'), 'utf8');
-  const sitemapRoutes = Array.from(sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => normalizeRoute(new URL(match[1]).pathname));
+  const sitemapRoutes = Array.from(sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g), ([, href]) => {
+    const route = normalizeRoute(new URL(href).pathname);
+    if (href !== SITE_ORIGIN + route) throw new Error('Noncanonical sitemap URL: ' + href);
+    return route;
+  });
   const sitemapSet = new Set(sitemapRoutes);
+  if (sitemapSet.size !== sitemapRoutes.length) throw new Error('Duplicate sitemap URLs');
 
   const executablePath = BROWSER_CANDIDATES.find((candidate) => candidate && existsSync(candidate));
   if (!executablePath) {
@@ -259,8 +264,19 @@ const main = async () => {
 
   // A page that points its canonical elsewhere is a duplicate, not a page to list.
   const indexable = pages.filter((page) => (
-    !page.robots.includes('noindex') && normalizeRoute(new URL(page.canonical, SITE_ORIGIN).pathname) === page.route
+    !/(?:noindex|none)/i.test(page.robots) && page.canonical === SITE_ORIGIN + page.route
   ));
+  // Public detail routes come from the library, including locked previews.
+  // A failed episode render would otherwise silently drop out of the sitemap.
+  const library = indexable.find(page => page.route === '/lab-run');
+  const episodes = new Set((library?.links ?? []).map(href => new URL(href))
+    .filter(url => url.origin === origin && /^\/lab-run\/[^/]+\/?$/.test(url.pathname))
+    .map(url => normalizeRoute(url.pathname)));
+  if (!episodes.size) throw new Error('No crawlable Lab Run episode links');
+  const indexedRoutes = new Set(indexable.map(page => page.route));
+  const missingEpisodes = [...episodes].filter(route => !indexedRoutes.has(route));
+  if (missingEpisodes.length) throw new Error('Missing indexable episodes: ' + missingEpisodes.join(', '));
+
   const titleCounts = new Map();
   indexable.forEach(({ route, title }) => titleCounts.set(title, [...(titleCounts.get(title) ?? []), route]));
   const duplicateTitles = [...titleCounts].filter(([, routes]) => routes.length > 1);

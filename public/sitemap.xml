@@ -3,19 +3,19 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://learnmicrobes.com/</loc>
-    <lastmod>2026-05-25</lastmod>
   </url>
   <url>
     <loc>https://learnmicrobes.com/image-credits</loc>
     <lastmod>2026-11-11</lastmod>
   </url>
   <url>
+    <loc>https://learnmicrobes.com/lab-run</loc>
+  </url>
+  <url>
     <loc>https://learnmicrobes.com/pro</loc>
-    <lastmod>2026-11-17</lastmod>
   </url>
   <url>
     <loc>https://learnmicrobes.com/mock-exam</loc>
-    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://learnmicrobes.com/about</loc>
@@ -27,7 +27,6 @@
   </url>
   <url>
     <loc>https://learnmicrobes.com/faq</loc>
-    <lastmod>2026-06-04</lastmod>
   </url>
   <url>
     <loc>https://learnmicrobes.com/disclaimer</loc>
@@ -35,15 +34,12 @@
   </url>
   <url>
     <loc>https://learnmicrobes.com/terms</loc>
-    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://learnmicrobes.com/privacy</loc>
-    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://learnmicrobes.com/refund-policy</loc>
-    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
     <loc>https://learnmicrobes.com/learn</loc>
@@ -1863,7 +1859,6 @@
   </url>
   <url>
     <loc>https://learnmicrobes.com/practice</loc>
-    <lastmod>2026-06-04</lastmod>
   </url>
   <url>
     <loc>https://learnmicrobes.com/case-study-simulator</loc>

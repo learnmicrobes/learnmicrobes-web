@@ -330,8 +330,8 @@ export default function App() {
     // An alias such as /atlas resolves to /visuals here, so the title,
     // description, canonical and breadcrumb all describe the real page.
     const path = resolveRouteAlias(location.pathname.replace(/(.)\/+$/, '$1'));
-    const baseTitle = 'Learn Microbes - Clinical Microbiology & ASCP Review';
-    const baseDescription = 'Clinical microbiology study tools for MLS students, ASCP microbiology review, bench workflows, organism ID, biochemical tests, visual cards, and quiz practice.';
+    const baseTitle = 'Learn Microbiology Online | ASCP Review | Learn Microbes';
+    const baseDescription = 'Study clinical microbiology with free quizzes, visual guides and animated Lab Run lessons. Practice for the ASCP exam with questions for MLS and MedTech students.';
     const learnSlug = path.match(/^\/learn\/([^/]+)$/)?.[1];
     const visualSlug = path.match(/^\/visuals\/([^/]+)$/)?.[1];
     const learnTopic = learnSlug ? learnIndex.find((topic) => topic.slug === learnSlug) : undefined;
