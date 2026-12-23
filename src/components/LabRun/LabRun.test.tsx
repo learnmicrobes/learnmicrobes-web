@@ -24,7 +24,7 @@ const render = (slug:string) => renderToStaticMarkup(
 test('free episodes play from public; anything else needs a pass', () => {
   for (const e of labRuns.filter(isFree)) {
     const html = render(e.slug);
-    expect(html).toContain('/lab-run/'+e.slug+(e.season <= 2 ? '-desktop.mp4' : '.mp4'));
+    expect(html).toContain('/lab-run/'+e.slug+'-desktop.mp4');
     expect(html).toContain('lr-choice');
     expect(html).toContain('aria-labelledby="lr-episode-title" aria-description="Lab Run video with English captions"');
     expect(html).toContain('id="lr-episode-title"');
@@ -33,7 +33,7 @@ test('free episodes play from public; anything else needs a pass', () => {
 
 test('English tracks follow episode access and valid cue timing', () => {
   for (const e of labRuns) {
-    const src = '/lab-run/' + e.slug + (e.season <= 2 ? '-web2.vtt' : '.vtt');
+    const src = '/lab-run/' + e.slug + '-web2.vtt';
     const rendered = render(e.slug);
     expect(existsSync('public' + src)).toBe(isFree(e));
     if (!isFree(e)) {

@@ -25,7 +25,7 @@ function useEpisodeMedia(e: LabEpisode) {
   const session = useRef<Playback | null>(null);
   const container = useRef<HTMLDivElement>(null);
   const query = '(max-width: 768px) and (orientation: portrait)';
-  const responsive = e.season === 1 || e.season === 2;
+  const responsive = e.season === 1 || e.season === 2 || e.season === 3;
   const [mobile, setMobile] = useState(() => responsive && typeof window !== 'undefined' && !!window.matchMedia?.(query).matches);
   useEffect(() => {
     if (!responsive || !window.matchMedia) return;
