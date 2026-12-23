@@ -889,3 +889,25 @@ body:has(.lr-watch .lr-player video) .lm-back-fab {
     padding: 8px 12px;
   }
 }
+
+.lr-detail[data-format="desktop"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.lr-detail[data-format="desktop"] .lr-video {
+  width: min(100%, 128vh);
+  margin-inline: auto;
+}
+.lr-detail[data-format="mobile"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.lr-detail[data-format="mobile"] .lr-video {
+  width: min(100%, 57.6vh);
+  margin-inline: auto;
+}
+.lr-detail[data-format="desktop"] video { aspect-ratio: 16 / 9; }
+.lr-detail[data-format="mobile"] video { aspect-ratio: 4 / 5; }
+.lr-detail:not([data-format="portrait"]) .lr-video > video,
+.lr-detail:not([data-format="portrait"]) .lr-endscreen {
+  max-width: 100%;
+}
+.lr-detail .lr-video video:fullscreen { max-height: none; height: 100%; object-fit: contain; }

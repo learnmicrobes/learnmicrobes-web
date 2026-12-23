@@ -3,6 +3,8 @@ const { createHash } = require('node:crypto');
 
 // Keep the transfer parts outside public. Serve one seekable MP4 per free episode.
 const episodes = [
+  ['staphylococcus-aureus-desktop', 2, '79c9cc9e16d43f244f0cb1f74734edaf084feedb46b42087b65db7f08c60dccb', '754d1602e455757e87c401673df07c43e504aeba54b2badb2cf0f48131a58e3d', 'staphylococcus-aureus-web2'],
+  ['staphylococcus-aureus-mobile', 2, '904e7ade3885a49e85152118748576496c25ae2ec41e42d2187695fb7516eb64', '754d1602e455757e87c401673df07c43e504aeba54b2badb2cf0f48131a58e3d', 'staphylococcus-aureus-web2'],
   ['staphylococcus-epidermidis', 28, 'da6fe37d0250e0d099255d33b2b9771254c39f63cf2df2d98b8acdd7a4fc38a1', 'e94b7b44ad65d2fef258f8b2f2b248ef1148a531843a7b78916363eda652f67b'],
   ['klebsiella-pneumoniae', 34, '409b61e138f7e3953536c0add87dfe9d88bdc80b56bdffd5e17ed2a928d55ce8', '4c602fbb06f12b888528de0869914651e89ae007e30477b216e93df0d7b4ede2'],
   ['klebsiella-oxytoca', 32, '89c680140352d18f50d63f13caea8f00270e1868815e8bc79fa84461e82f20bd', 'dc1db3f17c0a1d826e398092c4e1976bce0f886db6ba8de4352c229e5bcb973e'],
@@ -16,14 +18,14 @@ const episodes = [
   ['staphylococcus-aureus', 48, 'a5e500a5475f66b3ff5642c4ff9672cd56a83c6d294ceb85225efbc3dc10785b', '4c64a89ec5bb73ffc13bec6a373ef7a5dd559c0ca674b5b75a9a6e796e0dd5dd']
 ];
 
-for (const [slug, parts, hash, captionHash] of episodes) {
+for (const [slug, parts, hash, captionHash, captionSlug = slug] of episodes) {
   const movie = Buffer.concat(Array.from({ length: parts }, (_, index) =>
     fs.readFileSync('media/lab-run/' + slug + '.' + index)
   ));
   if (createHash('sha256').update(movie).digest('hex') !== hash) {
     throw new Error('Lab Run ' + slug + ' failed its integrity check');
   }
-  const captions = fs.readFileSync('public/lab-run/' + slug + '.vtt');
+  const captions = fs.readFileSync('public/lab-run/' + captionSlug + '.vtt');
   if (createHash('sha256').update(captions).digest('hex') !== captionHash) {
     throw new Error('Lab Run ' + slug + ' captions failed their integrity check');
   }

@@ -17,7 +17,38 @@ import './LabRun.css';
 import { clock, Progress, readProgress, saveProgress } from './progress';
 
 // Preserve the original files for older players during the rollout.
-const PRIVATE_MEDIA = 'cc-v1/';
+type Playback = { seconds: number; paused: boolean; muted: boolean; rate: number; captions?: TextTrackMode };
+type Session = { current: Playback | null };
+
+// One source at a time. Keep the same progress key across both cuts.
+function useEpisodeMedia(e: LabEpisode) {
+  const session = useRef<Playback | null>(null);
+  const container = useRef<HTMLDivElement>(null);
+  const query = '(max-width: 768px) and (orientation: portrait)';
+  const responsive = e.season === 1 || e.season === 2;
+  const [mobile, setMobile] = useState(() => responsive && typeof window !== 'undefined' && !!window.matchMedia?.(query).matches);
+  useEffect(() => {
+    if (!responsive || !window.matchMedia) return;
+    const media = window.matchMedia(query);
+    const change = () => {
+      const video = container.current?.querySelector('video');
+      if (video?.readyState && !video.ended) {
+        session.current = {seconds: video.currentTime, paused: video.paused, muted: video.muted,
+          rate: video.playbackRate, captions: video.textTracks[0]?.mode};
+      }
+      setMobile(media.matches);
+    };
+    media.addEventListener('change', change);
+    return () => media.removeEventListener('change', change);
+  }, [responsive]);
+  const format = responsive ? (mobile ? 'mobile' : 'desktop') : 'portrait';
+  const folder = isFree(e) ? '/lab-run/' : (responsive ? 'web2/' : 'cc-v1/');
+  const base = folder + e.slug;
+  return {session, container, format,
+    video: responsive ? base + '-' + format + '.mp4' : base + (isFree(e) ? '.mp4?v=cc1' : '.mp4'),
+    track: base + (responsive && isFree(e) ? '-web2.vtt' : '.vtt')};
+}
+type EpisodeMedia = ReturnType<typeof useEpisodeMedia>;
 
 function EpisodeTitle({episode: e}: {episode: AnyEpisode}) {
   if (!e.organism) return <>{e.name}</>;
@@ -109,23 +140,24 @@ type UpNext = {episode: LabEpisode; locked: boolean};
 // done(true) also scrolls to the knowledge check.
 type Done = (scroll?: boolean) => void;
 
-function EnglishTrack({src, fail}: {src: string; fail: (error: boolean) => void}) {
+function EnglishTrack({src, fail, mode}: {src: string; mode?: TextTrackMode; fail: (error: boolean) => void}) {
   const ref = useRef<HTMLTrackElement>(null);
   // Track errors do not bubble to the video element. A cached failure may precede the effect.
   useEffect(() => {
     const track = ref.current;
     if (!track) return;
+    if (mode) track.track.mode = mode;
     const unavailable = () => fail(true);
     track.addEventListener('error', unavailable);
     if (track.readyState === HTMLTrackElement.ERROR) unavailable();
     return () => track.removeEventListener('error', unavailable);
-  }, [src, fail]);
+  }, [src, fail, mode]);
   return <track kind="captions" src={src} srcLang="en" label="English" default ref={ref} />;
 }
 
 // A track signed in the private bucket must never be cached by the site worker.
 // Fetch it only after access is confirmed and release its URL with the player.
-function PassCaptions({slug, expires, fail}: {slug: string; expires: number; fail: (error: boolean) => void}) {
+function PassCaptions({path, expires, fail, mode}: {path: string; mode?: TextTrackMode; expires: number; fail: (error: boolean) => void}) {
   const [src, setSrc] = useState('');
   useEffect(() => {
     const controller = new AbortController();
@@ -133,7 +165,7 @@ function PassCaptions({slug, expires, fail}: {slug: string; expires: number; fai
     const load = async () => {
       const seconds = Math.min(600, Math.floor((expires - Date.now()) / 1000));
       if (!supabase || seconds < 1) return fail(true);
-      const {data} = await supabase.storage.from('lab-run-premium').createSignedUrl(PRIVATE_MEDIA + slug + '.vtt', seconds);
+      const {data} = await supabase.storage.from('lab-run-premium').createSignedUrl(path, seconds);
       if (controller.signal.aborted) return;
       if (!data?.signedUrl) return fail(true);
       const response = await fetch(data.signedUrl, {signal: controller.signal, cache: 'no-store'});
@@ -149,12 +181,13 @@ function PassCaptions({slug, expires, fail}: {slug: string; expires: number; fai
       controller.abort();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [slug, expires, fail]);
-  return src ? <EnglishTrack src={src} fail={fail} /> : null;
+  }, [path, expires, fail]);
+  return src ? <EnglishTrack src={src} fail={fail} mode={mode} /> : null;
 }
 
-function Player({src, poster, done, upNext, renew, captions}: {src: string; captions: string | {slug: string; expires: number}; renew?: () => void; poster?: string; done: Done; upNext?: UpNext}) {
+function Player({session, src, poster, done, upNext, renew, captions}: {session: Session; src: string; captions: string | {path: string; expires: number}; renew?: () => void; poster?: string; done: Done; upNext?: UpNext}) {
   const [error, setError] = useState(false);
+  const captionMode = useRef(session.current?.captions);
   const [captionError, setCaptionError] = useState(false);
   const [muted, setMuted] = useState(false);
   const [ended, setEnded] = useState(false);
@@ -211,6 +244,17 @@ function Player({src, poster, done, upNext, renew, captions}: {src: string; capt
     <div className="lr-video">
       <video src={src} poster={poster} aria-labelledby="lr-episode-title" aria-description="Lab Run video with English captions" controls playsInline preload="metadata" ref={ref}
         onLoadedMetadata={({currentTarget:v}) => {
+          const previous = session.current;
+          if (previous) {
+            session.current = null;
+            v.currentTime = Math.min(previous.seconds, v.duration);
+            v.playbackRate = previous.rate;
+            v.muted = previous.muted;
+            setMuted(previous.muted);
+            if (previous.captions && v.textTracks[0]) v.textTracks[0].mode = previous.captions;
+            if (!previous.paused) autoplay(v);
+            return;
+          }
           const saved = readProgress(slug, user?.id);
           if (saved?.seconds && saved.seconds < v.duration) v.currentTime = saved.seconds;
           if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) autoplay(v);
@@ -235,7 +279,7 @@ function Player({src, poster, done, upNext, renew, captions}: {src: string; capt
         }}>
         {typeof captions === 'string'
           ? <EnglishTrack src={captions} fail={setCaptionError} />
-          : <PassCaptions key={captions.expires} {...captions} fail={setCaptionError} />}
+          : <PassCaptions mode={captionMode.current} key={captions.expires} {...captions} fail={setCaptionError} />}
       </video>
       {muted && !ended && <button type="button" className="lr-unmute" onClick={() => {
         const v = ref.current;
@@ -276,7 +320,7 @@ function LockedPlayer({episode, signedIn}: {episode: LabEpisode; signedIn: boole
   </div>;
 }
 
-function PassPlayer({episode, done, pass, upNext}: {episode: LabEpisode; done: Done; pass: ExamPassState; upNext?: UpNext}) {
+function PassPlayer({media, episode, done, pass, upNext}: {media: EpisodeMedia; episode: LabEpisode; done: Done; pass: ExamPassState; upNext?: UpNext}) {
   const { user } = useAuth();
   const { activeUntil, isLoading, failed, refresh } = pass;
   const expires = activeUntil?.getTime() ?? 0;
@@ -288,7 +332,7 @@ function PassPlayer({episode, done, pass, upNext}: {episode: LabEpisode; done: D
     setUrl('');
     setError(false);
     if (user?.id && expires > Date.now() && supabase) {
-      supabase.storage.from('lab-run-premium').createSignedUrl(PRIVATE_MEDIA + episode.slug + '.mp4', Math.max(1, Math.min(600, Math.floor((expires - Date.now()) / 1000))))
+      supabase.storage.from('lab-run-premium').createSignedUrl(media.video, Math.max(1, Math.min(600, Math.floor((expires - Date.now()) / 1000))))
         .then(({data}) => {
           if (!current) return;
           if (data?.signedUrl) setUrl(data.signedUrl);
@@ -296,17 +340,18 @@ function PassPlayer({episode, done, pass, upNext}: {episode: LabEpisode; done: D
         }).catch(() => { if (current) setError(true); });
     }
     return () => { current = false; };
-  }, [user?.id, expires, episode.slug, attempt]);
+  }, [user?.id, expires, media.video, attempt]);
   if (!user) return <LockedPlayer episode={episode} signedIn={false} />;
   if (isLoading) return <p className="lr-player-note">Checking access…</p>;
   if (failed || error) return <p className="lr-player-note">Playback unavailable. <button type="button" className="lr-text-btn" onClick={() => { retry(n => n + 1); void refresh(); }}>Try again</button></p>;
   if (!activeUntil || activeUntil.getTime() <= Date.now()) return <LockedPlayer episode={episode} signedIn />;
-  return url ? <Player key={url} src={url} captions={{slug: episode.slug, expires}} renew={() => { setUrl(''); retry(n => n + 1); void refresh(); }} poster={posterSrc(episode)} done={done} upNext={upNext} /> : <p className="lr-player-note">Loading episode…</p>;
+  return url ? <Player session={media.session} key={url} src={url} captions={{path: media.track, expires}} renew={() => { setUrl(''); retry(n => n + 1); void refresh(); }} poster={posterSrc(episode)} done={done} upNext={upNext} /> : <p className="lr-player-note">Loading episode…</p>;
 }
 
 const letters = ['A', 'B', 'C', 'D', 'E'];
 
 function Watch({episode: e}: {episode: LabEpisode}) {
+  const media = useEpisodeMedia(e);
   const { user } = useAuth();
   const [watched, setWatched] = useState(() => !!readProgress(e.slug, user?.id)?.complete);
   const [choice, select] = useState<number>();
@@ -336,9 +381,9 @@ function Watch({episode: e}: {episode: LabEpisode}) {
       <h1 id="lr-episode-title"><EpisodeTitle episode={e} /></h1>
       {e.story && <p className="lr-story">{e.story}</p>}
     </section>
-    <section className="lr-detail" aria-label="Episode">
-      <div className="lr-player">
-        {isFree(e) ? <Player src={'/lab-run/' + e.slug + '.mp4?v=cc1'} captions={'/lab-run/' + e.slug + '.vtt'} poster={posterSrc(e)} done={done} upNext={upNext} /> : <PassPlayer key={user?.id} episode={e} done={done} pass={pass} upNext={upNext} />}
+    <section className="lr-detail" data-format={media.format} aria-label="Episode">
+      <div className="lr-player" ref={media.container}>
+        {isFree(e) ? <Player session={media.session} src={media.video} captions={media.track} poster={posterSrc(e)} done={done} upNext={upNext} /> : <PassPlayer media={media} key={user?.id} episode={e} done={done} pass={pass} upNext={upNext} />}
       </div>
       <div ref={why} className="lr-notes lm-panel">
         {watched && <p className="lr-complete" role="status"><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> Episode complete</p>}
