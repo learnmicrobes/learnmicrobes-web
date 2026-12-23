@@ -656,9 +656,9 @@ export const LearnHub: React.FC = () => {
     <div className="learn-shell">
       <header className="learn-hero">
         <span className="learn-kicker">Learning Library</span>
-        <h1>Clinical microbiology, organized for learning.</h1>
+        <h1>Clinical microbiology topics</h1>
         <p>
-          Browse the study library by foundations, methods, organism groups, diagnostic reasoning, and exam-heavy comparison tables.
+          Start with the basics, explore an organism group or compare lookalikes side by side.
         </p>
         <div className="learn-library-stats" aria-label="Learn library summary">
           {libraryStats.map((stat) => (

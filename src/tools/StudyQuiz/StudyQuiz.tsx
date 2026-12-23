@@ -1253,10 +1253,9 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
             </div>
             <div className="study-quiz-hero-copy">
               <span className="study-quiz-kicker">Practice lab</span>
-              <h1>High-yield quiz reps without the noise.</h1>
+              <h1>Microbiology practice questions</h1>
               <p>
-                Drill bench tests, organism profiles, QC reactions, safety escalation, and exam-style microbiology
-                reasoning from the references we have been building.
+                Choose a topic or try a mixed quiz. Read the explanation after each answer to see which clues mattered.
               </p>
             </div>
             <div className="study-quiz-score-card" aria-label="Quiz session summary">

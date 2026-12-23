@@ -234,7 +234,7 @@ export default function PracticePage() {
     <main className="practice-page">
       <section className="practice-hero" aria-labelledby="practice-title">
         <span className="lm-kicker">Review and practice</span>
-        <h1 id="practice-title">Test what you actually remember.</h1>
+        <h1 id="practice-title">Review microbiology by subject</h1>
         <p>
           {pluralize(reviewedQuestionCount, 'reviewed question')} and{' '}
           {pluralize(generatedQuestionCount, 'generated drill')} across {areaCount} areas. Pick one, answer a

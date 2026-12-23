@@ -474,8 +474,8 @@ export default function App() {
       '/lab-run': { title: 'Lab Run | Learn Microbes', description: 'Follow Maya through animated microbiology lessons and test your understanding.' },
       ...Object.fromEntries(labRuns.map(e => [runPath(e), {title: e.name + ' | Lab Run | Learn Microbes', description: e.question}])),
       '/mock-exam': {
-        title: 'M(ASCP) Microbiology Mock Exam | Learn Microbes',
-        description: 'Take one free 100-question adaptive microbiology mock exam with an account. See your scores by subject, review explanations and choose what to practice next.'
+        title: 'Free Microbiology Mock Exam for M(ASCP) Prep | Learn Microbes',
+        description: 'Get one free attempt with an account. Answer 100 adaptive questions in 2 hours and 30 minutes, then review explanations and scores by subject.'
       },
       '/pro': {
         title: process.env.REACT_APP_CASE_PASS_ENABLED === 'true' ? 'Exam Pass | Learn Microbes' : "What's Next for Learn Microbes | Learn Microbes",
@@ -524,12 +524,12 @@ export default function App() {
         description: 'Set an exam date and organize your microbiology review. Track study days and see how much time remains before your exam.'
       },
       '/study-quiz': {
-        title: 'Clinical Microbiology Study Quiz | ASCP Review Practice | Learn Microbes',
-        description: 'Practice clinical microbiology questions for ASCP review, MLS coursework, organism identification, bench tests, safety, mycology, parasitology, virology, and weak-area tracking.'
+        title: 'Microbiology Practice Questions with Answers | Learn Microbes',
+        description: 'Try 15 clinical microbiology questions without an account. Review answer explanations on organism identification, lab tests and safety as you study for the ASCP exam.'
       },
       '/practice': {
-        title: 'Clinical Microbiology Practice | Quiz and ASCP Review | Learn Microbes',
-        description: 'Practice clinical microbiology with the Study Quiz, flashcards, and case studies for MLS students, ASCP review, and certification prep.'
+        title: 'Clinical Microbiology Review by Subject | Learn Microbes',
+        description: 'Choose a subject for MLS or MedTech review, or start a mixed quiz. Practice with questions, flashcards and case studies, then review what you missed.'
       },
       '/case-study-simulator': {
         title: 'Clinical Microbiology Case Studies | Learn Microbes',
@@ -540,8 +540,8 @@ export default function App() {
         description: 'Clinical microbiology flashcards for rapid recall, ASCP review, organism identification, biochemical tests, and bench interpretation patterns.'
       },
       '/learn': {
-        title: 'Clinical Microbiology Learn Hub | MLS and ASCP Review | Learn Microbes',
-        description: 'Browse clinical microbiology Learn pages for MLS students, ASCP review, organism identification, bench workflows, Gram stain logic, and diagnostic microbiology foundations.'
+        title: 'Clinical Microbiology Topics for MLS Students | Learn Microbes',
+        description: 'Start with Gram stains and culture media, then explore organism groups and compare similar microbes side by side in reference tables.'
       },
       '/visuals': {
         title: 'Clinical Microbiology Visual Atlas | Learn Microbes',
@@ -597,7 +597,7 @@ export default function App() {
       },
       '/guides': {
         title: 'Clinical Microbiology Study Guides | Learn Microbes',
-        description: 'Long-form walkthroughs that join Gram stain, colony, media and key tests into one decision: organism separation logic, parasitology, mycology and virology.'
+        description: 'Follow worked examples from Gram stain to organism identification. Explore step-by-step guides to bacteriology, mycology, parasitology and virology.'
       },
       '/do-not-routine-culture': {
         title: 'Special Pathogen Safety Review | Do Not Routine Culture | Learn Microbes',
