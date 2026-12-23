@@ -18,8 +18,9 @@ test('recognizes published and future tagged creatives without accepting arbitra
 });
 
 
-test('no metrics or visit counter before opt-in or on localhost', () => {
-  expect(analyticsChoice()).toBe('unset');
+test('analytics defaults on without saving consent and stays inactive on localhost', () => {
+  expect(analyticsChoice()).toBe('allowed');
+  expect(localStorage.length).toBe(0);
   trackReturnVisit();
   expect(localStorage.getItem(visitKey)).toBeNull();
   chooseAnalytics('allowed');

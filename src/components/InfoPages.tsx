@@ -94,7 +94,7 @@ const infoPages: Record<InfoPageKey, {
       },
       {
         title: 'Optional Google Analytics',
-        body: 'If you allow analytics, Google can set cookies and receive general page sections, study actions, return visits and a social channel. Google may also process browser and device information and approximate location. We exclude account, sign-in, recovery, search and checkout-return pages from site analytics. You can turn analytics off here. This stops future site tracking and clears accessible Analytics cookies and visit counters. It does not erase reports already collected.'
+        body: 'Google Analytics is on by default unless you turn it off or your browser sends a Global Privacy Control or Do Not Track signal. Google can set cookies and receive general page sections, study actions, return visits and a social channel. Google may also process browser and device information and approximate location. We exclude account, sign-in, recovery, search and checkout-return pages from site analytics. You can turn analytics off here. This stops future site tracking and clears accessible Analytics cookies and visit counters. It does not erase reports already collected.'
       },
       {
         title: 'Email choices',

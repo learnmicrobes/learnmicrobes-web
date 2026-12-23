@@ -11,7 +11,8 @@ export function analyticsChoice(): Choice {
       navigator.doNotTrack === '1') return 'browser';
   if (storageFailed) return 'declined';
   const choice = devicePreferences.getItem(consentKey);
-  return choice === 'allowed' || choice === 'declined' ? choice : 'unset';
+  // Default on without writing a consent record. Keep explicit refusals.
+  return choice === 'declined' ? 'declined' : 'allowed';
 }
 
 export function clearAnalytics() {
