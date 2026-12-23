@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { studyLinks } from '../../data/episodeStudy';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AlphaValidationCTA from '../AlphaValidationCTA/AlphaValidationCTA';
 import { trackEvent } from '../../utils/analytics';
 import './MicroBasics.css';
@@ -7708,7 +7709,12 @@ const MicroBasics: React.FC = () => {
     () => guides.find((guide) => guide.id === activeGuideId) ?? guides[0],
     [activeGuideId]
   );
-  const nextSteps = useMemo(() => getNextSteps(activeGuide.id), [activeGuide.id]);
+  const nextSteps = useMemo(() => {
+    const steps = getNextSteps(activeGuide.id);
+    return [...steps, ...studyLinks('guide', activeGuide.id).filter(link =>
+      !steps.some(step => step.path === link.path)
+    )];
+  }, [activeGuide.id]);
   const normalizedGuideSearch = guideSearch.trim().toLowerCase();
 
   const guideMatchesSearch = useCallback((guide: Guide) => {
@@ -7986,14 +7992,14 @@ const MicroBasics: React.FC = () => {
               <h3>What To Do Next</h3>
               <div className="guide-next-steps">
                 {nextSteps.map((step) => (
-                  <button
+                  <Link
                     key={step.title}
                     className="guide-next-step-card"
-                    onClick={() => navigate(step.path)}
+                    to={step.path}
                   >
                     <strong>{step.title}</strong>
                     <p>{step.body}</p>
-                  </button>
+                  </Link>
                 ))}
               </div>
             </div>

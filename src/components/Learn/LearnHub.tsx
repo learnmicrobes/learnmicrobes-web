@@ -12,6 +12,7 @@ import {
   faChevronLeft,
   faXmark
 } from '@fortawesome/free-solid-svg-icons';
+import { studyLinks } from '../../data/episodeStudy';
 import { learnTopics, getLearnTopicBySlug } from '../../data/learnTopics';
 import { atlasPages, MiniAtlasVisual } from '../VisualAtlas/VisualAtlas';
 import { getLearnTopicAtlasCards } from '../../data/learnAtlasLinks';
@@ -1377,6 +1378,9 @@ export const LearnArticle: React.FC = () => {
         <section className="learn-note-section learn-related-reading" id="related-reading">
           <h2>Related reading</h2>
           <div className="learn-related-stack">
+            {studyLinks('topic', topic.slug)
+              .filter(step => !topic.relatedLinks.some(link => link.path === step.path))
+              .map(step => <Link key={step.path} to={step.path}>{step.title}</Link>)}
             {topic.relatedLinks.map((link) => (
               <Link key={link.path} to={link.path}>{link.label}</Link>
             ))}

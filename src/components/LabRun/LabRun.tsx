@@ -11,6 +11,8 @@ import { supabase } from '../../lib/supabaseClient';
 import { buildAuthRedirectPath } from '../../utils/authRedirect';
 import NotFound from '../NotFound';
 import { trackEvent } from '../../utils/analytics';
+import { episodeStudy } from '../../data/episodeStudy';
+import { getLearnTopicBySlug } from '../../data/learnTopics';
 import './LabRun.css';
 
 
@@ -368,6 +370,8 @@ function Watch({episode: e}: {episode: LabEpisode}) {
   const index = labRuns.indexOf(e);
   const prev = labRuns[index - 1];
   const next = labRuns[index + 1];
+  const study = episodeStudy(e);
+  const topic = study && getLearnTopicBySlug(study.topic);
   const practice = labSeasons.find(season => season.number === e.season)?.practice;
   const done = (scroll = true) => {
     setWatched(true);
@@ -413,13 +417,13 @@ function Watch({episode: e}: {episode: LabEpisode}) {
         </fieldset>}
         {checkOpen && <div role="status">{choice !== undefined && <p className="lr-feedback">
           <strong className={choice === e.answer ? 'is-correct' : ''}>{choice === e.answer ? 'Correct.' : 'Try again.'}</strong> {e.explanation}</p>}</div>}
-        {watched && <>
-          <div className="lr-study">
-            <Link to={'/visuals/' + e.atlas}>Atlas: {e.atlasTitle} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" /></Link>
-            {practice && <Link to={'/study-quiz?category=' + practice.category}>{practice.label} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" /></Link>}
-          </div>
-          {!next && <Finale path={runPath(e)} />}
-        </>}
+        <div className="lr-study">
+          {topic && <Link to={'/learn/' + topic.slug}>{topic.title}</Link>}
+          {study && <Link to={'/guides?guide=' + study.guide}>{study.label} guide</Link>}
+          {watched && <Link to={'/visuals/' + e.atlas}>Atlas: {e.atlasTitle} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" /></Link>}
+          {practice && <Link to={'/study-quiz?category=' + practice.category}>{practice.label} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" /></Link>}
+        </div>
+        {watched && !next && <Finale path={runPath(e)} />}
       </div>
     </section>
     {(prev || next) && <nav className="lr-episode-nav" aria-label="Episodes">
