@@ -126,6 +126,16 @@ const renderRoute = async (browser, origin, route, shellScriptSrcs) => {
         }
       });
 
+      // This crawler blocks media. Never publish its playback error or a desktop
+      // source that could start fetching before the visitor's layout is known.
+      const player = document.querySelector('.lr-detail[data-format="desktop"] .lr-player');
+      if (player && !player.querySelector('.lr-locked')) {
+        const note = document.createElement('p');
+        note.className = 'lr-player-note';
+        note.textContent = 'Loading episode…';
+        player.replaceChildren(note);
+      }
+
       // Only show the prompt after React has read this visitor's saved choice and browser signals.
       document.querySelector('.lm-privacy-banner')?.remove();
 
