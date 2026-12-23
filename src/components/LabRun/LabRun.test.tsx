@@ -26,6 +26,8 @@ test('free episodes play from public; anything else needs a pass', () => {
   for (const e of labRuns.filter(isFree)) {
     const html = render(e.slug);
     expect(html).toContain('/lab-run/'+e.slug+'-desktop.mp4');
+    expect(html).toContain('data-format="desktop"');
+    expect(html).not.toMatch(/<video[^>]* poster=/);
     expect(html).toContain('lr-choice');
     expect(html).toContain('aria-labelledby="lr-episode-title" aria-description="Lab Run video with English captions"');
     expect(html).toContain('id="lr-episode-title"');

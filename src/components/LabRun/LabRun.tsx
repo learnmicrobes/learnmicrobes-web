@@ -45,6 +45,8 @@ function useEpisodeMedia(e: LabEpisode) {
   const folder = isFree(e) ? '/lab-run/' : (responsive ? 'web2/' : 'cc-v1/');
   const base = folder + e.slug;
   return {session, container, format,
+    // The legacy poster is vertical. Let the desktop cut display its own first frame.
+    poster: format === 'desktop' ? undefined : posterSrc(e),
     video: responsive ? base + '-' + format + '.mp4' : base + (isFree(e) ? '.mp4?v=cc1' : '.mp4'),
     track: base + (responsive && isFree(e) ? '-web2.vtt' : '.vtt')};
 }
@@ -352,7 +354,7 @@ function PassPlayer({media, episode, done, pass, upNext}: {media: EpisodeMedia; 
   if (isLoading) return <p className="lr-player-note">Checking access…</p>;
   if (failed || error) return <p className="lr-player-note">Playback unavailable. <button type="button" className="lr-text-btn" onClick={() => { retry(n => n + 1); void refresh(); }}>Try again</button></p>;
   if (!activeUntil || activeUntil.getTime() <= Date.now()) return <LockedPlayer episode={episode} signedIn />;
-  return url ? <Player session={media.session} key={url} src={url} captions={{path: media.track, expires}} renew={() => { setUrl(''); retry(n => n + 1); void refresh(); }} poster={posterSrc(episode)} done={done} upNext={upNext} /> : <p className="lr-player-note">Loading episode…</p>;
+  return url ? <Player session={media.session} key={url} src={url} captions={{path: media.track, expires}} renew={() => { setUrl(''); retry(n => n + 1); void refresh(); }} poster={media.poster} done={done} upNext={upNext} /> : <p className="lr-player-note">Loading episode…</p>;
 }
 
 const letters = ['A', 'B', 'C', 'D', 'E'];
@@ -390,7 +392,7 @@ function Watch({episode: e}: {episode: LabEpisode}) {
     </section>
     <section className="lr-detail" data-format={media.format} aria-label="Episode">
       <div className="lr-player" ref={media.container}>
-        {isFree(e) ? <Player session={media.session} src={media.video} captions={media.track} poster={posterSrc(e)} done={done} upNext={upNext} /> : <PassPlayer media={media} key={user?.id} episode={e} done={done} pass={pass} upNext={upNext} />}
+        {isFree(e) ? <Player session={media.session} src={media.video} captions={media.track} poster={media.poster} done={done} upNext={upNext} /> : <PassPlayer media={media} key={user?.id} episode={e} done={done} pass={pass} upNext={upNext} />}
       </div>
       <div ref={why} className="lr-notes lm-panel">
         {watched && <p className="lr-complete" role="status"><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> Episode complete</p>}
