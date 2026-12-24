@@ -240,7 +240,7 @@ const TaxonomyMapVisual: React.FC = () => {
           <line className="taxonomy-bridge" x1="442" y1="330" x2="540" y2="330" markerEnd="url(#taxonomy-arrow)" />
 
           {benchSteps.map((step, index) => {
-            const y = 95 + index * 92;
+            const y = 95 + index * 84;
 
             return (
               <g className="taxonomy-bench-step" key={step.label}>
@@ -250,7 +250,7 @@ const TaxonomyMapVisual: React.FC = () => {
                 <text className="taxonomy-bench-label" x="638" y={y + 24}>{step.label}</text>
                 <text className="taxonomy-bench-detail" x="638" y={y + 43}>{step.detail}</text>
                 {index < benchSteps.length - 1 && (
-                  <line className="taxonomy-down-arrow" x1="576" y1={y + 42} x2="576" y2={y + 82} markerEnd="url(#taxonomy-arrow)" />
+                  <line className="taxonomy-down-arrow" x1="576" y1={y + 42} x2="576" y2={y + 74} markerEnd="url(#taxonomy-arrow)" />
                 )}
               </g>
             );

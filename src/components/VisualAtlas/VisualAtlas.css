@@ -968,9 +968,14 @@
 }
 
 
+/* Growth is off-white. The thin shadow keeps it visible on pale agar. */
+.slant-growth {
+  filter: drop-shadow(0 1px 0.6px rgba(31, 27, 26, 0.5));
+}
+
 .slant-growth path {
   fill: none;
-  stroke: rgba(20, 77, 71, 0.62);
+  stroke: rgba(255, 253, 244, 0.82);
   stroke-linecap: round;
   stroke-width: 5;
 }
@@ -1175,7 +1180,7 @@ body.dark-mode .visual-discipline-tabs a.active {
 
 /* The ring around the subject drop was white, to sit on the light-mode teal. */
 body.dark-mode .visual-discipline-tabs a.active .subject-stain-drop {
-  box-shadow: 0 0 0 2px rgba(16, 33, 43, 0.75);
+  box-shadow: 0 0 0 2px rgba(31, 27, 26, 0.75);
 }
 
 body.dark-mode .visual-hero-actions button {

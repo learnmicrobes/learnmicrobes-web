@@ -5527,7 +5527,6 @@ function renderTube(tube: TubeVisual, visualType: AtlasPage['visualType']) {
           </linearGradient>
         </defs>
         <rect x="31" y="22" width="58" height="300" rx="18" className="tube-glass" />
-        <rect x="35" y="38" width="50" height="86" rx="4" fill="#f8f5ee" />
         {isSlant ? (
           <>
             <path d="M36 138 C51 132, 67 126, 84 112 L84 286 C84 303, 72 316, 60 316 C47 316, 36 304, 36 286 Z" fill={`url(#agar-${tube.id})`} />
