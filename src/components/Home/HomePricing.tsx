@@ -11,7 +11,7 @@ import './HomePricing.css';
 // prices are placeholders for the design and must be set before this ships.
 const passLengths = [
   { days: 30, price: '$5.99', fit: 'Your exam is close', placeholder: true },
-  { days: 90, price: EXAM_PASS_PRICE, fit: 'A full review season', placeholder: false },
+  { days: 90, price: EXAM_PASS_PRICE, fit: 'A full review season', placeholder: false, badge: 'Recommended' },
   { days: 180, price: '$17.99', fit: 'Starting early or still in school', placeholder: true }
 ];
 const freeEpisodes = labRuns.filter(isFree).length;
@@ -46,9 +46,9 @@ export default function HomePricing({ onCreateAccount }: { onCreateAccount: () =
           <h3>Exam Pass</h3>
           <p className="home-pricing-terms">Pick how long you need. Every length includes the same things.</p>
           <div className="home-pricing-lengths">
-            {passLengths.map(({ days, price, fit, placeholder }) => (
-              <div className="home-pricing-length" key={days}>
-                <h4>{days} days</h4>
+            {passLengths.map(({ days, price, fit, placeholder, badge }) => (
+              <div className={`home-pricing-length${badge ? ' is-recommended' : ''}`} key={days}>
+                <h4>{days} days{badge && <> <span className="home-pricing-badge">{badge}</span></>}</h4>
                 <p className="home-pricing-price"><strong>{price}</strong></p>
                 <p className="home-pricing-terms">{fit}</p>
                 {placeholder && <p className="home-pricing-draft">Placeholder price</p>}
