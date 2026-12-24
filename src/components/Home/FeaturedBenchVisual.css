@@ -88,15 +88,19 @@
   margin-top: 0.2rem;
   text-align: right;
   z-index: 3;
-  color: rgba(36, 92, 105, 0.36);
+  color: var(--ink-subtle);
   font-size: var(--text-xs);
   font-weight: 500;
   pointer-events: none;
 }
 
 body.dark-mode .home-featured-visual .mini-atlas-stage.lia-stage {
-  border-color: rgba(222, 232, 222, 0.14);
-  background: #1b2733;
+  border-color: var(--rule);
+  background: var(--surface-sunken);
+}
+
+body.dark-mode .home-featured-visual .mini-atlas-signature {
+  color: var(--ink-subtle);
 }
 
 /* The atlas uses fixed scrolling tracks on phones. This preview is a link,

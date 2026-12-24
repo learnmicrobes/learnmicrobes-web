@@ -130,7 +130,7 @@ Never imply official ASCP affiliation, guaranteed exam outcomes, medical advice,
 - Strong mobile layout — test all new UI at 375px
 - Concise copy — no marketing fluff inside tools or content pages
 - Simple, instructional visuals — SVG or CSS diagrams that teach one concept clearly
-- **Lab Notebook palette**: warm paper-like background, deep ink text, teal/blue-green primary (`--primary-color: #245c69`)
+- **Notebook palette**: warm paper background (`#f6f1e8`), ink text and ink buttons (`#1f1b1a`), agar red (`#8c2332`) for small labels only. Use the tokens in `src/styles.css`, never a literal hex
 
 ### Navigation labels
 

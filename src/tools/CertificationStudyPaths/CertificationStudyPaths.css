@@ -1,33 +1,19 @@
 .cert-path-page {
-  --cert-bg: var(--light-color);
-  --cert-card: #ffffff;
-  --cert-card-strong: #ffffff;
-  --cert-surface: #fbfaf7;
-  --cert-primary: var(--primary-color);
-  --cert-primary-2: var(--primary-strong);
-  --cert-ink: var(--dark-color);
-  --cert-muted: var(--muted-color);
-  --cert-border: var(--border-color);
-  --cert-warm: var(--accent-color);
-  --cert-shadow: rgba(15, 23, 42, 0.035);
+  --cert-bg: var(--ground);
+  --cert-card: var(--surface-card);
+  --cert-card-strong: var(--surface-card);
+  --cert-surface: var(--surface-sunken);
+  --cert-primary: var(--accent);
+  --cert-primary-2: var(--accent-strong);
+  --cert-ink: var(--ink);
+  --cert-muted: var(--ink-muted);
+  --cert-border: var(--rule);
+  --cert-warm: var(--care-ink);
+  --cert-shadow: rgba(74, 48, 34, 0.05);
   width: 100%;
   max-width: 1100px;
   margin: 0 auto;
   color: var(--cert-ink);
-}
-
-body.dark .cert-path-page,
-body.dark-mode .cert-path-page {
-  --cert-bg: #12161a;
-  --cert-card: #22313f;
-  --cert-card-strong: #1b2733;
-  --cert-surface: #1b2733;
-  --cert-primary: #5eead4;
-  --cert-primary-2: #3a8a86;
-  --cert-ink: #f8fffd;
-  --cert-muted: #cbd5df;
-  --cert-border: rgba(222, 232, 222, 0.14);
-  --cert-shadow: rgba(0, 0, 0, 0.24);
 }
 
 .cert-path-live-region {
@@ -81,7 +67,6 @@ body.dark-mode .cert-path-page {
   font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: 0;
-  text-transform: uppercase;
 }
 
 .cert-path-header h1 {
@@ -147,7 +132,6 @@ body.dark-mode .cert-path-sticky-progress {
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1.1;
-  text-transform: uppercase;
 }
 
 .cert-path-progress-copy span,
@@ -165,7 +149,7 @@ body.dark-mode .cert-path-sticky-progress {
   height: 4px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(36, 92, 105, 0.12);
+  background: var(--accent-wash);
 }
 
 .cert-path-progress span {
@@ -210,8 +194,8 @@ body.dark-mode .cert-path-sticky-progress {
 .cert-path-icon-btn:focus-visible,
 .cert-path-diagnostic-btn:focus-visible {
   transform: translateY(-1px);
-  border-color: rgba(36, 92, 105, 0.3);
-  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.06);
+  border-color: var(--rule-strong);
+  box-shadow: var(--notebook-hover-shadow);
 }
 
 .cert-streak-badge {
@@ -243,7 +227,6 @@ body.dark-mode .cert-path-sticky-progress {
   font-size: var(--text-sm);
   font-weight: 600;
   letter-spacing: 0;
-  text-transform: uppercase;
 }
 
 .cert-streak-badge strong {
@@ -281,7 +264,7 @@ body.dark-mode .cert-path-sticky-progress {
   border-color: transparent;
   background: var(--accent-fill);
   color: var(--accent-fill-ink);
-  box-shadow: 0 10px 22px rgba(36, 92, 105, 0.16);
+  box-shadow: none;
 }
 
 .cert-streak-badge button:hover,
@@ -290,8 +273,8 @@ body.dark-mode .cert-path-sticky-progress {
 .cert-tool-links button:hover,
 .cert-diagnostic-options button:hover {
   transform: translateY(-1px);
-  border-color: rgba(36, 92, 105, 0.3);
-  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.06);
+  border-color: var(--rule-strong);
+  box-shadow: var(--notebook-hover-shadow);
 }
 
 /* ---------- Did you know? ---------- */
@@ -316,16 +299,14 @@ body.dark-mode .cert-path-sticky-progress {
   height: 34px;
   border-radius: 50%;
   background: rgba(200, 162, 77, 0.24);
-  color: #8a6a1f;
+  color: var(--care-ink);
 }
 
 .cert-did-you-know strong {
   display: block;
-  color: #8a6a1f;
+  color: var(--care-ink);
   font-size: var(--text-sm);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .cert-did-you-know p {
@@ -357,7 +338,7 @@ body.dark-mode .cert-path-sticky-progress {
 
 body.dark-mode .cert-dyk-icon,
 body.dark-mode .cert-did-you-know strong {
-  color: #f2cf7e;
+  color: var(--care-ink);
 }
 
 /* ---------- Exam switch ---------- */
@@ -370,8 +351,6 @@ body.dark-mode .cert-did-you-know strong {
   color: var(--ink-muted);
   font-size: var(--text-sm);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .cert-path-choice {
@@ -602,7 +581,7 @@ body.dark-mode .cert-did-you-know strong {
   justify-content: center;
   border: 1px solid var(--cert-border);
   border-radius: 5px;
-  background: rgba(36, 92, 105, 0.06);
+  background: var(--accent-wash);
   color: var(--cert-primary);
   font-size: var(--text-md);
   font-weight: 600;
@@ -652,11 +631,11 @@ body.dark-mode .cert-did-you-know strong {
 
 .cert-area-card:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--notebook-hover-shadow);
 }
 
 .cert-area-card:focus-visible {
-  outline: 3px solid rgba(91, 184, 172, 0.5);
+  outline: 3px solid var(--rule-strong);
   outline-offset: 4px;
 }
 
@@ -691,13 +670,12 @@ body.dark-mode .cert-did-you-know strong {
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
   background: rgba(214, 167, 71, 0.16);
-  color: #7a5b19;
+  color: var(--care-ink);
 }
 
 .cert-area-card .cert-high-yield-badge,
 .cert-area-card .cert-status {
   font-size: var(--text-xs);
-  letter-spacing: 0.04em;
 }
 
 .cert-area-card .cert-status {
@@ -706,7 +684,7 @@ body.dark-mode .cert-did-you-know strong {
 
 body.dark .cert-high-yield-badge,
 body.dark-mode .cert-high-yield-badge {
-  color: #f8d88a;
+  color: var(--care-ink);
 }
 
 .cert-area-card h3 {
@@ -741,38 +719,38 @@ body.dark-mode .cert-high-yield-badge {
   align-items: center;
   border-radius: 999px;
   padding: 0.26rem 0.58rem;
-  background: rgba(36, 92, 105, 0.08);
+  background: var(--accent-wash);
   color: var(--cert-primary);
 }
 
 .cert-status.covered {
   background: rgba(79, 143, 103, 0.14);
-  color: #32603f;
+  color: var(--good-ink);
 }
 
 .cert-status.partial {
   background: rgba(201, 162, 77, 0.18);
-  color: #7a5b19;
+  color: var(--care-ink);
 }
 
 .cert-status.coming-soon {
   background: rgba(182, 75, 54, 0.12);
-  color: #8a3828;
+  color: var(--stop-ink);
 }
 
 body.dark .cert-status.covered,
 body.dark-mode .cert-status.covered {
-  color: #93e3aa;
+  color: var(--good-ink);
 }
 
 body.dark .cert-status.partial,
 body.dark-mode .cert-status.partial {
-  color: #f8d88a;
+  color: var(--care-ink);
 }
 
 body.dark .cert-status.coming-soon,
 body.dark-mode .cert-status.coming-soon {
-  color: #feb2a2;
+  color: var(--stop-ink);
 }
 
 .cert-area-focus {
@@ -837,7 +815,7 @@ body.dark-mode .cert-status.coming-soon {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(15, 23, 42, 0.46);
+  background: rgba(31, 27, 26, 0.46);
 }
 
 .cert-modal-backdrop.quiz {
@@ -1025,7 +1003,7 @@ body.dark-mode .study-quiz-page.embedded {
 
 .study-quiz-page.embedded .study-quiz-choices button:hover,
 .study-quiz-page.embedded .study-quiz-choices button:focus-visible {
-  box-shadow: 0 0 0 3px rgba(36, 92, 105, 0.12);
+  box-shadow: 0 0 0 3px var(--rule-strong);
   transform: translateY(-1px);
 }
 
@@ -1041,7 +1019,7 @@ body.dark-mode .study-quiz-page.embedded {
 
 .study-quiz-page.embedded .study-quiz-choices button.correct .study-quiz-choice-letter,
 .study-quiz-page.embedded .study-quiz-choices button.incorrect .study-quiz-choice-letter {
-  background: rgba(255, 255, 255, 0.26);
+  background: var(--surface-sunken);
 }
 
 .study-quiz-page.embedded .study-quiz-feedback {
@@ -1055,7 +1033,7 @@ body.dark-mode .study-quiz-page.embedded {
   border-radius: 6px;
   background: var(--accent-fill);
   color: var(--accent-fill-ink);
-  box-shadow: 0 8px 16px rgba(36, 92, 105, 0.12);
+  box-shadow: none;
 }
 
 .study-quiz-page.embedded .study-quiz-actions {
@@ -1088,7 +1066,7 @@ body.dark-mode .study-quiz-page.embedded {
 .cert-diagnostic-options button:focus-visible,
 .cert-back-to-path-btn:focus-visible,
 .cert-open-full-quiz-btn:focus-visible {
-  outline: 3px solid rgba(91, 184, 172, 0.5);
+  outline: 3px solid var(--rule-strong);
   outline-offset: 3px;
 }
 
@@ -1125,11 +1103,11 @@ body.dark-mode .study-quiz-page.embedded {
 
 @keyframes certReturnGlow {
   0% {
-    box-shadow: 0 0 0 0 rgba(36, 92, 105, 0.35), 0 6px 16px var(--cert-shadow);
+    box-shadow: 0 0 0 0 var(--rule-strong), 0 6px 16px var(--cert-shadow);
     transform: translateY(0);
   }
   35% {
-    box-shadow: 0 0 0 4px rgba(36, 92, 105, 0.12), 0 8px 16px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 0 0 4px var(--rule), 0 8px 16px var(--cert-shadow);
     transform: translateY(-1px);
   }
   100% {

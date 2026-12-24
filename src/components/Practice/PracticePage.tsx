@@ -103,16 +103,16 @@ const crossCuttingCategories: PracticeSubject[] = [
 ];
 
 const subjectArt: Record<PracticeSubject, string> = {
-  preanalytics: '/review-tasks/preanalytics.webp',
-  bacteriology: '/review-tasks/bacteriology.webp',
-  mycobacteriology: '/review-tasks/mycobacteriology.webp',
-  parasitology: '/review-tasks/parasitology.webp',
-  mycology: '/review-tasks/mycology.webp',
-  virology: '/review-tasks/virology.webp',
-  postanalytics: '/review-tasks/postanalytics.webp',
-  'organism-id': '/home-tasks/unknown-isolate.webp',
-  'bench-tests': '/home-tasks/bench-tests.webp',
-  safety: '/review-tasks/safety.webp'
+  preanalytics: '/art/preanalytics.webp',
+  bacteriology: '/art/bacteriology.webp',
+  mycobacteriology: '/art/mycobacteriology.webp',
+  parasitology: '/art/parasitology.webp',
+  mycology: '/art/mycology.webp',
+  virology: '/art/virology.webp',
+  postanalytics: '/art/postanalytics.webp',
+  'organism-id': '/art/organism-id.webp',
+  'bench-tests': '/art/tests.webp',
+  safety: '/art/safety.webp'
 };
 
 type QuickStartTile = {
@@ -135,10 +135,10 @@ type StudyLink = {
 };
 
 const studyModes: StudyLink[] = [
-  { label: 'Study Quiz', path: '/study-quiz', image: '/home-tasks/practice.webp' },
-  { label: 'Mock Exam', path: '/mock-exam', image: '/review-tasks/mock-exam.webp' },
-  { label: 'Flashcards', path: '/flashcards', image: '/review-tasks/flashcards.webp' },
-  { label: 'Case Studies', path: '/case-study-simulator', image: '/review-tasks/case-studies.webp' }
+  { label: 'Study Quiz', path: '/study-quiz', image: '/art/quiz.webp' },
+  { label: 'Mock Exam', path: '/mock-exam', image: '/art/exam.webp' },
+  { label: 'Flashcards', path: '/flashcards', image: '/art/flashcards.webp' },
+  { label: 'Case Studies', path: '/case-study-simulator', image: '/art/cases.webp' }
 ];
 
 function CardContent({ image, label }: Pick<StudyLink, 'image' | 'label'>) {

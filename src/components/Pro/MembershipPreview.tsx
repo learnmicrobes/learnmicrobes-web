@@ -63,17 +63,17 @@ function FreeOptions({ fromMock }: { fromMock: boolean }) {
           <span>Browse Lab Run<small>{lrFree} free episodes</small></span>
         </Link>}
         <Link to="/case-study-simulator?tier=free">
-          <img src="/review-tasks/case-studies.webp" alt="" />
+          <img src="/art/cases.webp" alt="" />
           <span>Browse {freeCount} free cases<small>Get feedback at each step</small></span>
         </Link>
         {fromMock ? (
           <Link to="/study-quiz">
-            <img src="/home-tasks/practice.webp" alt="" />
+            <img src="/art/quiz.webp" alt="" />
             <span>Practice for free<small>Choose a Study Quiz topic</small></span>
           </Link>
         ) : (
           <Link to="/mock-exam">
-            <img src="/review-tasks/mock-exam.webp" alt="" />
+            <img src="/art/exam.webp" alt="" />
             <span>View mock exam<small>1 free attempt per account</small></span>
           </Link>
         )}

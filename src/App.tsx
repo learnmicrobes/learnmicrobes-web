@@ -27,7 +27,9 @@ import { getDailyRotation, getDateDayNumber, getLocalDateStamp } from './data/da
 import './App.css';
 import './Home.css';
 import { labRuns, runPath } from './data/labRun';
-import { homeEpisode, homeStart } from './components/Home/homeStart';
+import HeroShow from './components/Home/HeroShow';
+import Silk from './components/Home/Silk';
+import { homeStart } from './components/Home/homeStart';
 import { clock } from './components/LabRun/progress';
 
 const getDailyFeaturedBenchCard = () => {
@@ -55,37 +57,37 @@ type HomeTask = {
 const homeTasks: HomeTask[] = [
   {
     id: 'practice',
-    image: '/home-tasks/practice.webp',
+    image: '/art/quiz.webp',
     title: 'Practice by subject',
     path: '/practice'
   },
   {
     id: 'lab_run',
-    image: '/lab-run/thumbs/escherichia-coli.webp',
+    image: '/art/lab-run.webp',
     title: 'Watch Lab Run',
     path: '/lab-run'
   },
   {
     id: 'ascp',
-    image: '/home-tasks/ascp-prep.svg',
+    image: '/art/exam.webp',
     title: 'Prepare for M(ASCP)',
     path: '/ascp-microbiology-review'
   },
   {
     id: 'atlas',
-    image: '/home-tasks/atlas.webp',
+    image: '/art/atlas.webp',
     title: 'Explore the Visual Atlas',
     path: '/visuals'
   },
   {
     id: 'learn',
-    image: '/home-tasks/learn.webp',
+    image: '/art/learn.webp',
     title: 'Learn the fundamentals',
     path: '/learn'
   },
   {
     id: 'lab_tests',
-    image: '/home-tasks/bench-tests.webp',
+    image: '/art/tests.webp',
     title: 'Interpret a lab test',
     path: '/biochemical-tests'
   }
@@ -104,6 +106,7 @@ const DailyPreview = lazy(() => import('./data/dailyQuestion').then(({ getDailyQ
     </>;
   }
 })));
+const HomePricing = lazy(() => import('./components/Home/HomePricing'));
 const FeaturedBenchVisual = lazy(() => import('./components/Home/FeaturedBenchVisual'));
 
 export default function App() {
@@ -291,7 +294,6 @@ export default function App() {
     };
     return {
       ...homeStart(storage, !!user?.id),
-      watch: homeEpisode(user?.id),
       streak: count('learnmicrobes_study_quiz_streak'),
       bestStreak: count('learnmicrobes_study_quiz_best_streak')
     };
@@ -657,7 +659,8 @@ export default function App() {
       <main className={`app-main ${isHomeRoute ? 'app-main--home' : ''}`.trim()}>
         {home ? (
           <div className="home-v1">
-            <section className="home-hero" aria-labelledby="home-title">
+            <section className="home-hero home-hero--tiles home-hero--mosaic" aria-labelledby="home-title">
+              <Silk isDarkMode={isDarkMode} />
               <div className="home-hero-copy">
                 <span className="lm-kicker">Clinical microbiology &amp; ASCP review</span>
                 <h1 id="home-title">Learn the bench, not the list.</h1>
@@ -672,38 +675,7 @@ export default function App() {
                   </Link>
                 </div>
               </div>
-              {home.watch && (
-                <Link
-                  to={runPath(home.watch.episode)}
-                  className="home-hero-watch"
-                  onClick={() => trackEvent('home_hero_lab_run')}
-                >
-                  <span className="home-hero-watch-maya" aria-hidden="true">
-                    <img src="/lab-run/maya.png" alt="" width="330" height="516" />
-                  </span>
-                  <span className="home-hero-watch-copy">
-                    <span className="home-hero-watch-kicker">
-                      Lab Run · {home.watch.progress?.seconds ? 'Continue watching' : home.watch.episode.season === 3 && home.watch.episode.position === 1 ? 'Free S3 premiere' : 'Free episode'}
-                    </span>
-                    <strong>{home.watch.episode.question}</strong>
-                    <span>
-                      {home.watch.episode.organism ? <i>{home.watch.episode.name}</i> : home.watch.episode.name}
-                      {' · '}{home.watch.progress?.seconds ? clock(home.watch.progress.seconds) + ' / ' : ''}{home.watch.episode.duration}
-                    </span>
-                  </span>
-                  <span className="home-hero-watch-play" aria-hidden="true"><FontAwesomeIcon icon={faPlay} /></span>
-                </Link>
-              )}
-              <div className="home-hero-media" aria-hidden="true">
-                <img
-                  src={`${process.env.PUBLIC_URL}/learn-microbes-bench-cover.webp`}
-                  srcSet={`${process.env.PUBLIC_URL}/learn-microbes-bench-cover-960.webp 960w, ${process.env.PUBLIC_URL}/learn-microbes-bench-cover.webp 1672w`}
-                  sizes="(max-width: 760px) 100vw, 1100px"
-                  width={1672}
-                  height={941}
-                  alt=""
-                />
-              </div>
+              <HeroShow />
             </section>
 
             <section className="home-tasks" aria-labelledby="home-tasks-title">
@@ -716,14 +688,7 @@ export default function App() {
                     className="home-task"
                     onClick={() => trackEvent(`home_card_${task.id}`)}
                   >
-                    {task.id === 'lab_run' ? (
-                      <span className="home-task-art home-task-tv" aria-hidden="true">
-                        <img className="home-task-screen" src={task.image} alt="" loading="lazy" decoding="async" />
-                        <img className="home-task-maya" src="/lab-run/maya.png" alt="" />
-                      </span>
-                    ) : (
-                      <img className="home-task-art" src={task.image} alt="" width={120} height={75} loading="lazy" decoding="async" />
-                    )}
+                    <img className="home-task-art" src={task.image} alt="" width={120} height={85} loading="lazy" decoding="async" />
                     <span className="home-task-copy">
                       <strong>{task.title}</strong>
                       {task.id === 'lab_run' && <span className="home-task-count">{labRuns.length} episodes</span>}
@@ -831,6 +796,8 @@ export default function App() {
                 </Link>
               </div>
             </section>
+
+            {isFeaturedNear && <Suspense fallback={null}><HomePricing onCreateAccount={() => handleCreateAccountClick('home_pricing')} /></Suspense>}
 
             {isMobile && !isHomeScreenHintDismissed && (
               <section className="dashboard-home-screen-hint" aria-label="Add Learn Microbes to your phone">

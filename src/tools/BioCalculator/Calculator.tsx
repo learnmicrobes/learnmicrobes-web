@@ -1409,19 +1409,19 @@ const BioCalculator = () => {
         <title>Learn Microbes - Lab Report</title>
         <style>
           body { font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif; padding: 40px; color: #2d3748; line-height: 1.6; max-width: 800px; margin: 0 auto; background: #fff; }
-          .header { border-bottom: 4px solid #2c7873; padding-bottom: 20px; margin-bottom: 30px; }
-          .header h1 { color: #2c7873; margin: 0 0 10px 0; font-size: 28px; }
+          .header { border-bottom: 4px solid #1f1b1a; padding-bottom: 20px; margin-bottom: 30px; }
+          .header h1 { color: #1f1b1a; margin: 0 0 10px 0; font-size: 28px; }
           .meta { color: #718096; font-size: 14px; }
-          h2 { color: #2c7873; margin-top: 30px; border-bottom: 1px solid #edf2f7; padding-bottom: 10px; font-size: 20px; }
+          h2 { color: #1f1b1a; margin-top: 30px; border-bottom: 1px solid #edf2f7; padding-bottom: 10px; font-size: 20px; }
           table { width: 100%; border-collapse: collapse; margin-top: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
           th { background: #f7fafc; padding: 12px 10px; text-align: left; border: 1px solid #e2e8f0; color: #4a5568; font-weight: 600; }
-          .results-container { background: #f8fbfb; padding: 25px; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 20px; }
+          .results-container { background: #f6f1e8; padding: 25px; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 20px; }
           .results-container h3, .results-container h4, .results-container h5 { color: #2d3748; margin-top: 0; }
           .results-container .match-indicator { color: green; margin-left: 5px; }
           .results-container .mismatch-indicator { color: red; margin-left: 5px; }
           .footer { margin-top: 50px; font-size: 13px; color: #a0aec0; text-align: center; border-top: 1px solid #edf2f7; padding-top: 20px; }
-          .print-btn { margin-top: 15px; padding: 10px 20px; background: #2c7873; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; }
-          .print-btn:hover { background: #23615c; }
+          .print-btn { margin-top: 15px; padding: 10px 20px; background: #1f1b1a; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; }
+          .print-btn:hover { background: #3a3230; }
           @media print {
             body { padding: 0; }
             .no-print { display: none; }

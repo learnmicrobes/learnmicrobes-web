@@ -85,11 +85,11 @@
 }
 
 .email-capture-status.error {
-  color: #a4341f;
+  color: var(--stop-ink);
 }
 
 body.dark-mode .email-capture-status.error {
-  color: #f0a28e;
+  color: var(--stop-ink);
 }
 
 /* The phone keyboard leaves very little room, so the button takes its own

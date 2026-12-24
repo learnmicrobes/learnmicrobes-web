@@ -1,6 +1,7 @@
 import { useStudyStorage } from '../../hooks/useStudyStorage';
 import type { StudyStorage } from '../../utils/studyStorage';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -90,6 +91,29 @@ const beginnerSelfChecks = [
 ];
 
 const filterOptions = ['Beginner', 'Bench', 'Exam', 'Tables'] as const;
+
+/* Drawn menu pictures in public/art, one per study area. */
+const areaArt: Record<string, string> = {
+  Foundations: 'learn',
+  'Clinical Lab Principles': 'safety',
+  'Core Methods': 'microscope',
+  Bacteriology: 'bacteriology',
+  Parasitology: 'parasitology',
+  Mycology: 'mycology',
+  Virology: 'virology',
+  'Molecular and Immunodiagnostics': 'tests',
+  'Bench and Exam Integration': 'exam'
+};
+
+/* Topics with this many tables get the short layout: essentials first, tables folded. */
+const FOLD_FROM_TABLES = 3;
+const isLongTopic = (topic: (typeof learnTopics)[number]) => (topic.tables?.length ?? 0) >= FOLD_FROM_TABLES;
+
+/* Safety tables never start folded. */
+const alwaysOpenTables = new Set([
+  'Select Agent and Sentinel Lab Recognition Anchors',
+  'Special-Agent Bench Cautions'
+]);
 
 type LearnFilter = typeof filterOptions[number];
 
@@ -517,7 +541,9 @@ export const LearnHub: React.FC = () => {
   const location = useLocation();
   const [searchTerm, setSearchTerm] = useState('');
   const [activeFilters, setActiveFilters] = useState<LearnFilter[]>([]);
-  const [openCategories, setOpenCategories] = useState(() => new Set(['Foundations', 'Clinical Lab Principles']));
+  const [openCategory, setOpenCategory] = useState<string | null>(() => (
+    categoryOrder.find((category) => `#${slugify(category)}` === location.hash) ?? null
+  ));
   const { completedTopicSlugs, progressRows } = useLearnProgress();
   const { masteredTopicSet } = useMasteredTopics();
   const completedTopicSet = progressRows.length > 0 ? completedTopicSlugs : masteredTopicSet;
@@ -561,22 +587,14 @@ export const LearnHub: React.FC = () => {
       return;
     }
 
-    setOpenCategories((current) => new Set(current).add(matchingCategory));
-
-    window.setTimeout(() => {
-      document.getElementById(categorySlug)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 80);
+    // Open at the area at once. A smooth scroll races down the whole page. The
+    // frame lets the shell's scroll to top on a new page run first.
+    const frame = window.requestAnimationFrame(() => {
+      flushSync(() => setOpenCategory(matchingCategory));
+      document.getElementById(categorySlug)?.scrollIntoView({ block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [location.hash]);
-
-  const libraryStats = useMemo(() => {
-    const tableCount = learnTopics.reduce((total, topic) => total + (topic.tables?.length ?? 0), 0);
-
-    return [
-      { label: 'Study areas', value: topicsByCategory.length },
-      { label: 'Topics', value: learnTopics.length },
-      { label: 'Reference tables', value: tableCount }
-    ];
-  }, [topicsByCategory.length]);
 
   const toggleFilter = (filter: LearnFilter) => {
     setActiveFilters((current) => (
@@ -584,20 +602,6 @@ export const LearnHub: React.FC = () => {
         ? current.filter((item) => item !== filter)
         : [...current, filter]
     ));
-  };
-
-  const toggleCategory = (category: string) => {
-    setOpenCategories((current) => {
-      const next = new Set(current);
-
-      if (next.has(category)) {
-        next.delete(category);
-      } else {
-        next.add(category);
-      }
-
-      return next;
-    });
   };
 
   const getCategoryProgress = useCallback((category: string) => {
@@ -612,46 +616,18 @@ export const LearnHub: React.FC = () => {
     };
   }, [completedTopicSet]);
 
-  const openStudyArea = (category: string) => {
-    setOpenCategories((current) => {
-      if (current.has(category)) {
-        return current;
-      }
-
-      const next = new Set(current);
-      next.add(category);
-      return next;
-    });
-
-    window.requestAnimationFrame(() => {
-      document.getElementById(slugify(category))?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
-    });
-  };
-
   const hasActiveRefinement = normalizedSearch.length > 0 || activeFilters.length > 0;
 
-  useEffect(() => {
-    if (!hasActiveRefinement) {
-      return;
-    }
-
-    setOpenCategories((current) => {
-      const next = new Set(current);
-      let changed = false;
-
-      topicsByCategory.forEach((group) => {
-        if (!next.has(group.category)) {
-          next.add(group.category);
-          changed = true;
-        }
-      });
-
-      return changed ? next : current;
-    });
-  }, [hasActiveRefinement, topicsByCategory]);
+  const renderTopicLinks = (topics: typeof learnTopics) => (
+    <div className="learn-topic-links">
+      {topics.map((topic) => (
+        <Link to={`/learn/${topic.slug}`} key={topic.slug}>
+          {topic.title}
+          {completedTopicSet.has(topic.slug) && <small className="learn-mastered-check" aria-label="Completed">✓</small>}
+        </Link>
+      ))}
+    </div>
+  );
 
   return (
     <div className="learn-shell">
@@ -661,99 +637,9 @@ export const LearnHub: React.FC = () => {
         <p>
           Start with the basics, explore an organism group or compare lookalikes side by side.
         </p>
-        <div className="learn-library-stats" aria-label="Learn library summary">
-          {libraryStats.map((stat) => (
-            <span key={stat.label}>
-              <strong>{stat.value}</strong>
-              {stat.label}
-            </span>
-          ))}
-        </div>
       </header>
 
-      <section className="learn-book-map" aria-labelledby="learn-book-map-title">
-        <div className="learn-book-map-heading">
-          <span className="learn-section-label">Jump to a subject</span>
-          <h2 id="learn-book-map-title">Browse all 9 study areas</h2>
-          <p>Tap a subject to expand its full topic list further down this page.</p>
-        </div>
-        <div className="learn-book-map-grid" id="learn-book-map-grid">
-          {topicsByCategory.map((group) => {
-            const categoryProgress = getCategoryProgress(group.category);
-            const stainClass = subjectStainClass(group.category);
-
-            return (
-              <button
-                key={group.category}
-                type="button"
-                className={stainClass || undefined}
-                onClick={() => openStudyArea(group.category)}
-                aria-expanded={openCategories.has(group.category)}
-                aria-controls={`${slugify(group.category)}-topic-list`}
-              >
-                <strong>
-                  {stainClass && <i className="subject-stain-drop" aria-hidden="true" />}
-                  {getCategoryDisplayName(group.category)}
-                </strong>
-                {categoryProgress.masteredCount > 0 && (
-                  <span className="learn-area-progress" aria-label={`${categoryProgress.masteredCount} of ${categoryProgress.totalCount} topics mastered`}>
-                    <i style={{ width: `${categoryProgress.percent}%` }} />
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="learn-start-panel" aria-labelledby="learn-start-title">
-        <div>
-          <span className="learn-section-label">Begin Learning</span>
-          <h2 id="learn-start-title">Start with the foundation set.</h2>
-          <p>
-            A guided first pass through taxonomy, bacterial structure, stains, media, and organism comparisons.
-          </p>
-        </div>
-        <Link className="learn-primary-link" to="/learn/microbial-taxonomy">
-          Begin foundations
-        </Link>
-      </section>
-
-      <section className="learn-path-panel" aria-labelledby="learn-path-title">
-        <div className="learn-path-heading">
-          <span className="learn-section-label">Study paths</span>
-          <h2 id="learn-path-title">Choose the route that matches today.</h2>
-        </div>
-        <div className="learn-path-grid">
-          {studyPaths.map((path) => (
-            <Link className="learn-path-card" to={path.path} key={path.label}>
-              <span>{path.label}</span>
-              <strong>{path.title}</strong>
-              <small>{path.description}</small>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="learn-discovery-panel" aria-labelledby="learn-discovery-title">
-        <div className="learn-discovery-heading">
-          <div>
-            <span className="learn-section-label">Find a topic</span>
-            <h2 id="learn-discovery-title">Search or filter the library</h2>
-          </div>
-          {hasActiveRefinement && (
-            <button
-              type="button"
-              className="learn-clear-filters"
-              onClick={() => {
-                setSearchTerm('');
-                setActiveFilters([]);
-              }}
-            >
-              Clear
-            </button>
-          )}
-        </div>
+      <section className="learn-find" aria-label="Find a topic">
         <label className="learn-search-box">
           <span className="learn-sr-only">Search Learn topics</span>
           <input
@@ -775,83 +661,86 @@ export const LearnHub: React.FC = () => {
               {filter}
             </button>
           ))}
+          {hasActiveRefinement && (
+            <button
+              type="button"
+              className="learn-clear-filters"
+              onClick={() => {
+                setSearchTerm('');
+                setActiveFilters([]);
+              }}
+            >
+              Clear
+            </button>
+          )}
         </div>
-        <p className="learn-result-count">
-          Showing {filteredTopics.length} of {learnTopics.length} topics
-        </p>
       </section>
 
-      <div className="learn-category-list">
-        {topicsByCategory.map((group) => {
-          const isCategoryOpen = openCategories.has(group.category);
-          const categoryProgress = getCategoryProgress(group.category);
-          const stainClass = subjectStainClass(group.category);
-
-          return (
-            <section
-              className={`learn-category ${isCategoryOpen ? 'open' : 'collapsed'} ${stainClass}`.trim()}
-              key={group.category}
-              id={slugify(group.category)}
-              aria-labelledby={`${slugify(group.category)}-learn-title`}
-            >
-            <div
-              className="learn-category-heading"
-              role="button"
-              tabIndex={0}
-              onClick={() => toggleCategory(group.category)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  toggleCategory(group.category);
-                }
-              }}
-              aria-expanded={isCategoryOpen}
-              aria-controls={`${slugify(group.category)}-topic-list`}
-            >
-              <div>
-                <div className="learn-category-title-row">
-                  <h2 id={`${slugify(group.category)}-learn-title`}>{getCategoryDisplayName(group.category)}</h2>
-                </div>
-                {categoryProgress.masteredCount > 0 && (
-                  <div className="learn-category-progress" aria-label={`${categoryProgress.masteredCount} of ${categoryProgress.totalCount} topics mastered in ${group.category}`}>
-                    <span>
-                      {categoryProgress.masteredCount}/{categoryProgress.totalCount} mastered
-                    </span>
-                    <i>
-                      <b style={{ width: `${categoryProgress.percent}%` }} />
-                    </i>
-                  </div>
-                )}
-              </div>
-              <span className="learn-category-toggle" aria-hidden="true">
-                {isCategoryOpen ? 'Hide topics' : 'Show topics'}
-              </span>
+      {hasActiveRefinement ? (
+        <section className="learn-results" aria-label="Matching topics">
+          <p className="learn-result-count" role="status">
+            Showing {filteredTopics.length} of {learnTopics.length} topics
+          </p>
+          {topicsByCategory.map((group) => (
+            <div key={group.category}>
+              <h2>{getCategoryDisplayName(group.category)}</h2>
+              {renderTopicLinks(group.topics)}
             </div>
-
-            {/* Always in the markup, hidden by CSS when collapsed. A link that
-                only appears after a click is a link a crawler never follows, and
-                most topics sit in categories that start collapsed. */}
-            <div className="learn-lane-list" id={`${slugify(group.category)}-topic-list`}>
-              {group.topics.map((topic) => (
-                <Link className={`learn-topic-card ${completedTopicSet.has(topic.slug) ? 'mastered' : ''}`} to={`/learn/${topic.slug}`} key={topic.slug}>
-                  <div className="learn-topic-card-body">
-                    <h3>
-                      {topic.title}
-                      {completedTopicSet.has(topic.slug) && <small className="learn-mastered-check" aria-label="Completed">✓</small>}
-                    </h3>
-                    <div className="learn-topic-badges" aria-label={`${topic.title} study tags`}>
-                      {getTopicBadges(topic).map((badge) => (
-                        <small key={badge}>{badge}</small>
-                      ))}
-                    </div>
-                  </div>
+          ))}
+        </section>
+      ) : (
+        <>
+          <section className="learn-start" aria-labelledby="learn-start-title">
+            <h2 id="learn-start-title">Not sure where to start?</h2>
+            <div>
+              {studyPaths.map((path) => (
+                <Link to={path.path} key={path.label}>
+                  <span>{path.label}</span>
+                  <strong>{path.title}</strong>
                 </Link>
               ))}
             </div>
           </section>
-          );
-        })}
-      </div>
+
+          <section aria-labelledby="learn-areas-title">
+            <h2 className="learn-areas-title" id="learn-areas-title">Study areas</h2>
+            <div className="learn-areas">
+              {topicsByCategory.map((group) => {
+                const isOpen = openCategory === group.category;
+                const categoryProgress = getCategoryProgress(group.category);
+                const panelId = `${slugify(group.category)}-topic-list`;
+
+                return (
+                  <React.Fragment key={group.category}>
+                    <button
+                      type="button"
+                      className="learn-area"
+                      id={slugify(group.category)}
+                      onClick={() => setOpenCategory(isOpen ? null : group.category)}
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                    >
+                      {areaArt[group.category] && <img src={`/art/${areaArt[group.category]}.webp`} alt="" width="76" height="54" />}
+                      <strong>{getCategoryDisplayName(group.category)}</strong>
+                      {categoryProgress.masteredCount > 0 && (
+                        <small aria-label={`${categoryProgress.masteredCount} of ${categoryProgress.totalCount} topics mastered`}>
+                          {categoryProgress.masteredCount}/{categoryProgress.totalCount}
+                        </small>
+                      )}
+                      <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />
+                    </button>
+                    {/* Always in the markup, hidden when closed. A link that only
+                        appears after a click is a link a crawler never follows. */}
+                    <div className="learn-area-topics" id={panelId} hidden={!isOpen}>
+                      {renderTopicLinks(group.topics)}
+                    </div>
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          </section>
+        </>
+      )}
     </div>
   );
 };
@@ -954,6 +843,21 @@ export const LearnArticle: React.FC = () => {
   const articleSections = useMemo(() => {
     if (!topic) {
       return [];
+    }
+
+    if (isLongTopic(topic)) {
+      return [
+        { id: 'core-idea', label: 'Core idea' },
+        { id: 'principle', label: 'Principle' },
+        ...(articleVisuals.length > 0 ? [{ id: 'visual-reactions', label: 'Visual reactions' }] : []),
+        { id: 'common-mistakes', label: 'Common mistakes' },
+        { id: 'student-shortcut', label: 'Student shortcut' },
+        { id: 'basic-workflow', label: 'Basic workflow' },
+        { id: 'how-to-read-it', label: 'How to read it' },
+        ...(topic.tables?.length ? [{ id: 'reference-tables', label: 'Reference tables' }] : []),
+        ...(articleVisuals.length > 0 ? [{ id: 'related-bench-cards', label: 'Bench cards' }] : []),
+        { id: 'related-reading', label: 'Related reading' }
+      ];
     }
 
     return [
@@ -1105,6 +1009,65 @@ export const LearnArticle: React.FC = () => {
         <i style={{ width: `${Math.round((position.topicNumber / position.topicTotal) * 100)}%` }} />
       </span>
     )
+  );
+
+  const isFolded = isLongTopic(topic);
+
+  const renderTable = (table: NonNullable<typeof topic.tables>[number]) => (
+    <>
+      <div className="learn-table-scroll">
+        <table className="learn-reference-table">
+          <thead>
+            <tr>
+              {table.columns.map((column) => (
+                <th key={column}>{column}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((row, rowIndex) => (
+              <tr key={`${table.title}-${rowIndex}`}>
+                {row.map((cell, cellIndex) => (
+                  <td key={`${table.title}-${rowIndex}-${cellIndex}`}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {table.note && <p className="learn-table-note">{table.note}</p>}
+    </>
+  );
+
+  const tableSections = topic.tables?.map((table) => (
+    <section className="learn-note-section learn-table-section" id={`table-${slugify(table.title)}`} key={table.title}>
+      <h2>{table.title}</h2>
+      {renderTable(table)}
+    </section>
+  ));
+
+  const trapSections = (
+    <>
+      <section className="learn-note-section learn-mistakes" id="common-mistakes">
+        <h2>
+          <span className="learn-warning-badge">High-yield trap</span>
+          Common mistakes
+        </h2>
+        <ul>
+          {topic.commonMistakes.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="learn-note-section learn-shortcut" id="student-shortcut">
+        <h2>
+          <span className="learn-shortcut-pin">Shortcut</span>
+          Student shortcut
+        </h2>
+        <p>{topic.studentShortcut}</p>
+      </section>
+    </>
   );
 
   return (
@@ -1299,32 +1262,9 @@ export const LearnArticle: React.FC = () => {
           </section>
         )}
 
-        {topic.tables?.map((table) => (
-          <section className="learn-note-section learn-table-section" id={`table-${slugify(table.title)}`} key={table.title}>
-            <h2>{table.title}</h2>
-            <div className="learn-table-scroll">
-              <table className="learn-reference-table">
-                <thead>
-                  <tr>
-                    {table.columns.map((column) => (
-                      <th key={column}>{column}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {table.rows.map((row, rowIndex) => (
-                    <tr key={`${table.title}-${rowIndex}`}>
-                      {row.map((cell, cellIndex) => (
-                        <td key={`${table.title}-${rowIndex}-${cellIndex}`}>{cell}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {table.note && <p className="learn-table-note">{table.note}</p>}
-          </section>
-        ))}
+        {!isFolded && tableSections}
+
+        {isFolded && trapSections}
 
         <section className="learn-note-section" id="basic-workflow">
           <h2>Basic workflow</h2>
@@ -1344,25 +1284,20 @@ export const LearnArticle: React.FC = () => {
           </ul>
         </section>
 
-        <section className="learn-note-section learn-mistakes" id="common-mistakes">
-          <h2>
-            <span className="learn-warning-badge">High-yield trap</span>
-            Common mistakes
-          </h2>
-          <ul>
-            {topic.commonMistakes.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </section>
+        {!isFolded && trapSections}
 
-        <section className="learn-note-section learn-shortcut" id="student-shortcut">
-          <h2>
-            <span className="learn-shortcut-pin">Shortcut</span>
-            Student shortcut
-          </h2>
-          <p>{topic.studentShortcut}</p>
-        </section>
+        {isFolded && topic.tables && topic.tables.length > 0 && (
+          <section className="learn-note-section learn-folds" id="reference-tables" key={topic.slug}>
+            <h2>Reference tables</h2>
+            {/* The first table is the topic's organizer, so it starts open. */}
+            {topic.tables.map((table, index) => (
+              <details key={table.title} id={`table-${slugify(table.title)}`} open={index === 0 || alwaysOpenTables.has(table.title)}>
+                <summary>{table.title}</summary>
+                {renderTable(table)}
+              </details>
+            ))}
+          </section>
+        )}
 
         {relatedVisuals.length > 0 && (
           <section className="learn-note-section learn-bench-card-links" id="related-bench-cards">

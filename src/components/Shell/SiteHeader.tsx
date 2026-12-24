@@ -10,7 +10,6 @@ import {
   faSun
 } from '@fortawesome/free-solid-svg-icons';
 import { useAuth } from '../../context/AuthContext';
-import brandMark from '../../assets/brand-mark-knockout.svg';
 import { getCategoryDisplayName, slugify } from '../../data/learnCategories';
 import { subjectStainClass } from '../../data/subjectStains';
 import HeaderSearch from './HeaderSearch';
@@ -159,7 +158,8 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
     <header className="lm-header">
       <div className="lm-header-inner">
         <Link to="/" className="lm-brand" aria-label="Learn Microbes home">
-          <img className="lm-brand-mark" src={brandMark} alt="" />
+          <img className="lm-brand-mark lm-brand-mark--light" src="/brand/notebook-header-light.webp" alt="" />
+          <img className="lm-brand-mark lm-brand-mark--dark" src="/brand/notebook-header-dark.webp" alt="" />
           <span className="lm-brand-text">
             <span className="lm-brand-name">Learn Microbes</span>
             <span className="lm-brand-tagline">Clinical microbiology &amp; ASCP review</span>
@@ -323,7 +323,7 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
               )}
             </div>
           ) : (
-            <Link to="/login" className="lm-btn lm-btn--on-dark lm-btn--sm lm-header-signin">
+            <Link to="/login" className="lm-btn lm-btn--primary lm-btn--sm lm-header-signin">
               Sign in
             </Link>
           )}

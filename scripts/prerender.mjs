@@ -145,7 +145,7 @@ const renderRoute = async (browser, origin, route, shellScriptSrcs) => {
         robots: document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? '',
         canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '',
         title: document.title,
-        atlasCards: document.querySelectorAll('.visual-index-card').length,
+        atlasCards: document.querySelectorAll('.visual-card').length,
         heading: document.querySelector('h1')?.textContent,
         links: Array.from(document.querySelectorAll('a[href]'), (anchor) => anchor.href),
         html: `<!DOCTYPE html>\n${document.documentElement.outerHTML}`

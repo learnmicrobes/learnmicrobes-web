@@ -39,7 +39,6 @@
 .lr-page .lm-kicker {
   font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: 0.08em;
   line-height: 1.4;
 }
 
@@ -681,8 +680,6 @@ a.lr-card:focus-visible {
 .lr-endscreen-label {
   font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .lr-endscreen-replay {
