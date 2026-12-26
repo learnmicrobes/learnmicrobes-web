@@ -3,6 +3,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import { labRuns, isFree, thumbSrc } from '../../data/labRun';
+import HomePricing from '../Home/HomePricing';
 import MembershipPreview from './MembershipPreview';
 
 let mockSignedIn = false;
@@ -20,8 +21,13 @@ jest.mock('../../data/caseCatalog.generated', () => ({
   catalog:[{id:'free'}, {id:'locked', title:'Selected example', stages:[{},{}]}], freeIds:['free'], casePassEnabled:true
 }));
 jest.mock('../../config/examPass', () => ({
-  EXAM_PASS_PRICE:'$11.99', EXAM_PASS_DAILY_NOTE:'About 13¢ a day', EXAM_PASS_ON_SALE:true,
-  formatPassDate:()=>'later', foundingPrice:()=>null,
+  EXAM_PASS_ON_SALE: true,
+  EXAM_PASSES: [
+    { days: 30, price: '$5.99', dailyNote: 'About 20¢ a day', link: 'short' },
+    { days: 90, price: '$11.99', dailyNote: 'About 13¢ a day', link: 'medium' },
+    { days: 180, price: '$17.99', dailyNote: 'About 10¢ a day', link: 'long' }
+  ],
+  foundingPriceNote:()=>null, formatPassDate:()=>'later', foundingPrice:()=>null,
   buildExamPassCheckoutUrl:()=> 'https://example.invalid/checkout'
 }));
 function render(signedIn: boolean, status: string, url = '/pro?case=locked') {
@@ -106,4 +112,29 @@ test('access checks and confirmation states never show an offer to purchase agai
   }
   expect(render(true, 'failed')).toContain('contact support');
   expect(render(true, 'failed')).toContain('Browse Lab Run');
+});
+
+test('all prices are shown and the chosen length survives login and registration', () => {
+  for (const days of [30, 90, 180]) {
+    const url = '/pro?from=mock&days=' + days;
+    const page = render(false, 'free', url);
+    for (const price of ['$5.99', '$11.99', '$17.99']) expect(page).toContain(price);
+    for (const route of ['/login', '/register']) expect(page).toContain(route + '?redirectTo=' + encodeURIComponent(url));
+    expect(render(true, 'free', url)).toContain('Your ' + days + ' days start when payment is confirmed');
+  }
+});
+
+test('home links guests to the selected term and hides purchases for active passes', () => {
+  const home = () => renderToStaticMarkup(<StaticRouter location="/"><HomePricing onCreateAccount={() => undefined} /></StaticRouter>);
+  mockSignedIn = false;
+  mockStatus = 'free';
+  const guest = home();
+  for (const days of [30, 90, 180]) {
+    expect(guest).toContain('/login?redirectTo=' + encodeURIComponent('/pro?days=' + days));
+  }
+  expect(guest).not.toContain('Placeholder price');
+  mockSignedIn = true;
+  expect(home().match(/<button[^>]*>Get (30|90|180) days/g)).toHaveLength(3);
+  mockStatus = 'active';
+  expect(home()).toBe('');
 });

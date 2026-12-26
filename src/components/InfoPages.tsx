@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import PrivacyControls from './Privacy/PrivacyControls';
 import { SUPPORT_EMAIL } from '../config/contact';
 import { casePassEnabled, catalog, freeIds } from '../data/caseCatalog.generated';
-import { EXAM_PASS_PRICE } from '../config/examPass';
+import { EXAM_PASS_PRICES } from '../config/examPass';
 import { isFree, labRuns } from '../data/labRun';
 
 // Lab Run joins the pass only once at least one episode is marked Exam Pass.
@@ -67,7 +67,7 @@ const infoPages: Record<InfoPageKey, {
       },
       {
         title: 'The Exam Pass',
-        body: 'The Exam Pass is a one-time purchase that gives the account you bought it with 90 days of unlimited adaptive mock exams' + (casePassEnabled ? ', access to all ' + catalog.length + ' clinical cases' : '') + (lrPaid ? ', and every Lab Run episode' : '') + ', starting when your payment goes through. It is not a subscription and does not renew or charge you again. If you buy another pass while one is active, the new 90 days are added to the end of the current pass. A pass belongs to one account, so please do not share your sign-in.'
+        body: 'The Exam Pass is a one-time purchase that gives the account you bought it with 30, 90 or 180 days of unlimited adaptive mock exams' + (casePassEnabled ? ', access to all ' + catalog.length + ' clinical cases' : '') + (lrPaid ? ', and every Lab Run episode' : '') + ', starting when your payment goes through. It is not a subscription and does not renew or charge you again. If you buy another pass while one is active, the purchased days are added to the end of the current pass. A pass belongs to one account, so please do not share your sign-in.'
       },
       {
         title: 'Payments and prices',
@@ -172,7 +172,7 @@ const infoPages: Record<InfoPageKey, {
       },
       {
         title: 'What does the Exam Pass include? Does it renew?',
-        body: 'The Exam Pass gives you 90 days of unlimited mock exams' + (casePassEnabled ? ', access to all ' + catalog.length + ' clinical cases' : '') + (lrPaid ? ', and every Lab Run episode' : '') + '. You pay once' + (EXAM_PASS_PRICE ? ' (' + EXAM_PASS_PRICE + ')' : '') + '. There is no automatic renewal. When the pass expires, you keep access to the free features.'
+        body: 'The Exam Pass gives you unlimited mock exams' + (casePassEnabled ? ', access to all ' + catalog.length + ' clinical cases' : '') + (lrPaid ? ', and every Lab Run episode' : '') + '. Choose ' + EXAM_PASS_PRICES + '. You pay once. There is no automatic renewal. When the pass expires, you keep access to the free features.'
       },
       {
         title: 'I paid but my pass is still locked. What should I do?',

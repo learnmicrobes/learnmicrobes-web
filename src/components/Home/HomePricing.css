@@ -54,15 +54,6 @@
 }
 .home-pricing-length .home-pricing-price { margin-top: 6px; }
 .home-pricing-length .home-pricing-price strong { font-size: 2rem; }
-.home-pricing-plan .home-pricing-draft {
-  align-self: flex-start;
-  margin: 10px 0 0;
-  padding: 2px 8px;
-  border: 1px dashed var(--ink-muted);
-  border-radius: 6px;
-  color: var(--ink-muted);
-  font-size: var(--text-xs);
-}
 .home-pricing-length .lm-btn { margin-top: auto; }
 .home-pricing-length .lm-btn::before { content: none; }
 .home-pricing-length p:last-of-type { margin-bottom: 16px; }
@@ -80,7 +71,6 @@
   .home-pricing-length .home-pricing-price { grid-area: 1 / 2; justify-self: end; margin: 0; }
   .home-pricing-length .home-pricing-price strong { margin: 0; font-size: 1.5rem; }
   .home-pricing-length .home-pricing-terms { margin: 2px 0 0; }
-  .home-pricing-length .home-pricing-draft { grid-area: 2 / 2; justify-self: end; margin: 6px 0 0; }
   .home-pricing-length .lm-btn { grid-column: 1 / -1; margin-top: 12px; }
   .home-pricing-lengths + ul { grid-template-columns: minmax(0, 1fr); }
 }

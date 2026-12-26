@@ -482,7 +482,7 @@ export default function App() {
       '/pro': {
         title: process.env.REACT_APP_CASE_PASS_ENABLED === 'true' ? 'Exam Pass | Learn Microbes' : "What's Next for Learn Microbes | Learn Microbes",
         description: process.env.REACT_APP_CASE_PASS_ENABLED === 'true'
-          ? 'Compare a free Learn Microbes account with the 90-day Exam Pass for additional clinical cases and unlimited adaptive mock exams.'
+          ? 'Compare a free Learn Microbes account with the Exam Pass for additional clinical cases and unlimited adaptive mock exams.'
           : 'Explore upcoming Learn Microbes study tools and tell us which features would help you.'
       },
       '/about': {

@@ -1,44 +1,42 @@
 import { expect, test, jest } from '@jest/globals';
 
-function loadConfig(link: string, price: string) {
-  process.env.REACT_APP_EXAM_PASS_LINK = link;
-  process.env.REACT_APP_EXAM_PASS_PRICE = price;
+const base = 'https://buy.stripe.com/test_';
+const reference = 'lm_' + 'b'.repeat(32);
+function loadConfig(short = base + 'short', medium = base + 'medium', long = base + 'long') {
+  const env = process.env;
+  process.env = { ...env, REACT_APP_EXAM_PASS_LINK_30: short,
+    REACT_APP_EXAM_PASS_LINK_90: medium, REACT_APP_EXAM_PASS_LINK_180: long };
   let config: typeof import('./examPass') | undefined;
-  jest.isolateModules(() => { config = require('./examPass'); });
-  return config!;
+  try {
+    jest.isolateModules(() => { config = require('./examPass'); });
+    return config!;
+  } finally {
+    process.env = env;
+  }
 }
 
-const LINK = 'https://buy.stripe.com/test_link';
-
-test('the 90-day price has a rounded daily equivalent and no founding promotion', () => {
-  const config = loadConfig(LINK, '$11.99');
-  expect(config.EXAM_PASS_PRICE).toBe('$11.99');
-  expect(config.EXAM_PASS_DAILY_NOTE).toBe('About 13¢ a day');
-  expect(config.foundingPriceNote(new Date(2026, 11, 21))).toBeNull();
-  expect(config.foundingPriceNote(new Date(2027, 3, 30))).toBeNull();
+test('each one-time price and daily equivalent use the purchased length', () => {
+  const config = loadConfig();
+  expect(config.EXAM_PASSES.map(p => [p.days, p.price, p.dailyNote])).toEqual([
+    [30, '$5.99', 'About 20¢ a day'], [90, '$11.99', 'About 13¢ a day'], [180, '$17.99', 'About 10¢ a day']
+  ]);
+  expect(config.foundingPriceNote()).toBeNull();
 });
 
-test('the numeric release setting displays the full USD price and daily estimate', () => {
-  const config = loadConfig(LINK, '11.99');
-  expect(config.EXAM_PASS_PRICE).toBe('$11.99');
-  expect(config.EXAM_PASS_DAILY_NOTE).toBe('About 13\u00a2 a day');
-});
-
-test('the daily estimate follows the displayed price', () => {
-  expect(loadConfig(LINK, '$18').EXAM_PASS_DAILY_NOTE).toBe('About 20¢ a day');
-  expect(loadConfig(LINK, '$14.99').EXAM_PASS_DAILY_NOTE).toBe('About 17¢ a day');
-});
-
-test('the daily rate stays hidden for unavailable or unrecognized prices', () => {
-  expect(loadConfig('', '$11.99').EXAM_PASS_DAILY_NOTE).toBeNull();
-  for (const price of ['', '$0', '$11.999', 'EUR 11.99', '$11.99 monthly']) {
-    expect(loadConfig(LINK, price).EXAM_PASS_DAILY_NOTE).toBeNull();
+test('three distinct Stripe checkouts carry only the server-issued reference', () => {
+  const { buildExamPassCheckoutUrl } = loadConfig(base + 'short?prefilled_email=unused&foo=bar#x');
+  for (const [days, path] of [[30, 'short'], [90, 'medium'], [180, 'long']] as const) {
+    expect(buildExamPassCheckoutUrl(reference, days)).toBe(base + path + '?client_reference_id=' + reference);
+    expect(() => buildExamPassCheckoutUrl('test-user', days)).toThrow();
   }
 });
 
-test('checkout transmits only an opaque reference', () => {
-  const { buildExamPassCheckoutUrl } = loadConfig(LINK + '?prefilled_email=unused&foo=bar#x', '$12');
-  const reference = 'lm_' + 'b'.repeat(32);
-  expect(buildExamPassCheckoutUrl(reference)).toBe(LINK + '?client_reference_id=' + reference);
-  expect(() => buildExamPassCheckoutUrl('test-user')).toThrow();
+test('missing, duplicate and unsafe links never fall back to the wrong term', () => {
+  expect(loadConfig('', '', '').EXAM_PASS_ON_SALE).toBe(false);
+  for (const bad of ['', 'https://buy.stripe.com/', 'https://buy.stripe.com.evil.invalid/abc',
+    'https://bad@buy.stripe.com/abc', base + 'medium?changed=1']) {
+    const config = loadConfig(bad);
+    expect(() => config.buildExamPassCheckoutUrl(reference, 30)).toThrow();
+    expect(config.buildExamPassCheckoutUrl(reference, 180)).toContain(base + 'long');
+  }
 });

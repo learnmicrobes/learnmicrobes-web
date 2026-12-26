@@ -42,7 +42,7 @@ const NOTE_LIMIT = 1000;
 type Status = 'idle' | 'sending' | 'done' | 'error';
 
 export default function ProPreview() {
-  return casePassEnabled ? <MembershipPreview /> : <InterestPreview />;
+  return casePassEnabled || EXAM_PASS_ON_SALE ? <MembershipPreview /> : <InterestPreview />;
 }
 
 function InterestPreview() {
@@ -127,9 +127,7 @@ function InterestPreview() {
           The first optional extra is here: the{' '}
           <Link to="/mock-exam">adaptive mock exam</Link>, a 100-question timed practice
           exam. Every free account gets one full attempt.{' '}
-          {EXAM_PASS_ON_SALE
-            ? 'The Exam Pass adds unlimited attempts for 90 days, as a one-time payment with a full refund within 14 days.'
-            : 'An Exam Pass for unlimited attempts is coming soon.'}
+          An Exam Pass for unlimited attempts is coming soon.
         </p>
         <p>
           The ideas below are not built or priced yet, and this page is how we find out
