@@ -5,11 +5,11 @@
 }
 
 .negative-roadmap {
-  --roadmap-accent: var(--accent-warm);
-  --roadmap-accent-strong: #a2553f;
-  --roadmap-dark: var(--dark-color);
-  --roadmap-tint: rgba(201, 107, 75, 0.08);
-  --roadmap-border: rgba(201, 107, 75, 0.16);
+  --roadmap-accent: var(--accent);
+  --roadmap-accent-strong: var(--accent-strong);
+  --roadmap-dark: var(--ink);
+  --roadmap-tint: var(--accent-wash);
+  --roadmap-border: var(--rule);
 }
 
 /* Question Styling */
@@ -25,7 +25,7 @@
   font-size: var(--text-xl);
   font-weight: 600;
   padding: 0;
-  background: #ffffff;
+  background: var(--surface-card);
   border: 0;
   border-radius: 0;
   display: inline-block;
@@ -52,11 +52,11 @@
 .negative-roadmap .option-card {
   padding: 1.5rem;
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--surface-card);
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid var(--border-color);
-  box-shadow: 0 8px 18px rgba(28, 39, 51, 0.05);
+  border: 1px solid var(--rule);
+  box-shadow: none;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -106,7 +106,7 @@
   color: var(--roadmap-accent);
   margin: 0.5rem 0;
   padding: 0.8rem 1.5rem;
-  background: #ffffff;
+  background: var(--surface-card);
   border-radius: 50px;
   display: inline-block;
   border: 1px solid var(--roadmap-border);
@@ -136,10 +136,10 @@
 }
 
 .negative-roadmap .back-btn {
-  background: #ffffff;
+  background: var(--surface-card);
   color: var(--roadmap-accent);
   border: 1px solid var(--roadmap-border);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  box-shadow: none;
 }
 
 .negative-roadmap .back-btn:hover:not(:disabled) {
@@ -150,19 +150,19 @@
 .negative-roadmap .back-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  background: #f8f9fa;
-  color: #999;
-  border-color: #ddd;
+  background: var(--surface-card);
+  color: var(--ink-muted);
+  border-color: var(--rule);
 }
 
 .negative-roadmap .next-btn {
-  background: var(--roadmap-accent);
-  color: white;
+  background: var(--accent-fill);
+  color: var(--accent-fill-ink);
   box-shadow: 0 8px 18px rgba(201, 107, 75, 0.18);
 }
 
 .negative-roadmap .next-btn:hover {
-  background: var(--roadmap-accent-strong);
+  background: var(--accent-fill-hover);
   transform: translateY(-1px);
   box-shadow: 0 10px 22px rgba(201, 107, 75, 0.24);
 }
@@ -171,7 +171,7 @@
 .negative-roadmap .conclusion-tests-container {
   margin-top: 1.5rem;
   text-align: left;
-  background: #ffffff;
+  background: var(--surface-card);
   padding: 1.2rem 1.5rem;
   border-radius: 8px;
   border: 1px solid var(--roadmap-border);
@@ -217,13 +217,13 @@
 
 /* Dark mode overrides */
 body.dark-mode .negative-roadmap .roadmap-status-bar > div {
-  background: rgba(30, 37, 50, 0.88);
-  border-color: rgba(79, 209, 197, 0.14);
+  background: var(--surface-card);
+  border-color: var(--rule);
 }
 
 body.dark-mode .negative-roadmap .roadmap-status-bar strong,
 body.dark-mode .negative-roadmap .current-question h3 {
-  color: #dff8f0;
+  color: var(--accent);
 }
 
 body.dark-mode .negative-roadmap .current-question h3 {
@@ -231,69 +231,69 @@ body.dark-mode .negative-roadmap .current-question h3 {
 }
 
 body.dark-mode .negative-roadmap .history-chip {
-  background: #1e2532;
-  border-color: rgba(79, 209, 197, 0.18);
-  color: #dff8f0;
+  background: var(--surface-card);
+  border-color: var(--rule);
+  color: var(--accent);
 }
 
 body.dark-mode .negative-roadmap .history-chip:hover,
 body.dark-mode .negative-roadmap .history-chip.active {
-  background: rgba(79, 209, 197, 0.12);
-  border-color: rgba(79, 209, 197, 0.34);
+  background: var(--accent-wash);
+  border-color: var(--rule-strong);
 }
 
 body.dark-mode .negative-roadmap .option-card {
-  background: #1e2532;
-  border-color: rgba(79, 209, 197, 0.14);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+  background: var(--surface-card);
+  border-color: var(--rule);
+  box-shadow: none;
 }
 
 body.dark-mode .negative-roadmap .option-card:hover {
-  background: #232d3e;
-  border-color: rgba(79, 209, 197, 0.34);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+  background: var(--accent-wash);
+  border-color: var(--rule-strong);
+  box-shadow: var(--notebook-hover-shadow);
 }
 
 body.dark-mode .negative-roadmap .option-card h3 {
-  color: #dff8f0;
+  color: var(--accent);
 }
 
 body.dark-mode .negative-roadmap .result-text {
-  background: #1e2532;
-  border-color: rgba(79, 209, 197, 0.22);
-  color: #5eead4;
+  background: var(--surface-card);
+  border-color: var(--rule);
+  color: var(--accent);
 }
 
 body.dark-mode .negative-roadmap .conclusion-panel {
-  background: rgba(30, 37, 50, 0.72);
+  background: var(--surface-sunken);
 }
 
 body.dark-mode .negative-roadmap .back-btn {
-  background: #1e2532;
-  border-color: rgba(79, 209, 197, 0.22);
-  color: #5eead4;
+  background: var(--surface-card);
+  border-color: var(--rule);
+  color: var(--accent);
 }
 
 body.dark-mode .negative-roadmap .back-btn:hover:not(:disabled) {
-  background: rgba(79, 209, 197, 0.1);
+  background: var(--accent-wash);
 }
 
 body.dark-mode .negative-roadmap .back-btn:disabled {
-  background: #181e2a;
-  color: #4a5568;
-  border-color: rgba(79, 209, 197, 0.1);
+  background: var(--surface-card);
+  color: var(--ink-muted);
+  border-color: var(--rule);
 }
 
 body.dark-mode .negative-roadmap .conclusion-tests-container {
-  background: #1e2532;
-  border-color: rgba(79, 209, 197, 0.16);
+  background: var(--surface-card);
+  border-color: var(--rule);
 }
 
 body.dark-mode .negative-roadmap .conclusion-tests-container h4 {
-  color: #dff8f0;
-  border-bottom-color: rgba(79, 209, 197, 0.18);
+  color: var(--accent);
+  border-bottom-color: var(--rule);
 }
 
 body.dark-mode .negative-roadmap .conclusion-tests-list li {
-  color: #c8d2dc;
+  color: var(--ink);
 }

@@ -40,7 +40,7 @@ const EmailSentPanel: React.FC<EmailSentPanelProps> = ({ email, onTryAgain, onGo
   <div className="auth-page">
     <section className="auth-card auth-card--confirmation" aria-labelledby="auth-title">
       <div className="auth-card-copy">
-        <span className="auth-kicker"><img src="/favicon.svg" width="30" height="30" alt="" />Learn Microbes</span>
+        <span className="auth-kicker"><img className="lm-brand-mark lm-brand-mark--light" src="/brand/notebook-header-light.webp" alt="" /><img className="lm-brand-mark lm-brand-mark--dark" src="/brand/notebook-header-dark.webp" alt="" />Learn Microbes</span>
         <h1 id="auth-title">Check your email</h1>
         <p>
           We sent a confirmation link to <strong>{email}</strong>. Open it to activate your
@@ -385,7 +385,7 @@ const AuthPage: React.FC = () => {
     <div className="auth-page">
       <section className="auth-card" aria-labelledby="auth-title">
         <div className="auth-card-copy">
-          <span className="auth-kicker"><img src="/favicon.svg" width="30" height="30" alt="" />Learn Microbes</span>
+          <span className="auth-kicker"><img className="lm-brand-mark lm-brand-mark--light" src="/brand/notebook-header-light.webp" alt="" /><img className="lm-brand-mark lm-brand-mark--dark" src="/brand/notebook-header-dark.webp" alt="" />Learn Microbes</span>
           <h1 id="auth-title">{formCopy[mode].title}</h1>
           <p>{formCopy[mode].body}</p>
         </div>

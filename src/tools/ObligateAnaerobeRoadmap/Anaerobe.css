@@ -5,11 +5,11 @@
 }
 
 .anaerobe-roadmap {
-  --roadmap-accent: var(--success-color);
-  --roadmap-accent-strong: #3e7654;
-  --roadmap-dark: var(--dark-color);
-  --roadmap-tint: rgba(79, 143, 103, 0.08);
-  --roadmap-border: rgba(79, 143, 103, 0.16);
+  --roadmap-accent: var(--accent);
+  --roadmap-accent-strong: var(--accent-strong);
+  --roadmap-dark: var(--ink);
+  --roadmap-tint: var(--accent-wash);
+  --roadmap-border: var(--rule);
 }
 
 /* Question Styling */
@@ -25,7 +25,7 @@
   font-size: var(--text-xl);
   font-weight: 600;
   padding: 0;
-  background: #ffffff;
+  background: var(--surface-card);
   border: 0;
   border-radius: 0;
   display: inline-block;
@@ -52,11 +52,11 @@
 .anaerobe-roadmap .option-card {
   padding: 1.5rem;
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--surface-card);
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid var(--border-color);
-  box-shadow: 0 8px 18px rgba(28, 39, 51, 0.05);
+  border: 1px solid var(--rule);
+  box-shadow: none;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -106,7 +106,7 @@
   color: var(--roadmap-accent);
   margin: 0.5rem 0;
   padding: 0.8rem 1.5rem;
-  background: #ffffff;
+  background: var(--surface-card);
   border-radius: 50px;
   display: inline-block;
   border: 1px solid var(--roadmap-border);
@@ -136,10 +136,10 @@
 }
 
 .anaerobe-roadmap .back-btn {
-  background: #ffffff;
+  background: var(--surface-card);
   color: var(--roadmap-accent);
   border: 1px solid var(--roadmap-border);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  box-shadow: none;
 }
 
 .anaerobe-roadmap .back-btn:hover:not(:disabled) {
@@ -150,19 +150,19 @@
 .anaerobe-roadmap .back-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  background: #f8f9fa;
-  color: #999;
-  border-color: #ddd;
+  background: var(--surface-card);
+  color: var(--ink-muted);
+  border-color: var(--rule);
 }
 
 .anaerobe-roadmap .next-btn {
-  background: var(--roadmap-accent);
-  color: white;
+  background: var(--accent-fill);
+  color: var(--accent-fill-ink);
   box-shadow: 0 8px 18px rgba(79, 143, 103, 0.18);
 }
 
 .anaerobe-roadmap .next-btn:hover {
-  background: var(--roadmap-accent-strong);
+  background: var(--accent-fill-hover);
   transform: translateY(-1px);
   box-shadow: 0 10px 22px rgba(79, 143, 103, 0.24);
 }
@@ -171,7 +171,7 @@
 .anaerobe-roadmap .conclusion-tests-container {
   margin-top: 1.5rem;
   text-align: left;
-  background: #ffffff;
+  background: var(--surface-card);
   padding: 1.2rem 1.5rem;
   border-radius: 8px;
   border: 1px solid var(--roadmap-border);
@@ -227,5 +227,5 @@
 body.dark-mode .anaerobe-roadmap .current-question h3,
 body.dark-mode .anaerobe-roadmap .conclusion-panel h3,
 body.dark-mode .anaerobe-roadmap .option-card h3 {
-  color: #dff8f0;
+  color: var(--ink);
 }

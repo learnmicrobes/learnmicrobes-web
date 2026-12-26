@@ -1,7 +1,7 @@
 .tool-box {
-  background: white;
+  background: transparent;
   border-radius: 10px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -10,8 +10,9 @@
   justify-content: space-between;
   align-items: center;
   padding: 1rem 1.5rem;
-  background: linear-gradient(135deg, var(--primary-color), var(--primary-strong));
-  color: white;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
   position: relative;
 }
 
@@ -22,10 +23,8 @@
   align-items: center;
   gap: 0.5rem;
   flex-grow: 1;
-  justify-content: center;
-  color: #ffffff !important;
+  color: var(--ink);
   font-weight: 600;
-  letter-spacing: 0.5px;
 }
 
 .tool-box-title-icon {
@@ -35,7 +34,7 @@
 .back-btn, .close-btn {
   background: none;
   border: none;
-  color: white;
+  color: var(--ink);
   font-size: var(--text-xl);
   cursor: pointer;
   padding: 0 0.5rem;
@@ -43,5 +42,5 @@
 
 .tool-box-content {
   padding: 1.5rem;
-  background: var(--light-color);
+  background: transparent;
 }

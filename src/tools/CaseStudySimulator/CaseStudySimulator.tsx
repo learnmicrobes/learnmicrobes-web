@@ -418,7 +418,7 @@ function CaseLibrary({ paid, catalog, missing }: { paid: boolean; catalog: Libra
         <small>{difficultyLabels[offer.difficulty]} · {offer.stages.length} decisions</small>
         <h2>Case introduction</h2>
         <p>{offer.presentation}</p>
-        <aside><strong>Continue with the Exam Pass</strong><br />Finish this case with feedback at each decision. The 90-day Exam Pass includes all {catalog.length} cases and unlimited mock exams.</aside>
+        <aside><strong>Continue with the Exam Pass</strong><br />Finish this case with feedback at each decision. The Exam Pass includes all {catalog.length} cases and unlimited mock exams.</aside>
         <Link className="membership-cta" onClick={() => trackEvent('case_compare_clicked')} to={'/pro?case=' + encodeURIComponent(offer.id)}>Compare the free account and Exam Pass</Link>
         <button className="membership-reset" onClick={() => {
           trackEvent('case_preview_free_clicked');

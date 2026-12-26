@@ -18,7 +18,6 @@
   color: var(--accent);
   font-size: var(--text-sm);
   font-weight: 600;
-  text-transform: uppercase;
 }
 
 .image-credits-hero h1 {
@@ -84,7 +83,7 @@
   height: 64px;
   border-radius: var(--radius-sm);
   object-fit: cover;
-  background: #11181c;
+  background: var(--accent-fill);
 }
 
 .image-credits-list strong {

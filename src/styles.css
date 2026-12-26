@@ -1,15 +1,15 @@
 /* General Styles */
 :root {
-    --primary-color: #245c69;
-    --primary-strong: #1d4a54;
-    --secondary-color: #dce8de;
+    --primary-color: #1f1b1a;
+    --primary-strong: #000000;
+    --secondary-color: #eee6d9;
     --accent-color: #c8a24d;
     --accent-warm: #c96b4b;
-    --light-color: #faf7f0;
-    --surface-color: #f4efe4;
-    --dark-color: #1c2733;
-    --muted-color: #5f6b77;
-    --border-color: rgba(36, 92, 105, 0.14);
+    --light-color: #f6f1e8;
+    --surface-color: #eee6d9;
+    --dark-color: #1f1b1a;
+    --muted-color: #665d57;
+    --border-color: #e3d9ca;
     --error-color: #b64b36;
     --success-color: #4f8f67;
 
@@ -41,31 +41,42 @@
      * so it can be white here and near-black in dark mode without any component
      * needing to know.
      */
-    --ground: #faf7f0;          /* page background */
-    --notebook-paper: #f8f4e9;
-    --notebook-dot: rgba(44, 84, 87, 0.135);
-    --notebook-rule: rgba(36, 79, 87, 0.22);
-    --notebook-card-shadow: 0 2px 3px rgba(33, 60, 63, 0.065), 0 5px 12px rgba(33, 60, 63, 0.055);
-    --notebook-hover-shadow: 0 3px 4px rgba(33, 60, 63, 0.08), 0 7px 15px rgba(33, 60, 63, 0.10);
-    --notebook-panel-shadow: 0 4px 14px rgba(33, 60, 63, 0.075);
-    --surface: #ffffff;         /* panels */
-    --surface-card: #ffffff;    /* an object sitting on the ground or in a group */
-    --surface-sunken: #fbfaf7;  /* chips, insets, wells inside a surface */
-    --ink: #1c2733;             /* primary text */
-    --ink-muted: #5f6b77;       /* secondary text */
-    --ink-subtle: #7b8794;      /* captions, disabled */
-    --rule: rgba(36, 92, 105, 0.14);        /* hairlines */
-    --rule-strong: rgba(36, 92, 105, 0.3);  /* hover and focus edges */
-    --accent: #245c69;          /* accent TEXT: links, active labels, brand */
-    --accent-strong: #1d4a54;   /* accent text, hover */
-    --accent-wash: rgba(36, 92, 105, 0.08); /* tinted accent background */
+    --ground: #f6f1e8;          /* page background */
+    --notebook-paper: #f6f1e8;
+    --notebook-dot: rgba(107, 85, 71, 0.15);
+    --notebook-rule: #e3d9ca;
+    --notebook-card-shadow: none;
+    --notebook-hover-shadow: 0 6px 16px rgba(74, 48, 34, 0.09);
+    --notebook-panel-shadow: none;
+    --surface: #fffdf9;         /* panels */
+    --surface-card: #fffdf9;    /* an object sitting on the ground or in a group */
+    --surface-sunken: #f6f1e8;  /* chips, insets, wells inside a surface */
+    --ink: #1f1b1a;             /* primary text */
+    --ink-muted: #665d57;       /* secondary text */
+    --ink-subtle: #766c65;      /* captions, disabled */
+    --rule: #e3d9ca;        /* hairlines */
+    --rule-strong: #cbbdaa;  /* hover and focus edges */
+    --accent: #1f1b1a;          /* accent TEXT: links, active labels, brand */
+    --accent-strong: #1f1b1a;   /* accent text, hover */
+    --accent-wash: #eee6d9; /* tinted accent background */
 
     /* Accent FILLS are tracked separately from accent text. In dark mode the
        readable accent text colour is a bright mint, which would be far too loud
        as a button fill, so the two roles need their own tokens. */
-    --accent-fill: #245c69;
-    --accent-fill-hover: #1d4a54;
+    --accent-fill: #1f1b1a;
+    --accent-fill-hover: #3a3230;
     --accent-fill-ink: #ffffff;
+
+    /* Signature only: small labels and the notebook dot. Never a button or an answer state. */
+    --agar: #8c2332;
+
+    /* States: right, wrong or stop, take care. Never decoration. */
+    --good-ink: #2d6b49;
+    --good-wash: #e4efe6;
+    --stop-ink: #a03a27;
+    --stop-wash: #fbece6;
+    --care-ink: #7a5b19;
+    --care-wash: #f6ecd2;
 
     /* Subject stains — see src/data/subjectStains.ts for the reagent behind each.
        Every value passes WCAG AA as text on #ffffff and #faf7f0. */
@@ -82,13 +93,13 @@
    components keep using the app's semantic tokens for anything theme-dependent
    and reach for these ramps only for fixed brand colour, depth and geometry. */
 :root {
-    --teal-900: #1a3d3a;
-    --teal-800: #1d4a54;
-    --teal-700: #21514c;
-    --teal-600: #245c69;
-    --teal-500: #2c7873;
-    --teal-200: #bcd8d4;
-    --teal-50: #eef5f3;
+    --teal-900: #171312;
+    --teal-800: #1f1b1a;
+    --teal-700: #1f1b1a;
+    --teal-600: #1f1b1a;
+    --teal-500: #3a3230;
+    --teal-200: #e3d9ca;
+    --teal-50: #f6f1e8;
     --sage-700: #3f7a55;
     --sage-600: #4f8f67;
     --sage-400: #7cb494;
@@ -113,10 +124,10 @@
     --radius-xl: 20px;
     --radius-2xl: 24px;
 
-    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-    --shadow-sm: 0 6px 16px rgba(15, 23, 42, 0.035);
-    --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.05);
-    --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.1);
+    --shadow-xs: none;
+    --shadow-sm: none;
+    --shadow-md: 0 6px 16px rgba(74, 48, 34, 0.08);
+    --shadow-lg: 0 12px 28px rgba(74, 48, 34, 0.12);
 
     --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
     --dur: 180ms;
@@ -126,24 +137,31 @@
 }
 
 body.dark-mode {
-    --ground: #12161a;
-    --notebook-paper: #181b1c;
-    --notebook-dot: rgba(166, 216, 212, 0.12);
-    --notebook-rule: rgba(198, 223, 223, 0.24);
-    --surface: #22313f;
-    --surface-card: #1b2733;
-    --surface-sunken: #1b2733;
-    --ink: #f8fffd;
-    --ink-muted: #cbd5df;
-    --ink-subtle: #9db3b0;
-    --rule: rgba(222, 232, 222, 0.14);
-    --rule-strong: rgba(222, 232, 222, 0.28);
-    --accent: #5eead4;
-    --accent-strong: #4cc4bb;
-    --accent-wash: rgba(94, 234, 212, 0.12);
-    --accent-fill: #2c7873;
-    --accent-fill-hover: #35908a;
-    --accent-fill-ink: #ffffff;
+    --ground: #171312;
+    --notebook-paper: #171312;
+    --notebook-dot: rgba(216, 196, 176, 0.1);
+    --notebook-rule: rgba(240, 222, 205, 0.2);
+    --surface: #231d1b;
+    --surface-card: #231d1b;
+    --surface-sunken: #1c1715;
+    --ink: #fbf6ee;
+    --ink-muted: #cfc5bc;
+    --ink-subtle: #b3a79d;
+    --rule: rgba(240, 222, 205, 0.2);
+    --rule-strong: rgba(240, 222, 205, 0.36);
+    --accent: #f6ecde;
+    --accent-strong: #f6ecde;
+    --accent-wash: #302724;
+    --accent-fill: #f6f1e8;
+    --accent-fill-hover: #ffffff;
+    --accent-fill-ink: #1f1b1a;
+    --agar: #ec9ba1;
+    --good-ink: #8fd6a8;
+    --good-wash: #24352a;
+    --stop-ink: #f2a291;
+    --stop-wash: #3a2520;
+    --care-ink: #e8c67a;
+    --care-wash: #372c19;
 
     /* Lifted for dark grounds; each passes WCAG AA on #1b2733 and #12161a. */
     --stain-bac: #c1abeb;
@@ -234,18 +252,13 @@ main {
 .bio-calculator section {
     margin: 1.5rem 0;
     padding: 1.5rem;
-    background: white;
+    background: var(--surface-card);
+    border: 1px solid var(--rule);
     border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-}
-
-body.dark-mode .bio-calculator section {
-    background: #1e2532;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
 }
 
 h2 {
-    color: var(--primary-color);
+    color: var(--accent);
     margin: 0 0 1.5rem;
     font-size: var(--text-xl);
     display: flex;
@@ -257,7 +270,7 @@ h2 {
    as a stray underline on cards. Components that want a divider under their
    headings (Guides, search A-Z, the biochemical calculator) set their own. */
 h3 {
-    color: var(--secondary-color);
+    color: var(--ink);
     margin: 1rem 0 0.5rem;
     font-size: var(--text-lg);
 }
@@ -285,7 +298,7 @@ label {
 }
 
 label:hover {
-    color: var(--primary-color);
+    color: var(--accent);
 }
 
 /* Custom Round Checkbox */
@@ -293,7 +306,7 @@ input[type="checkbox"] {
     appearance: none;
     width: 22px;
     height: 22px;
-    border: 2px solid var(--primary-color);
+    border: 2px solid var(--ink-subtle);
     border-radius: 50%;
     cursor: pointer;
     position: relative;
@@ -301,12 +314,12 @@ input[type="checkbox"] {
 }
 
 input[type="checkbox"]:hover {
-    border-color: var(--secondary-color);
+    border-color: var(--ink);
 }
 
 input[type="checkbox"]:checked {
-    background: var(--primary-color);
-    border-color: var(--primary-color);
+    background: var(--accent-fill);
+    border-color: var(--accent-fill);
 }
 
 input[type="checkbox"]:checked::after {
@@ -315,7 +328,7 @@ input[type="checkbox"]:checked::after {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    color: white;
+    color: var(--accent-fill-ink);
     font-size: 12px;
     font-weight: bold;
 }
@@ -328,6 +341,8 @@ input[type="checkbox"]:checked::after {
     justify-content: center;
     margin-top: 1rem;
 }
+
+button, input, select, textarea { font-family: inherit; }
 
 button {
     padding: 0.8rem 1.5rem;
@@ -343,47 +358,40 @@ button {
 }
 
 .identify-btn {
-    background: var(--primary-color);
-    color: white;
+    background: var(--accent-fill);
+    color: var(--accent-fill-ink);
 }
 
 .identify-btn:hover {
-    background: #235f5a;
+    background: var(--accent-fill-hover);
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .reset-btn {
-    background: var(--accent-color);
-    color: white;
+    background: var(--accent-wash);
+    color: var(--ink);
 }
 
 .reset-btn:hover {
-    background: #e07d2a;
+    background: var(--accent-wash);
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 /* Result Section */
 .result-container {
-    background: rgba(44, 120, 115, 0.05);
+    background: var(--accent-wash);
     border-radius: 8px;
     padding: 1.5rem;
-    border: 1px solid var(--primary-color);
+    border: 1px solid var(--rule-strong);
 }
 
 #result-text {
     font-weight: 500;
-    color: var(--dark-color);
+    color: var(--ink);
     margin: 0;
     line-height: 1.6;
-}
-
-/* An id selector, so it outranks every dark-mode paragraph rule in the app and
-   kept --dark-color against the calculator's dark panel. Stated explicitly here
-   rather than by raising specificity somewhere else. */
-body.dark-mode #result-text {
-    color: #cbd5e0;
 }
 
 /* Footer Styles */
@@ -471,7 +479,7 @@ footer p {
 
   .mode-btn.active {
     border-bottom: 3px solid var(--accent-color);
-    color: var(--primary-color);
+    color: var(--accent);
   }
 
   /* Quiz mode */
@@ -643,8 +651,8 @@ button, .test-option, .quiz-option {
 }
 
 .roadmap-option {
-  background: #f8f9fa;
-  border: 1px solid #dee2e6;
+  background: var(--surface-sunken);
+  border: 1px solid var(--rule);
   border-radius: 6px;
   padding: 1rem;
   text-align: left;
@@ -656,7 +664,7 @@ button, .test-option, .quiz-option {
 }
 
 .roadmap-option:hover {
-  background: #e9ecef;
+  background: var(--accent-wash);
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
@@ -686,12 +694,12 @@ button, .test-option, .quiz-option {
 }
 
 .roadmap-actions button:disabled {
-  background: #ced4da;
+  background: var(--rule-strong);
   cursor: not-allowed;
 }
 
 .roadmap-conclusion {
-  background: #f8f9fa;
+  background: var(--surface-sunken);
   border: 1px solid #6fb98f;
   padding: 1rem;
   margin-top: 1.5rem;
@@ -700,7 +708,7 @@ button, .test-option, .quiz-option {
 
 .roadmap-conclusion h4 {
   margin-top: 0;
-  color: #2c7873;
+  color: var(--accent);
 }
 
 .roadmap-image {

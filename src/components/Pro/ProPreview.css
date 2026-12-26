@@ -17,8 +17,6 @@
   color: var(--ink-subtle);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .pro-hero h1 {
@@ -195,11 +193,11 @@
 }
 
 .pro-status.error {
-  color: #a4341f;
+  color: var(--stop-ink);
 }
 
 body.dark-mode .pro-status.error {
-  color: #f0a28e;
+  color: var(--stop-ink);
 }
 
 .pro-footnote {

@@ -10,26 +10,24 @@
 .about-header-card,
 .about-grid-card,
 .about-statement-card {
-  background: #fffefb;
-  border: 1px solid #d9e4e2;
+  background: var(--surface-card);
+  border: 1px solid var(--rule);
   border-radius: 8px;
   padding: 1.4rem;
-  box-shadow: 0 14px 34px rgba(25, 64, 68, 0.06);
+  box-shadow: none;
   width: 100%;
   text-align: left;
 }
 
 .about-subtitle {
-  color: #0f5c6a;
+  color: var(--accent);
   font-size: var(--text-sm);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
   margin-bottom: 0.55rem;
 }
 
 .about-title {
-  color: #102033;
+  color: var(--ink);
   font-size: clamp(1.75rem, 3.4vw, 2.65rem);
   line-height: 1.05;
   margin-top: 0;
@@ -38,7 +36,7 @@
 }
 
 .about-description {
-  color: #4d5b73;
+  color: var(--ink-muted);
   line-height: 1.55;
   font-size: var(--text-md);
   margin: 0;
@@ -64,11 +62,11 @@
 }
 
 .about-column:not(:last-child) {
-  border-right: 1px solid #dfe9e7;
+  border-right: 1px solid var(--rule);
 }
 
 .about-column h3 {
-  color: #123f4a;
+  color: var(--accent);
   font-size: var(--text-lg);
   margin-top: 0;
   margin-bottom: 0.65rem;
@@ -76,7 +74,7 @@
 
 .about-column p,
 .about-column li {
-  color: #4d5b73;
+  color: var(--ink-muted);
   line-height: 1.55;
   font-size: var(--text-md);
   margin: 0;
@@ -188,13 +186,13 @@
 
 .about-statement h3 {
   margin: 0 0 0.55rem;
-  color: #123f4a;
+  color: var(--accent);
   font-size: var(--text-md);
 }
 
 .about-statement p {
   margin: 0;
-  color: #4d5b73;
+  color: var(--ink-muted);
   font-size: var(--text-md);
   line-height: 1.55;
 }
@@ -202,17 +200,17 @@
 .faq-accordion-card {
   display: grid;
   gap: 0;
-  background: #fffefb;
-  border: 1px solid #d9e4e2;
+  background: var(--surface-card);
+  border: 1px solid var(--rule);
   border-radius: 8px;
   padding: 0.8rem;
-  box-shadow: 0 14px 34px rgba(25, 64, 68, 0.06);
+  box-shadow: none;
   text-align: left;
 }
 
 /* Questions are rows divided by hairlines inside the one card, not cards in a card. */
 .faq-accordion-item {
-  border-top: 1px solid #dfe9e7;
+  border-top: 1px solid var(--rule);
   overflow: hidden;
 }
 
@@ -229,7 +227,7 @@
   padding: 0.85rem 1rem;
   border: 0;
   background: transparent;
-  color: #123f4a;
+  color: var(--accent);
   font: inherit;
   font-size: var(--text-md);
   font-weight: 500;
@@ -239,13 +237,13 @@
 
 .faq-accordion-item button:hover,
 .faq-accordion-item button:focus-visible {
-  background: rgba(15, 92, 106, 0.06);
+  background: var(--accent-wash);
   outline: none;
 }
 
 .faq-accordion-icon {
   flex: 0 0 auto;
-  color: #0f5c6a;
+  color: var(--accent);
   font-size: var(--text-lg);
   font-weight: 600;
 }
@@ -253,7 +251,7 @@
 .faq-accordion-item p {
   margin: 0;
   padding: 0 1rem 1rem;
-  color: #4d5b73;
+  color: var(--ink-muted);
   font-size: var(--text-md);
   line-height: 1.55;
 }
@@ -262,9 +260,9 @@ body.dark-mode .about-header-card,
 body.dark-mode .about-grid-card,
 body.dark-mode .about-statement-card,
 body.dark-mode .faq-accordion-card {
-  background: #1e2532;
-  border-color: #2d3748;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  background: var(--surface-card);
+  border-color: var(--rule);
+  box-shadow: none;
 }
 
 body.dark-mode .about-description,
@@ -272,20 +270,20 @@ body.dark-mode .about-column p,
 body.dark-mode .about-column li,
 body.dark-mode .about-statement p,
 body.dark-mode .faq-accordion-item p {
-  color: #cbd5e0;
+  color: var(--ink);
 }
 
 body.dark-mode .about-statement,
 body.dark-mode .faq-accordion-item {
-  border-color: #2d3748;
+  border-color: var(--rule);
 }
 
 body.dark-mode .faq-accordion-item button {
-  color: #dff8f0;
+  color: var(--accent);
 }
 
 body.dark-mode .faq-accordion-icon {
-  color: #74d4c6;
+  color: var(--accent);
 }
 
 /* Mobile responsive */
@@ -303,7 +301,7 @@ body.dark-mode .faq-accordion-icon {
   
   .about-column:not(:last-child) {
     border-right: none;
-    border-bottom: 1px solid #dfe9e7;
+    border-bottom: 1px solid var(--rule);
     padding-bottom: 1rem;
     margin-bottom: 1rem;
   }
@@ -331,7 +329,7 @@ body.dark-mode .faq-accordion-icon {
 
   .about-statement + .about-statement {
     padding-top: 0.9rem;
-    border-top: 1px solid #dfe9e7;
+    border-top: 1px solid var(--rule);
   }
 }
 

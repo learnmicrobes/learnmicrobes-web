@@ -75,7 +75,7 @@ const ASCPReviewPage: React.FC = () => (
   <div className="ascp-review-page">
     <section className="ascp-hero" aria-labelledby="ascp-review-title">
       <div className="ascp-hero-copy">
-        <span className="lm-kicker lm-kicker--on-dark">Built for the boards</span>
+        <span className="lm-kicker">Built for the boards</span>
         <h1 id="ascp-review-title">Clinical microbiology review for MLS students and M(ASCP) prep.</h1>
         <p>
           Learn Microbes organizes microbiology study around bench logic: organism identification, biochemical tests,
@@ -84,15 +84,15 @@ const ASCPReviewPage: React.FC = () => (
         </p>
       </div>
       <div className="ascp-hero-actions">
-        <Link className="lm-btn lm-btn--on-dark lm-btn--block" to="/certification-study-paths">
+        <Link className="lm-btn lm-btn--primary lm-btn--block" to="/certification-study-paths">
           <FontAwesomeIcon icon={faTrophy} aria-hidden="true" />
           Start ASCP study path
         </Link>
-        <Link className="lm-btn lm-btn--ghost-dark lm-btn--block" to="/mock-exam">
+        <Link className="lm-btn lm-btn--secondary lm-btn--block" to="/mock-exam">
           <FontAwesomeIcon icon={faStopwatch} aria-hidden="true" />
           Take a timed mock exam
         </Link>
-        <Link className="lm-btn lm-btn--ghost-dark lm-btn--block" to="/study-quiz">
+        <Link className="lm-btn lm-btn--secondary lm-btn--block" to="/study-quiz">
           <FontAwesomeIcon icon={faClipboardList} aria-hidden="true" />
           Practice questions
         </Link>

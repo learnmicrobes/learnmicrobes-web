@@ -18,12 +18,12 @@
 .plan-week button {cursor:pointer}
 .plan-week .planned {border-color:var(--accent)}
 .plan-week [aria-current] b,.plan-week [aria-pressed=true] {background:var(--accent-fill);color:var(--accent-fill-ink)}
-.plan-week b.studied {background:#d4eee5;color:#175845}
+.plan-week b.studied {background:var(--accent-wash);color:var(--accent)}
 .planner .lm-btn {display:flex;justify-content:center;width:100%;margin-top:.9rem}
 @media(min-width:680px){.plan-pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.plan-pair section{margin:0}.planner form{max-width:550px}}
 .planner .plan-pair > section {border:1px solid var(--notebook-rule);border-radius:16px}
 .planner .lm-btn {box-sizing:border-box}
-.planner .plan-week [aria-current] b.studied {color:white;background:var(--accent-fill)}
+.planner .plan-week [aria-current] b.studied {color:var(--accent-fill-ink);background:var(--accent-fill)}
 
 /* Keep the planner independent of the calculator's global form grid. */
 .planner form {

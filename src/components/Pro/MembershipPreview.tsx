@@ -4,12 +4,12 @@ import { catalog, freeIds, casePassEnabled } from '../../data/caseCatalog.genera
 import { isFree, labRuns, runPath, thumbSrc } from '../../data/labRun';
 import { useAuth } from '../../context/AuthContext';
 import { useExamPass } from '../../hooks/useExamPass';
-import { formatPassDate, EXAM_PASS_ON_SALE, EXAM_PASS_PRICE, EXAM_PASS_DAILY_NOTE, buildExamPassCheckoutUrl } from '../../config/examPass';
+import { formatPassDate, EXAM_PASS_ON_SALE, EXAM_PASSES } from '../../config/examPass';
 import FoundingPriceNote, { CircledPrice } from './FoundingPriceNote';
 import { buildAuthRedirectPath } from '../../utils/authRedirect';
 import { observeOffer, trackEvent } from '../../utils/analytics';
 import { tabPreferences } from '../../utils/studyStorage';
-import { supabase } from '../../lib/supabaseClient';
+import { useExamCheckout } from '../../hooks/useExamCheckout';
 import { SUPPORT_EMAIL } from '../../config/contact';
 import './MembershipPreview.css';
 
@@ -63,17 +63,17 @@ function FreeOptions({ fromMock }: { fromMock: boolean }) {
           <span>Browse Lab Run<small>{lrFree} free episodes</small></span>
         </Link>}
         <Link to="/case-study-simulator?tier=free">
-          <img src="/review-tasks/case-studies.webp" alt="" />
+          <img src="/art/cases.webp" alt="" />
           <span>Browse {freeCount} free cases<small>Get feedback at each step</small></span>
         </Link>
         {fromMock ? (
           <Link to="/study-quiz">
-            <img src="/home-tasks/practice.webp" alt="" />
+            <img src="/art/quiz.webp" alt="" />
             <span>Practice for free<small>Choose a Study Quiz topic</small></span>
           </Link>
         ) : (
           <Link to="/mock-exam">
-            <img src="/review-tasks/mock-exam.webp" alt="" />
+            <img src="/art/exam.webp" alt="" />
             <span>View mock exam<small>1 free attempt per account</small></span>
           </Link>
         )}
@@ -83,31 +83,30 @@ function FreeOptions({ fromMock }: { fromMock: boolean }) {
 }
 
 export default function MembershipPreview() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const { user, isAuthReady } = useAuth();
-  const { activeUntil, isLoading, failed, refresh } = useExamPass();
+  const pass = useExamPass();
+  const { activeUntil, isLoading, failed, refresh } = pass;
   const returning = params.get('pass') === 'success';
   const contextKey = 'learnmicrobes_pass_destination_' + user?.id;
   const target = destination(returning && user ? new URLSearchParams(tabPreferences.getItem(contextKey) ?? '') : params);
-  const redirect = returning ? '/pro?pass=success' : '/pro' + (target.query ? '?' + target.query : '');
+  const selected = EXAM_PASSES.find(plan => String(plan.days) === params.get('days'))
+    ?? EXAM_PASSES.find(plan => plan.days === 90 && plan.link)
+    ?? EXAM_PASSES.find(plan => plan.link);
+  const referral = returning ? '/pro?pass=success' : '/pro' + (target.query ? '?' + target.query : '');
+  const redirect = !returning && selected && params.has('days')
+    ? referral + (target.query ? '&' : '?') + 'days=' + selected.days
+    : referral;
   const [late, setLate] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState(false);
+  const { busy, problem, checkout } = useExamCheckout(pass, target.entry, target.query);
   const navigate = useNavigate();
   const canGoBack = !returning && (window.history.state?.idx ?? 0) > 0;
   const seen = useRef('');
-  const mounted = useRef(true);
   useEffect(() => {
-    mounted.current = true;
-    const reset = () => setBusy(false);
-    window.addEventListener('pageshow', reset);
-    return () => { mounted.current = false; window.removeEventListener('pageshow', reset); };
-  }, []);
-  useEffect(() => {
-    if (seen.current === redirect) return;
-    seen.current = redirect;
+    if (seen.current === referral) return;
+    seen.current = referral;
     trackEvent('pro_page_viewed', { entry: target.entry });
-  }, [target.entry, redirect]);
+  }, [target.entry, referral]);
 
   useEffect(() => {
     if (!returning || !user || activeUntil || isLoading || late) return;
@@ -120,30 +119,6 @@ export default function MembershipPreview() {
     const stop = window.setTimeout(() => setLate(true), 30000);
     return () => { window.clearInterval(timer); window.clearTimeout(stop); };
   }, [returning, user, activeUntil, isLoading, late, refresh]);
-
-  async function checkout() {
-    if (!user || busy || failed || isLoading || activeUntil || returning || !EXAM_PASS_ON_SALE) return;
-    setBusy(true);
-    setProblem(false);
-    try {
-      if (!supabase) throw Error();
-      const { data, error } = await supabase.rpc('begin_exam_checkout');
-      if (!mounted.current) return;
-      if (error || typeof data !== 'string') throw Error();
-      if (data === 'active') {
-        await refresh();
-        setBusy(false);
-        return;
-      }
-      const url = buildExamPassCheckoutUrl(data);
-      tabPreferences.setItem(contextKey, target.query);
-      trackEvent('exam_pass_checkout_opened', { placement: target.entry });
-      window.location.assign(url);
-    } catch {
-      setBusy(false);
-      setProblem(true);
-    }
-  }
 
   const signIn = <Link className="membership-cta" to={buildAuthRedirectPath('/login', redirect)}
     onClick={() => trackEvent('pro_signin_clicked')}>{returning || !EXAM_PASS_ON_SALE ? 'Sign in to check access' : 'Sign in to get the pass'}</Link>;
@@ -203,8 +178,20 @@ export default function MembershipPreview() {
           </div>
           <div className="membership-order">
             <div className="membership-terms">
-              <strong>{EXAM_PASS_PRICE && EXAM_PASS_ON_SALE ? <><span className="membership-price"><CircledPrice>{EXAM_PASS_PRICE}</CircledPrice></span> for 90 days</> : '90 days of access'}</strong>
-              {EXAM_PASS_DAILY_NOTE && <span className="membership-daily">{EXAM_PASS_DAILY_NOTE}</span>}
+              {EXAM_PASSES.map(plan => (
+                <label key={plan.days}>
+                  <input type="radio" name="exam-pass-days" value={plan.days}
+                    checked={selected === plan} disabled={busy || !plan.link}
+                    onChange={() => {
+                      const query = new URLSearchParams(target.query);
+                      query.set('days', String(plan.days));
+                      setParams(query, { replace: true });
+                    }} />{' '}
+                  <strong><span className="membership-price"><CircledPrice>{plan.price}</CircledPrice></span> for {plan.days} days</strong>
+                  {!plan.link && ' (unavailable)'}
+                </label>
+              ))}
+              {selected?.link && <span className="membership-daily">{selected.dailyNote}</span>}
               <span>One payment. No automatic renewal.</span>
               <FoundingPriceNote />
               <Link to="/refund-policy">Full refund within 14 days</Link>
@@ -215,16 +202,16 @@ export default function MembershipPreview() {
                 <p>New here? <Link to={buildAuthRedirectPath('/register', redirect)}
                   onClick={() => trackEvent('signup_cta_clicked', {location: 'exam_pass'})}>Create a free account</Link></p>
               </>
-            ) : EXAM_PASS_ON_SALE && (
+            ) : selected?.link && (
               <>
                 <button type="button" className="membership-cta" ref={observeOffer} data-offer={target.entry}
-                  disabled={busy} onClick={checkout}>{busy ? 'Opening checkout…' : 'Continue to Stripe checkout'}</button>
+                  disabled={busy} onClick={() => checkout(selected.days)}>{busy ? 'Opening checkout…' : 'Continue to Stripe checkout'}</button>
                 {problem && <p role="alert">Checkout could not open. Check your connection and try again.</p>}
               </>
             )}
-            {!EXAM_PASS_ON_SALE && <p role="status">Checkout is currently unavailable.</p>}
+            {!selected?.link && <p role="status">Checkout is currently unavailable.</p>}
             {user && <button className="membership-reset" disabled={busy} onClick={() => refresh()}>Already paid? Check access</button>}
-            {EXAM_PASS_ON_SALE && <p className="membership-start">Your 90 days start when payment is confirmed.</p>}
+            {selected?.link && <p className="membership-start">Your {selected.days} days start when payment is confirmed.</p>}
           </div>
           <PassComparison />
         </>}

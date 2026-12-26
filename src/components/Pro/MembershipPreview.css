@@ -102,6 +102,8 @@
   border-radius: var(--radius-lg);
 }
 .lm-membership .membership-terms { display: grid; justify-items: center; gap: .45rem; }
+.lm-membership .membership-terms label { width: 17rem; max-width: 100%; text-align: left; }
+.lm-membership .membership-terms input { accent-color: var(--ink); }
 .lm-membership .membership-terms strong {
   font-size: var(--text-lg);
   color: var(--ink);

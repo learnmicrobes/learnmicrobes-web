@@ -4,7 +4,7 @@
 // is off for it (see supabase/config.toml). Stripe's signature check takes its
 // place: any request not signed with STRIPE_WEBHOOK_SECRET is rejected.
 //
-// Configure EXAM_PASS_PAYMENT_LINK_ID, STRIPE_WEBHOOK_SECRET and
+// Configure EXAM_PASS_PAYMENT_LINK_ID_{30,90,180}, STRIPE_WEBHOOK_SECRET and
 // STRIPE_RECONCILE_KEY (restricted read access to charges and disputes).
 // The Supabase URL and service role are supplied by the Edge runtime.
 import { paymentFor } from './payment.ts';
@@ -12,7 +12,7 @@ import Stripe from 'npm:stripe@23.3.0';
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 
 // Only used to read and verify webhook payloads; it never calls Stripe's API.
-const stripe = new Stripe('sk_unused', { httpClient: Stripe.createFetchHttpClient() });
+const stripe = new Stripe('webhook-verification-only', { httpClient: Stripe.createFetchHttpClient() });
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 
 const supabase = createClient(
@@ -47,7 +47,12 @@ Deno.serve(async (request) => {
   }
 
   try {
-    const payment = await paymentFor(event, Deno.env.get('EXAM_PASS_PAYMENT_LINK_ID'), Deno.env.get('STRIPE_RECONCILE_KEY') ?? '');
+    const payment = await paymentFor(event, {
+      30: Deno.env.get('EXAM_PASS_PAYMENT_LINK_ID_30'),
+      90: Deno.env.get('EXAM_PASS_PAYMENT_LINK_ID_90'),
+      180: Deno.env.get('EXAM_PASS_PAYMENT_LINK_ID_180'),
+      legacy: Deno.env.get('EXAM_PASS_PAYMENT_LINK_ID')
+    }, Deno.env.get('STRIPE_RECONCILE_KEY') ?? '');
     if (!payment) return reply(200, 'ignored');
     const { data, error } = await supabase.rpc('apply_exam_payment', payment);
     if (error) throw Error('Database failure');

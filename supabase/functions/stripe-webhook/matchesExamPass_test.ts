@@ -1,18 +1,20 @@
-import { matchesExamPass } from './matchesExamPass.ts';
+import { examPassDays } from './matchesExamPass.ts';
 
-Deno.test('accepts the configured link as a Stripe id or expanded object', () => {
-  for (const value of ['plink_123', {id:'plink_123'}]) {
-    if (!matchesExamPass(value, 'plink_123')) throw Error('Expected match');
+const links = { 30: 'plink_short', 90: 'plink_medium', 180: 'plink_long', legacy: 'plink_original' };
+Deno.test('maps only known links, including expanded and legacy links', () => {
+  for (const days of [30, 90, 180] as const) {
+    for (const value of [links[days], { id: links[days] }]) {
+      if (examPassDays(value, links) !== days) throw Error('Wrong duration');
+    }
+  }
+  if (examPassDays(links.legacy, links) !== 90) throw Error('Legacy link');
+  for (const value of ['plink_other', { id: 'plink_other' }, null, undefined, {}]) {
+    if (examPassDays(value, links) !== null) throw Error('Unknown link');
   }
 });
-Deno.test('ignores unrelated and missing payment links', () => {
-  for (const value of ['plink_124', {id:'plink_124'}, null, undefined, {}]) {
-    if (matchesExamPass(value, 'plink_123')) throw Error('Unexpected match');
-  }
-});
-Deno.test('invalid deployment configuration must cause a retry', () => {
-  for (const value of ['', undefined, 'https://buy.stripe.com/example']) {
-    try { matchesExamPass(null, value); } catch { continue; }
+Deno.test('bad or conflicting link configuration causes a retry', () => {
+  for (const value of ['', undefined, 'https://buy.stripe.com/example', links[90], links.legacy]) {
+    try { examPassDays(links[30], { ...links, 30: value }); } catch { continue; }
     throw Error('Expected configuration failure');
   }
 });

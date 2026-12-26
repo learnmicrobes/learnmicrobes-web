@@ -5527,7 +5527,6 @@ function renderTube(tube: TubeVisual, visualType: AtlasPage['visualType']) {
           </linearGradient>
         </defs>
         <rect x="31" y="22" width="58" height="300" rx="18" className="tube-glass" />
-        <rect x="35" y="38" width="50" height="86" rx="4" fill="#f8f5ee" />
         {isSlant ? (
           <>
             <path d="M36 138 C51 132, 67 126, 84 112 L84 286 C84 303, 72 316, 60 316 C47 316, 36 304, 36 286 Z" fill={`url(#agar-${tube.id})`} />
@@ -6003,21 +6002,6 @@ function getVisualNextStep(page: AtlasPage): VisualNextStep {
   };
 }
 
-function groupPagesByFirstLetter(pages: AtlasPage[]) {
-  return pages.reduce<Array<{ letter: string; pages: AtlasPage[] }>>((groups, page) => {
-    const letter = page.title[0].toUpperCase();
-    const current = groups[groups.length - 1];
-
-    if (current?.letter === letter) {
-      current.pages.push(page);
-    } else {
-      groups.push({ letter, pages: [page] });
-    }
-
-    return groups;
-  }, []);
-}
-
 const subjectIntroductions: Record<VisualDiscipline, string> = {
   bacteriology: 'Compare stains, culture media and biochemical reactions side by side. Choose a card to review the visual clues and try a question.',
   parasitology: 'Browse images of eggs, cysts and blood parasites. Compare similar forms and check what distinguishes them.',
@@ -6072,8 +6056,6 @@ function VisualAtlasHub({ initialDiscipline }: { initialDiscipline?: VisualDisci
     });
   }, [activeCategory, searchQuery, disciplinePages]);
 
-  const groupedPages = useMemo(() => groupPagesByFirstLetter(filteredPages), [filteredPages]);
-  const availableLetters = useMemo(() => groupPagesByFirstLetter(disciplinePages).map((group) => group.letter), [disciplinePages]);
   const benchCardGroups = useMemo(() => (
     categories
       .filter((category) => category !== 'All')
@@ -6083,9 +6065,6 @@ function VisualAtlasHub({ initialDiscipline }: { initialDiscipline?: VisualDisci
       }))
   ), [categories, disciplinePages]);
 
-  /* The same numbers the bench card strip shows. At phone width that strip is
-     hidden and the counts ride on the filter chips instead, so they are kept
-     here rather than read off the strip. */
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>(benchCardGroups.map((group) => [group.category, group.count]));
     counts.set('All', disciplinePages.length);
@@ -6114,25 +6093,11 @@ function VisualAtlasHub({ initialDiscipline }: { initialDiscipline?: VisualDisci
             aria-current={initialDiscipline === d ? 'page' : undefined}
             className={`${discipline === d ? 'active' : ''} ${subjectStainClass(d)}`.trim()}
           >
-            <i className="subject-stain-drop" aria-hidden="true" />
+            <img src={`/art/${d}.webp`} alt="" width="76" height="54" />
             {visualDisciplineLabels[d]}
           </Link>
         ))}
       </nav>
-
-      <section className="bench-card-strip" aria-label="Bench card collections">
-        {benchCardGroups.map((group) => (
-          <button
-            type="button"
-            key={group.category}
-            aria-pressed={activeCategory === group.category}
-            onClick={() => setActiveCategory(group.category)}
-          >
-            <span>{group.count}</span>
-            {group.category}
-          </button>
-        ))}
-      </section>
 
       <section className="visual-atlas-controls" aria-label="Visual Atlas filters">
         <div className="visual-search-row">
@@ -6161,30 +6126,17 @@ function VisualAtlasHub({ initialDiscipline }: { initialDiscipline?: VisualDisci
         </div>
       </section>
 
-      {/* Outside the filter panel and sticky, so the whole alphabet stays
-          reachable once you have jumped into the list. */}
-      <nav className="visual-alpha-bar" aria-label="Alphabetical visual sections">
-        <div className="visual-alpha-jump">
-          {availableLetters.map((letter) => (
-            <a href={`#visual-letter-${letter}`} key={letter}>{letter}</a>
-          ))}
-        </div>
-      </nav>
-
       <section className="visual-atlas-index" aria-label="Visual Atlas pages">
-        {groupedPages.length > 0 ? groupedPages.map((group) => (
-          <div className="visual-letter-group" id={`visual-letter-${group.letter}`} key={group.letter}>
-            <h2>{group.letter}</h2>
-            <div className="visual-letter-grid">
-              {group.pages.map((page) => (
-                <Link className="visual-index-card" to={`/visuals/${page.slug}`} key={page.slug}>
-                  <span className="visual-card-category">{getVisualCategory(page)}</span>
-                  <h3>{page.title}</h3>
-                </Link>
-              ))}
-            </div>
+        {filteredPages.length > 0 ? (
+          <div className="visual-card-grid">
+            {filteredPages.map((page) => (
+              <Link className="visual-card" to={`/visuals/${page.slug}`} key={page.slug}>
+                <img src={`/visual-atlas/thumbs/${page.slug}.webp`} alt="" width="400" height="250" loading="lazy" decoding="async" />
+                <h2>{page.title}</h2>
+              </Link>
+            ))}
           </div>
-        )) : (
+        ) : (
           <div className="visual-empty-state">
             <h2>No visuals found</h2>
             <p>Try a different test name, color clue, organism, or category.</p>

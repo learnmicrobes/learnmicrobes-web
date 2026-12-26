@@ -14,7 +14,7 @@ import { activateExam, commitCurrent, durationMs, restoreExam, scoreAt, STATE_KE
 import { recordResult } from './examHistory';
 import { useExamTab } from './useExamTab';
 import { useExamPass } from '../../hooks/useExamPass';
-import { EXAM_PASS_ON_SALE, EXAM_PASS_PRICE, EXAM_PASS_DAILY_NOTE, formatPassDate } from '../../config/examPass';
+import { EXAM_PASS_ON_SALE, EXAM_PASS_PRICES, formatPassDate } from '../../config/examPass';
 import FoundingPriceNote from '../../components/Pro/FoundingPriceNote';
 import { SUPPORT_EMAIL } from '../../config/contact';
 import { supabase } from '../../lib/supabaseClient';
@@ -500,7 +500,7 @@ function ExamPage() {
             {EXAM_PASS_ON_SALE ? (
               <p>
                 Keep practicing by subject for free.
-                The Exam Pass gives you unlimited mock exams{casePassEnabled && ' and all ' + catalog.length + ' clinical cases'} for 90 days.
+                The Exam Pass gives you unlimited mock exams{casePassEnabled && ' and all ' + catalog.length + ' clinical cases'}.
                 Pay once. Access ends automatically.
               </p>
             ) : (
@@ -514,9 +514,9 @@ function ExamPage() {
                 <>
                   <Link ref={observeOffer} data-offer="exam_intro" to="/pro?from=mock"
                     className="lm-btn lm-btn--primary lm-btn--block">
-                    Get the Exam Pass{EXAM_PASS_PRICE ? ', ' + EXAM_PASS_PRICE : ''}
+                    Get the Exam Pass
                   </Link>
-                  {EXAM_PASS_DAILY_NOTE && <span className="mock-exam-daily">{EXAM_PASS_DAILY_NOTE}</span>}
+                  <span className="mock-exam-daily">{EXAM_PASS_PRICES}</span>
                   <FoundingPriceNote className="mock-exam-founding" />
                 </>
               )}
@@ -817,11 +817,11 @@ function ExamPage() {
         {user && freeAttemptUsed === true && !isPassLoading && !passFailed && !hasPass && EXAM_PASS_ON_SALE && (
           <div className="mock-next-pass">
             <h3>Want another timed attempt?</h3>
-            <p>The Exam Pass includes unlimited mock exams{casePassEnabled && ' and all ' + catalog.length + ' clinical cases'} for 90 days. One payment, no automatic renewal.</p>
+            <p>The Exam Pass includes unlimited mock exams{casePassEnabled && ' and all ' + catalog.length + ' clinical cases'}. One payment, no automatic renewal.</p>
             <Link className="lm-btn lm-btn--primary" ref={observeOffer} data-offer="exam_results" to="/pro?from=mock">
-              Get the Exam Pass{EXAM_PASS_PRICE ? ', ' + EXAM_PASS_PRICE : ''}
+              Get the Exam Pass
             </Link>
-            {EXAM_PASS_DAILY_NOTE && <span className="mock-exam-daily">{EXAM_PASS_DAILY_NOTE}</span>}
+            <span className="mock-exam-daily">{EXAM_PASS_PRICES}</span>
             <FoundingPriceNote className="mock-exam-founding" />
 
           </div>
