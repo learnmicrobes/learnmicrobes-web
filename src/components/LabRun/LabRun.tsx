@@ -45,9 +45,11 @@ function useEpisodeMedia(e: LabEpisode) {
   }, [responsive]);
   const format = responsive ? (mobile ? 'mobile' : 'desktop') : 'portrait';
   // Keep the previous private objects available to players still on the older build.
-  const privateFolder = e.season === 3 ? 'web3/' : (responsive ? 'web2/' : 'cc-v1/');
+  const privateFolder = e.season === 2 ? 'workshops3/' :
+    e.season === 3 ? 'web3/' : (responsive ? 'web2/' : 'cc-v1/');
   const folder = isFree(e) ? '/lab-run/' : privateFolder;
-  const revision = isFree(e) && e.season === 3 ? '?v=harbor3' : '';
+  const revision = !isFree(e) ? '' :
+    e.season === 2 ? '?v=workshops3' : e.season === 3 ? '?v=harbor3' : '';
   const base = folder + e.slug;
   return {session, container, format,
     // The legacy poster is vertical. Let the desktop cut display its own first frame.

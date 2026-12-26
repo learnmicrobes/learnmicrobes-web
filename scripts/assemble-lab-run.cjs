@@ -3,8 +3,10 @@ const { createHash } = require('node:crypto');
 
 // Keep the transfer parts outside public. Serve one seekable MP4 per free episode.
 const episodes = [
-  ['staphylococcus-aureus-desktop', 2, '79c9cc9e16d43f244f0cb1f74734edaf084feedb46b42087b65db7f08c60dccb', '754d1602e455757e87c401673df07c43e504aeba54b2badb2cf0f48131a58e3d', 'staphylococcus-aureus-web2'],
-  ['staphylococcus-aureus-mobile', 2, '904e7ade3885a49e85152118748576496c25ae2ec41e42d2187695fb7516eb64', '754d1602e455757e87c401673df07c43e504aeba54b2badb2cf0f48131a58e3d', 'staphylococcus-aureus-web2'],
+  ['staphylococcus-aureus-desktop', 3, '48925c3adfc1b34249eabee65f6293ac12aa640bce1e7b9f4c9f63b950ee9b99', '754d1602e455757e87c401673df07c43e504aeba54b2badb2cf0f48131a58e3d', 'staphylococcus-aureus-web2'],
+  ['staphylococcus-aureus-mobile', 3, '31d6079efa92b72693ee98b0f29357edaf190a04b6a8bb4e0abae3833a33bdf4', '754d1602e455757e87c401673df07c43e504aeba54b2badb2cf0f48131a58e3d', 'staphylococcus-aureus-web2'],
+  ['staphylococcus-epidermidis-desktop', 3, '631a27a38802d6c1a9b5abe7af6f9242c2eb679982ad5311e60377f52e09bde1', '4370bde8724e16c1f98ace837c9a5e1463814d0c0bdce947e68160ed97a0fdef', 'staphylococcus-epidermidis-web2'],
+  ['staphylococcus-epidermidis-mobile', 3, 'f21145c327f3e8070179b2e41c576826b4a083153044b31c8fec95506951991a', '4370bde8724e16c1f98ace837c9a5e1463814d0c0bdce947e68160ed97a0fdef', 'staphylococcus-epidermidis-web2'],
   ['staphylococcus-epidermidis', 28, 'da6fe37d0250e0d099255d33b2b9771254c39f63cf2df2d98b8acdd7a4fc38a1', 'e94b7b44ad65d2fef258f8b2f2b248ef1148a531843a7b78916363eda652f67b'],
   ['klebsiella-pneumoniae', 34, '409b61e138f7e3953536c0add87dfe9d88bdc80b56bdffd5e17ed2a928d55ce8', '4c602fbb06f12b888528de0869914651e89ae007e30477b216e93df0d7b4ede2'],
   ['klebsiella-oxytoca', 32, '89c680140352d18f50d63f13caea8f00270e1868815e8bc79fa84461e82f20bd', 'dc1db3f17c0a1d826e398092c4e1976bce0f886db6ba8de4352c229e5bcb973e'],
