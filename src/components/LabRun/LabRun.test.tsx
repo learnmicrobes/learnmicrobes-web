@@ -44,7 +44,9 @@ test('English tracks follow episode access and valid cue timing', () => {
       expect(rendered).not.toContain(src);
       continue;
     }
-    expect(rendered).toContain('<track kind="captions" src="' + src + '"');
+    const revision = e.season === 3 ? '?v=harbor3' : '';
+    expect(rendered).toContain('<track kind="captions" src="' + src + revision + '"');
+    expect(rendered).toContain('/lab-run/' + e.slug + '-desktop.mp4' + revision + '"');
     const vtt = readFileSync('public' + src, 'utf8').replace(/\r/g, '');
     expect(vtt.startsWith('WEBVTT\n\n')).toBe(true);
     const cues = vtt.trim().split('\n\n').slice(1);

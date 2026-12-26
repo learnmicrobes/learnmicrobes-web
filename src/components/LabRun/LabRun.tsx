@@ -44,13 +44,16 @@ function useEpisodeMedia(e: LabEpisode) {
     return () => media.removeEventListener('change', change);
   }, [responsive]);
   const format = responsive ? (mobile ? 'mobile' : 'desktop') : 'portrait';
-  const folder = isFree(e) ? '/lab-run/' : (responsive ? 'web2/' : 'cc-v1/');
+  // Keep the previous private objects available to players still on the older build.
+  const privateFolder = e.season === 3 ? 'web3/' : (responsive ? 'web2/' : 'cc-v1/');
+  const folder = isFree(e) ? '/lab-run/' : privateFolder;
+  const revision = isFree(e) && e.season === 3 ? '?v=harbor3' : '';
   const base = folder + e.slug;
   return {session, container, format,
     // The legacy poster is vertical. Let the desktop cut display its own first frame.
     poster: format === 'desktop' ? undefined : posterSrc(e),
-    video: responsive ? base + '-' + format + '.mp4' : base + (isFree(e) ? '.mp4?v=cc1' : '.mp4'),
-    track: base + (responsive && isFree(e) ? '-web2.vtt' : '.vtt')};
+    video: responsive ? base + '-' + format + '.mp4' + revision : base + (isFree(e) ? '.mp4?v=cc1' : '.mp4'),
+    track: base + (responsive && isFree(e) ? '-web2.vtt' + revision : '.vtt')};
 }
 type EpisodeMedia = ReturnType<typeof useEpisodeMedia>;
 
