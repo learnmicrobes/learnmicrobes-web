@@ -57,7 +57,7 @@ export default function HomePricing({ onCreateAccount }: { onCreateAccount: () =
                     </button>
                   ) : (
                     <Link className={buttonClass}
-                      to={buildAuthRedirectPath('/login', '/pro?days=' + days)}>Get {days} days</Link>
+                      to={buildAuthRedirectPath('/register', '/pro?days=' + days)}>Get {days} days</Link>
                   )}
                 </div>
               );

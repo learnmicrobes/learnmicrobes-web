@@ -1,12 +1,14 @@
 import React, { FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRight, faEye, faEyeSlash, faFlaskVial, faRightToBracket, faUserPlus } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRight, faEye, faEyeSlash, faFlaskVial, faEnvelope, faTicket } from '@fortawesome/free-solid-svg-icons';
 import { guestHasQuiz, requestGuestQuizTransfer } from '../../utils/studyStorage';
 import { isSupabaseConfigured, sessionStore, supabase } from '../../lib/supabaseClient';
 import { useAuth } from '../../context/AuthContext';
 import { trackEvent } from '../../utils/analytics';
 import { buildAuthRedirectPath, getSafeAuthRedirectPath, hasPasswordRecoveryUrl } from '../../utils/authRedirect';
+import { passForAuth } from '../Pro/passSelection';
+import { thumbSrc } from '../../data/labRun';
 import './AuthPage.css';
 
 type AuthMode = 'sign-in' | 'sign-up' | 'reset-password' | 'update-password' | 'email-sent';
@@ -30,13 +32,34 @@ const formCopy = {
   }
 };
 
+type PassOrder = NonNullable<ReturnType<typeof passForAuth>>;
+
+function PassSummary({order, editable = false}: {order: PassOrder; editable?: boolean}) {
+  const {plan, target, path} = order;
+  return (
+    <div className="pass-summary">
+      <div className="pass-summary-top">
+        <strong><FontAwesomeIcon icon={faTicket} aria-hidden="true" /> Exam Pass</strong>
+        {editable && <Link to={path} replace>Change plan</Link>}
+      </div>
+      <div className="pass-summary-term"><span>{plan.days} days</span><strong>{plan.price}</strong></div>
+      <p>One payment. No automatic renewal.</p>
+      {target.title && <div className="pass-summary-target">
+        {target.episode && <img src={thumbSrc(target.episode)} alt="" />}
+        <strong>{target.title}</strong>
+      </div>}
+    </div>
+  );
+}
+
 interface EmailSentPanelProps {
+  order: PassOrder | null;
   email: string;
   onTryAgain: () => void;
   onGoToSignIn: () => void;
 }
 
-const EmailSentPanel: React.FC<EmailSentPanelProps> = ({ email, onTryAgain, onGoToSignIn }) => (
+const EmailSentPanel: React.FC<EmailSentPanelProps> = ({ email, order, onTryAgain, onGoToSignIn }) => (
   <div className="auth-page">
     <section className="auth-card auth-card--confirmation" aria-labelledby="auth-title">
       <div className="auth-card-copy">
@@ -47,6 +70,7 @@ const EmailSentPanel: React.FC<EmailSentPanelProps> = ({ email, onTryAgain, onGo
           account, then come back to sign in.
         </p>
       </div>
+      {order && <PassSummary order={order} />}
       <div className="auth-confirmation-steps">
         <ol>
           <li>Open the email from Learn Microbes</li>
@@ -141,6 +165,9 @@ const AuthPage: React.FC = () => {
   const isCreatingAccount = mode === 'sign-up';
   const redirectTo = getSafeAuthRedirectPath(new URLSearchParams(location.search).get('redirectTo'));
   const postAuthPath = redirectTo ?? '/account';
+  const order = passForAuth(redirectTo);
+  const buying = order && (mode === 'sign-up' || mode === 'sign-in');
+  const [usingEmail, setUsingEmail] = useState(false);
 
   // Show what the provider said, then tidy the error out of the address bar.
   useEffect(() => {
@@ -236,7 +263,7 @@ const AuthPage: React.FC = () => {
       finishRecovery();
       setStatusMessage('Password updated. Redirecting to your account.');
       setPassword('');
-      navigate('/account', { replace: true });
+      navigate(postAuthPath, { replace: true });
       return;
     }
 
@@ -337,7 +364,7 @@ const AuthPage: React.FC = () => {
     setIsResettingPassword(true);
 
     const { error } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
-      redirectTo: `${window.location.origin}/account`
+      redirectTo: window.location.origin + (redirectTo ? buildAuthRedirectPath('/login', redirectTo) : '/account')
     });
 
     setIsResettingPassword(false);
@@ -375,20 +402,51 @@ const AuthPage: React.FC = () => {
     return (
       <EmailSentPanel
         email={email}
+        order={order}
         onTryAgain={() => { setMode('sign-up'); setPassword(''); setStatusMessage(''); }}
         onGoToSignIn={() => { setMode('sign-in'); setPassword(''); navigate(buildAuthRedirectPath('/login', redirectTo), { replace: true }); }}
       />
     );
   }
 
+  const googleButton = (
+    <button
+      type="button"
+      className="auth-google-btn"
+      onClick={handleGoogleSignIn}
+      disabled={isGoogleSubmitting || !isSupabaseConfigured}
+    >
+      <span className="auth-google-mark" aria-hidden="true">G</span>
+      {isGoogleSubmitting ? 'Opening Google...' : 'Continue with Google'}
+    </button>
+  );
+  const transfer = hasGuestQuiz && (mode === 'sign-in' || mode === 'sign-up') && (
+    <label className="auth-remember-me">
+      <input type="checkbox" checked={bringQuiz} onChange={event => setBringQuiz(event.target.checked)} />
+      Keep my guest quiz if I have no saved answers on this device.
+    </label>
+  );
+  const messages = <>
+    {errorMessage && <p className="auth-message error" role="alert">{errorMessage}</p>}
+    {statusMessage && <p className="auth-message success" role="status">{statusMessage}</p>}
+  </>;
+
   return (
-    <div className="auth-page">
+    <div className={buying ? 'auth-page auth-purchase' : 'auth-page'}>
       <section className="auth-card" aria-labelledby="auth-title">
-        <div className="auth-card-copy">
+        {buying && order ? <>
+          <PassSummary order={order} editable />
+          <div className="auth-card-copy">
+            <h1 id="auth-title">{isCreatingAccount ? 'Create a free account' : 'Sign in to continue'}</h1>
+            <p>{isCreatingAccount
+              ? 'Your pass is saved to your account, so it works wherever you sign in. You’ll review your order before paying.'
+              : 'You’ll review your order before paying. If this account already has a pass, you won’t be asked to buy another.'}</p>
+          </div>
+        </> : <div className="auth-card-copy">
           <span className="auth-kicker"><img className="lm-brand-mark lm-brand-mark--light" src="/brand/notebook-header-light.webp" alt="" /><img className="lm-brand-mark lm-brand-mark--dark" src="/brand/notebook-header-dark.webp" alt="" />Learn Microbes</span>
           <h1 id="auth-title">{formCopy[mode].title}</h1>
           <p>{formCopy[mode].body}</p>
-        </div>
+        </div>}
 
         {!isSupabaseConfigured && (
           <div className="auth-setup-note" role="status">
@@ -400,12 +458,25 @@ const AuthPage: React.FC = () => {
           </div>
         )}
 
-        <form className="auth-form" onSubmit={handleSubmit}>
+        {buying && <>
+          {transfer}
+          {googleButton}
+          {!usingEmail && <>
+            <button type="button" className="auth-submit-btn" onClick={() => setUsingEmail(true)}>
+              <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" />
+              Continue with email
+            </button>
+            {messages}
+          </>}
+        </>}
+
+        {(!buying || usingEmail) && <form className="auth-form" onSubmit={handleSubmit}>
           {mode !== 'update-password' && (
             <label>
               Email
               <input
                 type="email"
+                autoFocus={Boolean(buying && usingEmail)}
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 autoComplete="email"
@@ -461,12 +532,7 @@ const AuthPage: React.FC = () => {
             </label>
           )}
 
-          {hasGuestQuiz && (mode === 'sign-in' || mode === 'sign-up') && (
-            <label className="auth-remember-me">
-              <input type="checkbox" checked={bringQuiz} onChange={event => setBringQuiz(event.target.checked)} />
-              Keep my guest quiz if I have no saved answers on this device.
-            </label>
-          )}
+          {!buying && transfer}
 
           {mode === 'update-password' && (
             <div className="auth-password-requirements" aria-live="polite">
@@ -494,8 +560,7 @@ const AuthPage: React.FC = () => {
             </div>
           )}
 
-          {errorMessage && <p className="auth-message error" role="alert">{errorMessage}</p>}
-          {statusMessage && <p className="auth-message success" role="status">{statusMessage}</p>}
+          {messages}
 
           <button type="submit" className="auth-submit-btn" disabled={isSubmitting || isResettingPassword}>
             {isSubmitting || isResettingPassword
@@ -523,23 +588,16 @@ const AuthPage: React.FC = () => {
               Back to sign in
             </button>
           )}
-        </form>
+        </form>}
 
         {(mode === 'sign-in' || mode === 'sign-up') && (
           <>
-            <div className="auth-divider" role="separator">
-              <span>or</span>
-            </div>
-
-            <button
-              type="button"
-              className="auth-google-btn"
-              onClick={handleGoogleSignIn}
-              disabled={isGoogleSubmitting || !isSupabaseConfigured}
-            >
-              <span className="auth-google-mark" aria-hidden="true">G</span>
-              {isGoogleSubmitting ? 'Opening Google...' : 'Continue with Google'}
-            </button>
+            {!buying && <>
+              <div className="auth-divider" role="separator">
+                <span>or</span>
+              </div>
+              {googleButton}
+            </>}
 
             <div className="auth-mode-footer">
               <span>{isCreatingAccount ? 'Already have an account?' : 'New to Learn Microbes?'}</span>
@@ -557,9 +615,9 @@ const AuthPage: React.FC = () => {
           </>
         )}
 
-        <div className="auth-footer-note">
+        {!buying && <div className="auth-footer-note">
           <Link to="/">Back to Learn Microbes</Link>
-        </div>
+        </div>}
       </section>
     </div>
   );

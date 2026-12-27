@@ -8,7 +8,7 @@ import { useClock } from './PlanShortcut';
 import './StudyPlan.css';
 
 const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-const exams = ['M(ASCP)', 'MLS(ASCP)', 'Philippine MTLE', 'Other exam'];
+const exams = ['M(ASCP)', 'MLS(ASCP)', 'AMT', 'Philippine MTLE', 'Local board exam', 'Other exam'];
 const display = (key: string) => new Date(key + 'T12:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
 const subjects: Record<string,string> = { 'bench-tests':'Bench tests', 'organism-id':'Organism ID' };
 const label = (s: string) => subjects[s] || s.charAt(0).toUpperCase() + s.slice(1);

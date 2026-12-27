@@ -276,7 +276,10 @@ export default function PracticePage() {
                   ? 'A mixed set from every area, or pick one subject below.'
                   : <>A mixed set from every area. <span>No sign-up needed.</span></>}
               </p>
-              <Link className="practice-cases-link" to="/case-study-simulator">Explore case studies</Link>
+              <div className="practice-study-links">
+                <Link className="practice-cases-link" to="/case-study-simulator">Explore case studies</Link>
+                <Link className="practice-cases-link" to="/pro">See the Exam Pass</Link>
+              </div>
             </div>
 
             <div className="practice-start-controls">

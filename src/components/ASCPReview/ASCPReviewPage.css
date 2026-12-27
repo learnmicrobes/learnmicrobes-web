@@ -63,6 +63,16 @@
   max-width: 340px;
 }
 
+.ascp-pass-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--accent-strong);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
 /* ---------- Study loop ---------- */
 .ascp-loop-grid {
   display: grid;

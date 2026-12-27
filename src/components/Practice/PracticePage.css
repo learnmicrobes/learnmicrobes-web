@@ -484,3 +484,6 @@
 @container practice-start (max-width: 16rem) {
   .practice-levels { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
+
+.practice-study-links {display:flex;flex-wrap:wrap;column-gap:1rem}
+.practice-study-links .practice-cases-link {display:inline-flex;align-items:center;min-height:44px;margin-top:0}

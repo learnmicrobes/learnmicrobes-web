@@ -5,6 +5,14 @@ import { BrowserRouter } from 'react-router-dom';
 import { getSafeAuthRedirectPath } from '../../utils/authRedirect';
 import AuthPage from './AuthPage';
 
+jest.mock('../../config/examPass', () => ({
+  EXAM_PASSES: [
+    { days: 30, price: '$5.99', link: 'short' },
+    { days: 90, price: '$11.99', link: 'medium' },
+    { days: 180, price: '$17.99', link: 'long' }
+  ]
+}));
+
 const mockSignUp = jest.fn();
 const mockGoogle = jest.fn();
 const mockReset = jest.fn();
@@ -124,4 +132,45 @@ test('only internal, non-auth destinations are accepted', () => {
     expect(getSafeAuthRedirectPath(path)).toBeNull();
   }
   expect(getSafeAuthRedirectPath('/learn?subject=1#notes')).toBe('/learn?subject=1#notes');
+});
+
+test('a pass buyer can change methods without losing the episode or price', async () => {
+  const query = '?redirectTo=' + encodeURIComponent('/pro?episode=streptococcus-pyogenes&days=180');
+  openForm('/register' + query);
+  expect(title()).toBe('Create a free account');
+  expect(host.querySelector('.pass-summary')?.textContent).toContain('The Crimson Chain');
+  expect(host.querySelector('.pass-summary')?.textContent).toContain('$17.99');
+  expect(host.querySelector('.pass-summary a')?.getAttribute('href')).toBe('/pro?episode=streptococcus-pyogenes&days=180');
+  expect(host.querySelector('form')).toBeNull();
+  click('.auth-mode-footer button');
+  expect(title()).toBe('Sign in to continue');
+  expect(window.location.search).toBe(query);
+  click('.auth-mode-footer button');
+  click('.auth-submit-btn');
+  enter('[type="email"]', 'learner@example.invalid');
+  enter('[autocomplete="new-password"]', 'ExampleInput1!');
+  await submit();
+  expect(mockSignUp).toHaveBeenCalledWith(expect.objectContaining({
+    options: { emailRedirectTo: window.location.origin + '/login' + query }
+  }));
+  expect(title()).toBe('Check your email');
+  expect(host.querySelector('.pass-summary')?.textContent).toContain('180 days');
+});
+
+test('a buyer who forgot the password keeps the selected pass', async () => {
+  const query = '?redirectTo=' + encodeURIComponent('/pro?episode=streptococcus-pyogenes&days=30');
+  openForm('/login' + query);
+  click('.auth-submit-btn');
+  click('.auth-inline-action');
+  enter('[type="email"]', 'learner@example.invalid');
+  await submit();
+  expect(mockReset).toHaveBeenCalledWith('learner@example.invalid', { redirectTo: window.location.origin + '/login' + query });
+  expect(host.querySelector('.pass-summary')?.textContent).toContain('$5.99');
+  expect(host.querySelector('[role="status"]')?.textContent).toContain('If an account exists');
+});
+
+test.each(['/pro?pass=success', '/pro?pass=success&days=90', '/pro', '/lab-run/sputum'])('signing in for %s shows no order', path => {
+  openForm('/login?redirectTo=' + encodeURIComponent(path));
+  expect(host.querySelector('.pass-summary')).toBeNull();
+  expect(host.querySelector('[autocomplete="current-password"]')).toBeTruthy();
 });

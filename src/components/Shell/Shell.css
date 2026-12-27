@@ -1167,3 +1167,28 @@ body:has(.case-result) .app-container .depth-nudge {
   .lm-header-search { position: static; }
   .lm-search-panel { position: absolute; top: calc(100% + 8px); max-height: calc(100dvh - 112px); }
 }
+
+/* Keep the pass visible without displacing search on narrow phones. */
+.lm-header .lm-phone-pass { display: none; }
+.lm-header .lm-nav-link { padding-inline: clamp(.5rem, 1vw, .875rem); }
+@container lm-frame (min-width: 56.26rem) and (max-width: 68.75rem) {
+  .lm-header-inner { gap: .65rem; padding-inline: 1rem; }
+  .lm-header .lm-nav-link { padding-inline: .45rem; }
+  .lm-header .lm-account-name { display: none; }
+}
+@container lm-frame (min-width: 22.5rem) and (max-width: 56.25rem) {
+  .lm-header-inner { gap: .375rem; }
+  .lm-header-actions { gap: .25rem; }
+  .lm-header .lm-phone-pass {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: .35rem;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--accent-strong);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .lm-header .lm-phone-pass[aria-current] { text-decoration: underline; text-underline-offset: .25rem; }
+}

@@ -13,6 +13,7 @@ import {
   faMoon,
   faRightFromBracket,
   faSun,
+  faTicket,
   faToolbox,
   faUser,
   faXmark
@@ -21,6 +22,7 @@ import { getCategoryDisplayName, slugify } from '../../data/learnCategories';
 import { subjectStainClass } from '../../data/subjectStains';
 import {
   getNavSection,
+  getPassLinks,
   learnGroups,
   learnOverview,
   resolveRouteAlias,
@@ -59,7 +61,9 @@ export default function MobileMenu({
   displayName,
   onSignOut
 }: MobileMenuProps) {
-  const pathname = resolveRouteAlias(useLocation().pathname);
+  const location = useLocation();
+  const pathname = resolveRouteAlias(location.pathname);
+  const passLinks = getPassLinks(pathname, location.search);
   const sheetRef = useRef<HTMLDivElement>(null);
   const [isLearnOpen, setIsLearnOpen] = useState(false);
   const [isToolsOpen, setIsToolsOpen] = useState(false);
@@ -214,6 +218,11 @@ export default function MobileMenu({
           Lab Run
         </Link>
 
+        <Link to={passLinks.plans} className={section === 'exam-pass' ? 'lm-sheet-row active' : 'lm-sheet-row'}
+          aria-current={section === 'exam-pass' ? 'page' : undefined} onClick={onClose}>
+          <FontAwesomeIcon icon={faTicket} aria-hidden="true" />
+          Exam Pass
+        </Link>
         <Link to="/search" className={`lm-sheet-row ${pathname === '/search' ? 'active' : ''}`} onClick={onClose}>
           <FontAwesomeIcon icon={faMagnifyingGlass} aria-hidden="true" />
           Search
@@ -246,7 +255,7 @@ export default function MobileMenu({
             <span className="lm-sheet-signed">Signed in as {user.email ?? displayName}</span>
           </>
         ) : (
-          <Link to="/login" className="lm-sheet-row" onClick={onClose}>
+          <Link to={passLinks.signIn} className="lm-sheet-row" onClick={onClose}>
             <FontAwesomeIcon icon={faUser} aria-hidden="true" />
             Sign in
           </Link>

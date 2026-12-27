@@ -17,6 +17,7 @@ import MobileMenu from './MobileMenu';
 import {
   getDisplayName,
   getNavSection,
+  getPassLinks,
   learnGroups,
   learnOverview,
   resolveRouteAlias,
@@ -43,6 +44,7 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
   const learnRef = useRef<HTMLDivElement | null>(null);
   const accountRef = useRef<HTMLDivElement | null>(null);
   const pathname = resolveRouteAlias(location.pathname);
+  const passLinks = getPassLinks(pathname, location.search);
   const { hash } = location;
   const burgerRef = useRef<HTMLButtonElement>(null);
   const closeSheet = useCallback(() => setIsMenuOpen(false), []);
@@ -162,7 +164,7 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
           <img className="lm-brand-mark lm-brand-mark--dark" src="/brand/notebook-header-dark.webp" alt="" />
           <span className="lm-brand-text">
             <span className="lm-brand-name">Learn Microbes</span>
-            <span className="lm-brand-tagline">Clinical microbiology &amp; ASCP review</span>
+            <span className="lm-brand-tagline">Clinical microbiology review</span>
           </span>
         </Link>
 
@@ -275,9 +277,14 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
           >
             Lab Run
           </Link>
+          <Link to={passLinks.plans} className={section === 'exam-pass' ? 'lm-nav-link active' : 'lm-nav-link'}
+            aria-current={section === 'exam-pass' ? 'page' : undefined}>
+            Exam Pass
+          </Link>
         </nav>
 
         <div className="lm-header-actions">
+          <Link className="lm-phone-pass" to={passLinks.plans} aria-current={section === 'exam-pass' ? 'page' : undefined}>Exam Pass</Link>
           <HeaderSearch />
           <button
             type="button"
@@ -323,7 +330,7 @@ export default function SiteHeader({ isDarkMode, onToggleTheme, toolGroups }: Si
               )}
             </div>
           ) : (
-            <Link to="/login" className="lm-btn lm-btn--primary lm-btn--sm lm-header-signin">
+            <Link to={passLinks.signIn} className="lm-btn lm-btn--primary lm-btn--sm lm-header-signin">
               Sign in
             </Link>
           )}

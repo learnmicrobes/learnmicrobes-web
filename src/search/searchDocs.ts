@@ -116,7 +116,7 @@ const buildTestDocs = (): SearchDoc[] => biochemicalTestsData.map((test) => ({
 const sitePages: Array<Pick<SearchDoc, 'path' | 'title' | 'aliases' | 'snippet' | 'trail'>> = [
   {
     path: '/pro', title: 'Exam Pass', trail: 'Access & pricing',
-    aliases: ['exam pass price', 'exam pass cost', 'exampass', 'pricing', 'price', 'pro', 'upgrade', 'membership', 'buy exam pass'],
+    aliases: ['exam pass price', 'exam pass cost', 'exampass', 'pricing', 'price', 'pro', 'upgrade', 'membership', 'premium', 'subscription', 'subscribe', 'plans', 'exam pricing', 'buy exam pass'],
     snippet: 'Compare free and paid access, check the price and see what the pass includes.'
   },
   {

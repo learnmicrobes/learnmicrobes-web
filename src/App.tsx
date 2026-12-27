@@ -692,6 +692,7 @@ export default function App() {
                     <span className="home-task-copy">
                       <strong>{task.title}</strong>
                       {task.id === 'lab_run' && <span className="home-task-count">{labRuns.length} episodes</span>}
+                      {task.id === 'ascp' && <span className="home-task-count">Also AMT, MTLE and local boards</span>}
                     </span>
                   </Link>
                 ))}

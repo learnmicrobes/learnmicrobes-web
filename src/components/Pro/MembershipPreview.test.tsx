@@ -108,7 +108,7 @@ test('access checks and confirmation states never show an offer to purchase agai
     render(false, 'free', '/pro?pass=success'), render(true, 'free', '/pro?pass=success')]) {
     expect(page).not.toContain('membership-order');
     expect(page).not.toContain('About 13¢ a day');
-    expect(page).not.toContain('Sign in to get the pass');
+    expect(page).not.toContain('Continue with 90 days');
   }
   expect(render(true, 'failed')).toContain('contact support');
   expect(render(true, 'failed')).toContain('Browse Lab Run');
@@ -118,6 +118,7 @@ test('all prices are shown and the chosen length survives login and registration
   for (const days of [30, 90, 180]) {
     const url = '/pro?from=mock&days=' + days;
     const page = render(false, 'free', url);
+    expect(page).toContain('Continue with ' + days + ' days');
     for (const price of ['$5.99', '$11.99', '$17.99']) expect(page).toContain(price);
     for (const route of ['/login', '/register']) expect(page).toContain(route + '?redirectTo=' + encodeURIComponent(url));
     expect(render(true, 'free', url)).toContain('Your ' + days + ' days start when payment is confirmed');
@@ -130,7 +131,7 @@ test('home links guests to the selected term and hides purchases for active pass
   mockStatus = 'free';
   const guest = home();
   for (const days of [30, 90, 180]) {
-    expect(guest).toContain('/login?redirectTo=' + encodeURIComponent('/pro?days=' + days));
+    expect(guest).toContain('/register?redirectTo=' + encodeURIComponent('/pro?days=' + days));
   }
   expect(guest).not.toContain('Placeholder price');
   mockSignedIn = true;

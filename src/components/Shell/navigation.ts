@@ -1,3 +1,17 @@
+import { buildAuthRedirectPath, getSafeAuthRedirectPath } from '../../utils/authRedirect';
+
+// Keep a pass selection, or the open Lab Run episode, when students use the site navigation.
+export function getPassLinks(pathname: string, search: string) {
+  const episode = /^\/lab-run\/([\w-]+)\/?$/.exec(pathname)?.[1];
+  if (episode) return { plans: '/pro?episode=' + episode, signIn: buildAuthRedirectPath('/login', pathname) };
+  const fromAuth = pathname === '/login' || pathname === '/register';
+  const candidate = fromAuth ? new URLSearchParams(search).get('redirectTo')
+    : pathname === '/pro' ? pathname + search : null;
+  const safe = getSafeAuthRedirectPath(candidate);
+  const pass = safe && /^\/pro\/?(?:\?|$)/.test(safe) ? safe : null;
+  return { plans: pass ?? '/pro', signIn: buildAuthRedirectPath('/login', pass) };
+}
+
 export type ToolGroup = {
   label: string;
   items: Array<{ label: string; path: string }>;
@@ -64,7 +78,7 @@ const matchesPath = (pathname: string, path: string) => pathname === path || pat
 
 const isReviewPath = (pathname: string) => reviewPaths.some((path) => matchesPath(pathname, path));
 
-export type NavSection = 'home' | 'learn' | 'atlas' | 'tools' | 'review' | 'lab-run';
+export type NavSection = 'home' | 'learn' | 'atlas' | 'tools' | 'review' | 'lab-run' | 'exam-pass';
 
 /**
  * The one section a page belongs to, or null (search, account, about...).
@@ -75,6 +89,7 @@ export type NavSection = 'home' | 'learn' | 'atlas' | 'tools' | 'review' | 'lab-
 export const getNavSection = (pathname: string): NavSection | null => {
   const path = resolveRouteAlias(pathname);
   if (path === '/') return 'home';
+  if (path === '/pro') return 'exam-pass';
   if (matchesPath(path, '/learn')) return 'learn';
   if (matchesPath(path, '/lab-run')) return 'lab-run';
   if (matchesPath(path, '/visuals')) return 'atlas';
