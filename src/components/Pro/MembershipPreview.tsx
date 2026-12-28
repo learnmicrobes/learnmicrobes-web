@@ -1,35 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { catalog, freeIds, casePassEnabled } from '../../data/caseCatalog.generated';
-import { isFree, labRuns, runPath, thumbSrc } from '../../data/labRun';
+import { isFree, labRuns, thumbSrc } from '../../data/labRun';
 import { useAuth } from '../../context/AuthContext';
 import { useExamPass } from '../../hooks/useExamPass';
-import { formatPassDate, EXAM_PASS_ON_SALE, EXAM_PASSES } from '../../config/examPass';
+import { formatPassDate, EXAM_PASSES } from '../../config/examPass';
 import FoundingPriceNote, { CircledPrice } from './FoundingPriceNote';
 import { buildAuthRedirectPath } from '../../utils/authRedirect';
 import { observeOffer, trackEvent } from '../../utils/analytics';
 import { tabPreferences } from '../../utils/studyStorage';
 import { useExamCheckout } from '../../hooks/useExamCheckout';
 import { SUPPORT_EMAIL } from '../../config/contact';
+import { passDestination, selectedPass } from './passSelection';
 import './MembershipPreview.css';
 
 export { casePassEnabled };
-export const freeCase = (id: string) => freeIds.includes(id);
+export { freeCase } from './passSelection';
 const lrFree = labRuns.filter(isFree).length;
 export const freeCount = freeIds.length;
-
-// Only published, paid catalog entries can become return destinations.
-function destination(params: URLSearchParams) {
-  const episode = labRuns.find(e => !isFree(e) && e.slug === params.get('episode'));
-  const item = catalog.find(c => casePassEnabled && !freeCase(c.id) && c.id === params.get('case'));
-  if (episode) return { episode, query: 'episode=' + encodeURIComponent(episode.slug), title: episode.story || episode.name, organism: episode.organism && episode.story ? episode.name : '',
-    label: 'Watch now', path: runPath(episode), entry: 'lab_run' };
-  if (item) return { query: 'case=' + encodeURIComponent(item.id), title: item.title,
-    label: 'Start ' + item.title, path: '/case-study-simulator?start=' + encodeURIComponent(item.id), entry: 'case_preview' };
-  if (params.get('from') === 'mock') return { query: 'from=mock', title: 'Adaptive mock exam',
-    label: 'Return to mock exam', path: '/mock-exam', entry: 'mock_exam' };
-  return { query: '', title: '', label: 'Explore Lab Run', path: '/lab-run', entry: 'comparison' };
-}
 
 const extraEpisodes = labRuns.length - lrFree;
 const extraCases = catalog.length - freeCount;
@@ -89,12 +77,10 @@ export default function MembershipPreview() {
   const { activeUntil, isLoading, failed, refresh } = pass;
   const returning = params.get('pass') === 'success';
   const contextKey = 'learnmicrobes_pass_destination_' + user?.id;
-  const target = destination(returning && user ? new URLSearchParams(tabPreferences.getItem(contextKey) ?? '') : params);
-  const selected = EXAM_PASSES.find(plan => String(plan.days) === params.get('days'))
-    ?? EXAM_PASSES.find(plan => plan.days === 90 && plan.link)
-    ?? EXAM_PASSES.find(plan => plan.link);
+  const target = passDestination(returning && user ? new URLSearchParams(tabPreferences.getItem(contextKey) ?? '') : params);
+  const selected = selectedPass(params);
   const referral = returning ? '/pro?pass=success' : '/pro' + (target.query ? '?' + target.query : '');
-  const redirect = !returning && selected && params.has('days')
+  const redirect = !returning && selected?.link
     ? referral + (target.query ? '&' : '?') + 'days=' + selected.days
     : referral;
   const [late, setLate] = useState(false);
@@ -121,7 +107,7 @@ export default function MembershipPreview() {
   }, [returning, user, activeUntil, isLoading, late, refresh]);
 
   const signIn = <Link className="membership-cta" to={buildAuthRedirectPath('/login', redirect)}
-    onClick={() => trackEvent('pro_signin_clicked')}>{returning || !EXAM_PASS_ON_SALE ? 'Sign in to check access' : 'Sign in to get the pass'}</Link>;
+    onClick={() => trackEvent('pro_signin_clicked')}>Sign in to check access</Link>;
   const ready = isAuthReady && !isLoading;
   const showOffer = ready && !returning && !activeUntil && !failed;
   const summary = labRuns.length + ' Lab Run episodes, ' + (casePassEnabled ? catalog.length + ' clinical cases, ' : '') + 'and unlimited mock exams';
@@ -198,9 +184,12 @@ export default function MembershipPreview() {
             </div>
             {!user ? (
               <>
-                {signIn}
-                <p>New here? <Link to={buildAuthRedirectPath('/register', redirect)}
-                  onClick={() => trackEvent('signup_cta_clicked', {location: 'exam_pass'})}>Create a free account</Link></p>
+                {selected?.link && <Link className="membership-cta" to={buildAuthRedirectPath('/register', redirect)}
+                  onClick={() => trackEvent('signup_cta_clicked', {location: 'exam_pass'})}>
+                  Continue with {selected.days} days
+                </Link>}
+                <p>Already have an account? <Link to={buildAuthRedirectPath('/login', redirect)}
+                  onClick={() => trackEvent('pro_signin_clicked')}>Sign in</Link></p>
               </>
             ) : selected?.link && (
               <>

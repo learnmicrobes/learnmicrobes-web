@@ -589,3 +589,69 @@ body.dark-mode .auth-confirmation-hint {
 .auth-card .auth-submit-btn, .auth-card .auth-google-btn {border-radius:8px;min-height:46px;box-shadow:none}
 .auth-card .auth-mode-footer {flex-wrap:wrap}
 .auth-card .auth-footer-note {font-size:.875rem}
+
+.auth-purchase .auth-card {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  gap: .8rem;
+}
+.auth-page .pass-summary {
+  background: var(--accent-wash);
+  padding: .5rem 1rem 1rem;
+  border-radius: var(--radius-md);
+  color: var(--ink);
+}
+.auth-page .pass-summary-top, .auth-page .pass-summary-term, .auth-page .pass-summary-target {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  flex-wrap: wrap;
+}
+.auth-page .pass-summary-top strong {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+.auth-page .pass-summary-top a, .auth-purchase .auth-mode-footer button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.auth-page .pass-summary-term {
+  font-weight: 600;
+  font-size: var(--text-xl);
+  margin: .15rem 0 .25rem;
+  letter-spacing: -.02em;
+}
+.auth-page .pass-summary-target {
+  justify-content: flex-start;
+  border-top: 1px solid var(--rule-strong);
+  padding-top: .75rem;
+  margin-top: .75rem;
+}
+.auth-page .pass-summary-target strong { flex: 1 1 8rem; }
+.auth-page .pass-summary-target img { width: 4rem; border-radius: var(--radius-sm); }
+.auth-purchase .auth-card-copy { margin: .5rem 0 .25rem; text-wrap: pretty; }
+.auth-purchase .auth-card-copy h1 { font-size: var(--text-xl); }
+.auth-purchase .auth-mode-footer { padding-top: .35rem; flex-direction: row; align-items: center; gap: 0 .35rem; }
+.auth-purchase .auth-card > .auth-remember-me { display: flex; align-items: center; gap: .5rem; }
+.auth-purchase .auth-card > .auth-remember-me input { flex: none; width: 1.15rem; height: 1.15rem; }
+/* Google is the faster path, so it leads until the student chooses email. */
+.auth-purchase .auth-card .auth-google-btn--primary,
+.auth-purchase .auth-card .auth-google-btn--primary:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-fill);
+  color: var(--accent-fill-ink);
+}
+.auth-purchase .auth-card .auth-google-btn--primary:hover:not(:disabled) { background: var(--accent-fill-hover); }
+.auth-purchase .auth-card .auth-submit-btn--light {
+  border-color: var(--rule-strong);
+  background: var(--surface-card);
+  color: var(--ink);
+}

@@ -77,7 +77,7 @@ describe('site search ranking', () => {
 
   it('routes page names and aliases to the same first result on both search surfaces', () => {
     const paths = {
-      'Exam Pass': '/pro', 'exam-pass': '/pro', pricing: '/pro', refunds: '/refund-policy',
+      'Exam Pass': '/pro', 'exam-pass': '/pro', pricing: '/pro', premium: '/pro', subscription: '/pro', subscribe: '/pro', refunds: '/refund-policy',
       '  ReFuNd ': '/refund-policy', 'request a refund': '/refund-policy',
       account: '/account', 'your bench': '/account', 'quiz history': '/account',
       'daily question': '/daily', 'Question of the day': '/daily',

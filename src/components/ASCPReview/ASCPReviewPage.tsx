@@ -80,7 +80,9 @@ const ASCPReviewPage: React.FC = () => (
         <p>
           Learn Microbes organizes microbiology study around bench logic: organism identification, biochemical tests,
           safety escalation, visual readouts, and quiz reps. Use this page as a practical ASCP microbiology review
-          hub while you prepare for M(ASCP), MLS coursework, or clinical bench onboarding.
+          hub while you prepare for M(ASCP), MLS coursework, or clinical bench onboarding. The same
+          microbiology fundamentals also help if you&rsquo;re reviewing for AMT, the Philippine MTLE, or
+          another local board exam.
         </p>
       </div>
       <div className="ascp-hero-actions">
@@ -96,6 +98,7 @@ const ASCPReviewPage: React.FC = () => (
           <FontAwesomeIcon icon={faClipboardList} aria-hidden="true" />
           Practice questions
         </Link>
+        <Link className="ascp-pass-link" to="/pro">See the Exam Pass</Link>
       </div>
     </section>
 
