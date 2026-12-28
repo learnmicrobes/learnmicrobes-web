@@ -1,5 +1,5 @@
 import type { QuestionBankItem } from '../../data/questionBank';
-import type { StudyStorage } from '../../utils/studyStorage';
+import { readStudyJson, type StudyStorage } from '../../utils/studyStorage';
 import {
   MOCK_EXAM_LENGTH, MOCK_EXAM_SECONDS, MOCK_AREA_LABELS, updateAbility, type MockResponse
 } from './mockExamEngine';
@@ -21,6 +21,13 @@ export type ExamState = {
   saved: boolean;
   flagged: string[];
 };
+
+// A navigation hint only. The exam page validates the saved state, checks the
+// clock and handles any pending claim before resuming.
+export function hasOpenExam(storage: StudyStorage) {
+  const exam = readStudyJson<ExamState>(storage, STATE_KEY);
+  return exam?.version === 2 && ['pending', 'running', 'reviewing'].includes(exam.status);
+}
 
 // Validate before mounting the timer or posting a result. Re-grade selections
 // against the published bank, never a cached correctness flag.

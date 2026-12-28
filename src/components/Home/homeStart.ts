@@ -1,5 +1,5 @@
 import { isFree, labRuns } from '../../data/labRun';
-import { STATE_KEY, type ExamState } from '../../tools/MockExam/examSession';
+import { mockExamLabel, type MockAccess } from '../../hooks/useMockAccess';
 import { buildAuthRedirectPath } from '../../utils/authRedirect';
 import {
   devicePreferences, guestQuizCountKey, guestQuizLimit, quizStateKey,
@@ -23,11 +23,16 @@ export function homeEpisode(accountId?: string) {
   return unfinished[0] ?? items.find(item => !item.progress?.complete) ?? items[0];
 }
 
-export function homeStart(storage: StudyStorage, signedIn: boolean) {
+export function quizAnswered(storage: StudyStorage) {
+  const ids = readStudyJson<{ answeredIds?: unknown }>(storage, quizStateKey)?.answeredIds;
+  return Array.isArray(ids) ? ids.length : 0;
+}
+
+export function homeStart(storage: StudyStorage, access: MockAccess) {
+  const signedIn = access !== 'guest';
   const picks = readStudyJson<unknown>(storage, starterKey);
   const starter = Array.isArray(picks) && picks.length <= 5 && picks.every(p => typeof p === 'string') ? picks.length : 0;
-  const ids = readStudyJson<{ answeredIds?: unknown }>(storage, quizStateKey)?.answeredIds;
-  const answered = Array.isArray(ids) ? ids.length : 0;
+  const answered = quizAnswered(storage);
   const used = Number(devicePreferences.getItem(guestQuizCountKey));
   const left = guestQuizLimit - Math.max(answered, Number.isFinite(used) ? used : 0);
   const more = starter > 0 && starter < 5;
@@ -47,12 +52,13 @@ export function homeStart(storage: StudyStorage, signedIn: boolean) {
     practice.text = 'Start quick practice';
   }
 
-  // This is a navigation hint only. The exam page validates the saved state,
-  // checks the clock and handles any pending claim before resuming.
-  const exam = signedIn ? readStudyJson<ExamState>(storage, STATE_KEY) : null;
-  const inExam = exam?.version === 2 && ['pending', 'running', 'reviewing'].includes(exam.status);
-  const mock = { path: '/mock-exam', text: inExam ? 'Return to mock exam' : signedIn ? 'Mock exam' : 'Free mock exam' };
-  const description = inExam ? 'You have a saved mock exam. Open it to check the timer and your answers.'
+  // Visitors without an account start with the short practice. For learners the
+  // mock exam leads until its free attempt is used, except that an unfinished
+  // quick round comes first because it takes a minute to complete.
+  const practiceFirst = !signedIn || (access !== 'open' && (more || access === 'used'));
+  const mock = { path: '/mock-exam', text: signedIn ? mockExamLabel[access] : 'Free mock exam' };
+  const description = access === 'open' ? 'You have a saved mock exam. Open it to check the timer and your answers.'
+    : !practiceFirst ? '100 timed microbiology questions, scored by subject. Allow 2 hours 30 minutes.'
     : !signedIn && left <= 0 ? 'You’ve used your guest questions. A free account lets you keep practicing and save your progress.'
     : more ? `You’ve answered ${starter} of 5 questions. Pick up where you left off.`
     : answered ? 'Continue your quiz or choose a new subject below.'
@@ -60,5 +66,5 @@ export function homeStart(storage: StudyStorage, signedIn: boolean) {
     : !signedIn && left < 5 ? `You have ${left} guest question${left === 1 ? '' : 's'} left. Sign in for more practice.`
     : signedIn ? 'Practice identifying organisms and interpreting lab results. Get an explanation after each answer.'
     : 'Practice identifying organisms and interpreting lab results. Get an explanation after each answer. No account needed.';
-  return { primary: inExam ? mock : practice, secondary: inExam ? practice : mock, description, answered };
+  return { primary: practiceFirst ? practice : mock, secondary: practiceFirst ? mock : practice, description };
 }

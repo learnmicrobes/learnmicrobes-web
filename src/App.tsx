@@ -29,7 +29,8 @@ import './Home.css';
 import { labRuns, runPath } from './data/labRun';
 import HeroShow from './components/Home/HeroShow';
 import Silk from './components/Home/Silk';
-import { homeStart } from './components/Home/homeStart';
+import HomeStart from './components/Home/HomeStart';
+import { quizAnswered } from './components/Home/homeStart';
 import { clock } from './components/LabRun/progress';
 
 const getDailyFeaturedBenchCard = () => {
@@ -293,11 +294,11 @@ export default function App() {
       return Number.isFinite(n) && n > 0 ? n : 0;
     };
     return {
-      ...homeStart(storage, !!user?.id),
+      answered: quizAnswered(storage),
       streak: count('learnmicrobes_study_quiz_streak'),
       bestStreak: count('learnmicrobes_study_quiz_best_streak')
     };
-  }, [isHomeRoute, storage, user?.id]);
+  }, [isHomeRoute, storage]);
 
   const featuredCardRef = useRef<HTMLDivElement | null>(null);
   const [isFeaturedNear, setIsFeaturedNear] = useState(false);
@@ -664,16 +665,7 @@ export default function App() {
               <div className="home-hero-copy">
                 <span className="lm-kicker">Clinical microbiology &amp; ASCP review</span>
                 <h1 id="home-title">Learn the bench, not the list.</h1>
-                <p>{home.description}</p>
-                <div className="home-hero-actions">
-                  <Link className="lm-btn lm-btn--primary" to={home.primary.path}>
-                    {home.primary.text}
-                  </Link>
-                  <Link className="home-hero-alternate" to={home.secondary.path}>
-                    <strong>{home.secondary.text}</strong>
-                    {!user && <span>Free account required</span>}
-                  </Link>
-                </div>
+                <HomeStart />
               </div>
               <HeroShow />
             </section>

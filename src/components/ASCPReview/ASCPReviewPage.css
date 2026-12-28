@@ -63,6 +63,14 @@
   max-width: 340px;
 }
 
+.ascp-mock-note {
+  margin-bottom: 6px;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  text-align: center;
+}
+
 .ascp-pass-link {
   display: inline-flex;
   align-items: center;
