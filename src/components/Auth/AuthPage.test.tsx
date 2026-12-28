@@ -137,7 +137,7 @@ test('only internal, non-auth destinations are accepted', () => {
 test('a pass buyer can change methods without losing the episode or price', async () => {
   const query = '?redirectTo=' + encodeURIComponent('/pro?episode=streptococcus-pyogenes&days=180');
   openForm('/register' + query);
-  expect(title()).toBe('Create a free account');
+  expect(title()).toBe('Create your account to continue');
   expect(host.querySelector('.pass-summary')?.textContent).toContain('The Crimson Chain');
   expect(host.querySelector('.pass-summary')?.textContent).toContain('$17.99');
   expect(host.querySelector('.pass-summary a')?.getAttribute('href')).toBe('/pro?episode=streptococcus-pyogenes&days=180');

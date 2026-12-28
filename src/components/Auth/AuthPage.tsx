@@ -412,7 +412,7 @@ const AuthPage: React.FC = () => {
   const googleButton = (
     <button
       type="button"
-      className="auth-google-btn"
+      className={'auth-google-btn' + (buying && !usingEmail ? ' auth-google-btn--primary' : '')}
       onClick={handleGoogleSignIn}
       disabled={isGoogleSubmitting || !isSupabaseConfigured}
     >
@@ -437,7 +437,7 @@ const AuthPage: React.FC = () => {
         {buying && order ? <>
           <PassSummary order={order} editable />
           <div className="auth-card-copy">
-            <h1 id="auth-title">{isCreatingAccount ? 'Create a free account' : 'Sign in to continue'}</h1>
+            <h1 id="auth-title">{isCreatingAccount ? 'Create your account to continue' : 'Sign in to continue'}</h1>
             <p>{isCreatingAccount
               ? 'Your pass is saved to your account, so it works wherever you sign in. You’ll review your order before paying.'
               : 'You’ll review your order before paying. If this account already has a pass, you won’t be asked to buy another.'}</p>
@@ -462,7 +462,7 @@ const AuthPage: React.FC = () => {
           {transfer}
           {googleButton}
           {!usingEmail && <>
-            <button type="button" className="auth-submit-btn" onClick={() => setUsingEmail(true)}>
+            <button type="button" className="auth-submit-btn auth-submit-btn--light" onClick={() => setUsingEmail(true)}>
               <FontAwesomeIcon icon={faEnvelope} aria-hidden="true" />
               Continue with email
             </button>
