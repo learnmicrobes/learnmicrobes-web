@@ -34,6 +34,7 @@ import { useQuizHistory } from '../../hooks/useQuizHistory';
 import { supabase } from '../../lib/supabaseClient';
 import { buildAuthRedirectPath } from '../../utils/authRedirect';
 import { trackEvent } from '../../utils/analytics';
+import { mockExamLabel, useMockAccess } from '../../hooks/useMockAccess';
 import './StudyQuiz.css';
 
 type QuizCategory =
@@ -1570,6 +1571,8 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
               </button>
             </main>
           )}
+
+          {(isQuizComplete || (user && hasSavedCurrentAttempt)) && <MockExamNext />}
         </section>
       </div>
 
@@ -1770,6 +1773,22 @@ const StudyQuiz: React.FC<StudyQuizProps> = ({ initialCategory, initialDifficult
   );
 };
 
+// Offered only when a set is finished or saved, never between questions.
+function MockExamNext() {
+  const access = useMockAccess();
+  if (access === 'used') return null;
+  return (
+    <section className="study-quiz-updates study-quiz-mock-next" aria-labelledby="study-quiz-mock-title">
+      <h2 id="study-quiz-mock-title">{access === 'open' ? 'Your mock exam is still open' : 'Ready for the full mock exam?'}</h2>
+      {access !== 'open' && <p>
+        100 timed questions, with your score by subject at the end. Allow 2 hours 30 minutes.
+        {access === 'guest' && ' One free attempt with a free account.'}
+      </p>}
+      <Link className="lm-btn lm-btn--primary" to="/mock-exam">{mockExamLabel[access]}</Link>
+    </section>
+  );
+}
+
 const starterIds = [
   'mycology-012-dermatophytes-superficial-tissue',
   'parasitology-093-nit-versus-hair-cast',
@@ -1787,6 +1806,7 @@ const starterQuestions = starterIds.map((id, i) => {
 function StarterRound() {
   const storage = useStudyStorage();
   const { user } = useAuth();
+  const access = useMockAccess();
   const [picks, setPicks] = useState<string[]>(() => {
     try {
       const saved = JSON.parse(storage.getItem(starterKey) || '[]');
@@ -1839,11 +1859,17 @@ function StarterRound() {
             <p>{q.prompt}</p><p>Your answer · {pick}</p><strong>Correct answer · {q.answer}</strong><p>{q.explanation}</p>
           </details>;
         })}
-        {done && <Link className="plan-shortcut" to="/study-plan">Set your exam countdown →</Link>}
-        {!user && <Link className="lm-btn lm-btn--primary" onClick={() => trackEvent('starter_registration_clicked')} to={buildAuthRedirectPath('/register', '/study-quiz?starter=1')}>Create a free account</Link>}
+        {done && access !== 'used' && <>
+          <Link className="lm-btn lm-btn--primary" to="/mock-exam">{mockExamLabel[access]}</Link>
+          {access !== 'open' && <p className="starter-mock-note">100 timed questions. Allow 2 hours 30 minutes.{!user && ' Free account required.'}</p>}
+        </>}
+        {!user && !done && <Link className="lm-btn lm-btn--primary" onClick={() => trackEvent('starter_registration_clicked')} to={buildAuthRedirectPath('/register', '/study-quiz?starter=1')}>Create a free account</Link>}
         {!blocked && <Link className="lm-btn lm-btn--secondary" onClick={() => trackEvent('starter_continue_clicked')} to={'/study-quiz?category=' + category + '&difficulty=' + (missed.length ? 'beginner' : 'intermediate')}>
           {missed.length ? 'Practice ' + categoryLabels[category] : 'Try intermediate questions'}</Link>}
-        {!user && <p>{remaining} guest questions left. <Link to={buildAuthRedirectPath('/login', '/study-quiz?starter=1')}>Sign in</Link></p>}
+        {!user && <p>{remaining} guest questions left. {done && <>
+          <Link onClick={() => trackEvent('starter_registration_clicked')} to={buildAuthRedirectPath('/register', '/study-quiz?starter=1')}>Create a free account</Link> or </>}
+          <Link to={buildAuthRedirectPath('/login', '/study-quiz?starter=1')}>{done ? 'sign in' : 'Sign in'}</Link>{done && ' to keep your progress.'}</p>}
+        {done && <Link className="plan-shortcut" to="/study-plan">Set your exam countdown →</Link>}
       </> : <>
         <p>Question {index + 1} of 5 · {categoryLabels[benchAreaKey[question.area]]}</p>
         <h1>{question.prompt}</h1>

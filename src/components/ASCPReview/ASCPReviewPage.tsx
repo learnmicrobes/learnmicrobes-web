@@ -13,6 +13,7 @@ import {
   faStopwatch,
   faTrophy
 } from '@fortawesome/free-solid-svg-icons';
+import { mockExamLabel, useMockAccess } from '../../hooks/useMockAccess';
 import './ASCPReviewPage.css';
 
 // Accents are study-module categories from the design system.
@@ -71,6 +72,34 @@ const searchIntents = [
   { icon: faMagnifyingGlass, label: 'Search all Learn Microbes review content', path: '/search' }
 ];
 
+// The mock exam leads until its free attempt is used, then the study path does.
+function ReviewStart() {
+  const access = useMockAccess();
+  const mockFirst = access !== 'used';
+  const mock = (
+    <Link className={`lm-btn ${mockFirst ? 'lm-btn--primary' : 'lm-btn--secondary'} lm-btn--block`} to="/mock-exam">
+      <FontAwesomeIcon icon={faStopwatch} aria-hidden="true" />
+      {mockExamLabel[access]}
+    </Link>
+  );
+  const path = (
+    <Link className={`lm-btn ${mockFirst ? 'lm-btn--secondary' : 'lm-btn--primary'} lm-btn--block`} to="/certification-study-paths">
+      <FontAwesomeIcon icon={faTrophy} aria-hidden="true" />
+      Start ASCP study path
+    </Link>
+  );
+  if (!mockFirst) return <>{path}{mock}</>;
+  return (
+    <>
+      {mock}
+      {access !== 'open' && <small className="ascp-mock-note">
+        100 timed questions. Allow 2 hours 30 minutes.{access === 'guest' && ' Free account required.'}
+      </small>}
+      {path}
+    </>
+  );
+}
+
 const ASCPReviewPage: React.FC = () => (
   <div className="ascp-review-page">
     <section className="ascp-hero" aria-labelledby="ascp-review-title">
@@ -86,14 +115,7 @@ const ASCPReviewPage: React.FC = () => (
         </p>
       </div>
       <div className="ascp-hero-actions">
-        <Link className="lm-btn lm-btn--primary lm-btn--block" to="/certification-study-paths">
-          <FontAwesomeIcon icon={faTrophy} aria-hidden="true" />
-          Start ASCP study path
-        </Link>
-        <Link className="lm-btn lm-btn--secondary lm-btn--block" to="/mock-exam">
-          <FontAwesomeIcon icon={faStopwatch} aria-hidden="true" />
-          Take a timed mock exam
-        </Link>
+        <ReviewStart />
         <Link className="lm-btn lm-btn--secondary lm-btn--block" to="/study-quiz">
           <FontAwesomeIcon icon={faClipboardList} aria-hidden="true" />
           Practice questions
