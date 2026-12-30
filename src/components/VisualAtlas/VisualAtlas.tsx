@@ -5530,12 +5530,14 @@ function renderTube(tube: TubeVisual, visualType: AtlasPage['visualType']) {
         {isSlant ? (
           <>
             <path d="M36 138 C51 132, 67 126, 84 112 L84 286 C84 303, 72 316, 60 316 C47 316, 36 304, 36 286 Z" fill={`url(#agar-${tube.id})`} />
+            {/* Growth is one uneven streak lying along the slant surface. */}
             {(growth === 'heavy' || growth === 'light') && (
-              <g className={`slant-growth ${growth}`}>
-                <path d="M43 137 C55 133, 68 126, 81 117" />
-                <path d="M44 151 C57 146, 67 140, 80 132" />
-                <path d="M45 166 C58 160, 68 153, 80 145" />
-              </g>
+              <path
+                className="slant-growth"
+                d={growth === 'heavy'
+                  ? 'M40.3 135.6 C41.2 134.8, 44.2 132.9, 46.4 131.9 C48.5 130.9, 51 130.6, 53.2 129.6 C55.4 128.5, 57.2 126.6, 59.5 125.4 C61.7 124.3, 64.4 123.8, 66.7 122.5 C69 121.2, 70.8 119.1, 73.2 117.6 C75.6 116, 79.4 113.8, 80.9 113.3 C82.4 112.9, 82.5 113.5, 82.1 114.8 C81.7 116.2, 80.1 119.9, 78.5 121.4 C76.9 123, 74.4 123.2, 72.6 124.4 C70.9 125.6, 69.8 127.9, 68 128.9 C66.2 129.9, 63.7 129.4, 61.9 130.2 C60.1 131.1, 59.1 133.3, 57.3 134 C55.6 134.8, 53.1 133.9, 51.4 134.5 C49.6 135.1, 48.5 137.1, 46.8 137.5 C45 137.9, 41.9 137.3, 40.8 136.9 C39.7 136.6, 39.4 136.5, 40.3 135.6 Z'
+                  : 'M44.1 134.4 C45.3 133.7, 49 131.8, 51.6 130.6 C54.2 129.4, 57.1 128.6, 59.7 127.2 C62.4 125.8, 64.9 123.9, 67.6 122.3 C70.3 120.7, 74.7 118.2, 76.2 117.5 C77.7 116.7, 77.3 117.1, 76.6 118 C75.8 118.9, 73.5 121.6, 71.7 122.8 C69.9 124.1, 67.8 124.7, 66 125.8 C64.2 126.9, 62.7 128.6, 60.9 129.5 C59.1 130.4, 56.9 130.4, 55.1 131.1 C53.2 131.9, 51.8 133.5, 50.1 134.1 C48.3 134.8, 45.3 134.9, 44.3 135 C43.3 135, 42.9 135.2, 44.1 134.4 Z'}
+              />
             )}
           </>
         ) : (
@@ -5545,7 +5547,8 @@ function renderTube(tube: TubeVisual, visualType: AtlasPage['visualType']) {
             <rect x="41" y="214" width="38" height="92" rx="16" fill={tube.colors.base} opacity="0.72" />
           </>
         )}
-        <path d="M44 129 C57 125, 70 118, 83 109" fill="none" stroke="#ffffff" strokeWidth="4" opacity="0.45" />
+        {/* On a slant this shine reads as growth, so only the other tubes get it. */}
+        {!isSlant && <path d="M44 129 C57 125, 70 118, 83 109" fill="none" stroke="#ffffff" strokeWidth="4" opacity="0.45" />}
         <rect x="31" y="22" width="58" height="300" rx="18" fill={`url(#glass-${tube.id})`} />
         <path d="M42 43 L42 302" stroke="#ffffff" strokeWidth="3" opacity="0.36" />
         <path d="M78 44 L78 303" stroke="#1f2937" strokeWidth="2" opacity="0.08" />
