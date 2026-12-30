@@ -104,21 +104,21 @@ export const atlasPages: AtlasPage[] = [
         id: 'A',
         label: 'K/K',
         name: 'Alkaline slant / alkaline butt',
-        colors: { slant: '#b735a0', butt: '#c01893', base: '#d63aaa' },
+        colors: { slant: '#7b4fa3', butt: '#6b3a98', base: '#7d4cab' },
         note: 'Lysine decarboxylase positive. The butt turns acid first, then goes back to purple.'
       },
       {
         id: 'B',
         label: 'K/K + H2S',
         name: 'Alkaline slant / blackened butt',
-        colors: { slant: '#b53d9b', butt: '#151313', base: '#080808' },
+        colors: { slant: '#7b4fa3', butt: '#151313', base: '#080808' },
         note: 'Hydrogen sulfide blackening can mask the butt reaction.'
       },
       {
         id: 'C',
         label: 'K/A',
         name: 'Alkaline slant / acid butt',
-        colors: { slant: '#c14692', butt: '#f4a51f', base: '#f2a01b' },
+        colors: { slant: '#7b4fa3', butt: '#f4a51f', base: '#f2a01b' },
         note: 'Glucose fermented, lysine decarboxylase negative.'
       },
       {
@@ -132,7 +132,7 @@ export const atlasPages: AtlasPage[] = [
         id: 'E',
         label: 'Control',
         name: 'Uninoculated medium',
-        colors: { slant: '#d769bb', butt: '#c01593', base: '#c11691' },
+        colors: { slant: '#a98bc4', butt: '#9470b8', base: '#a07fc2' },
         note: 'Use the baseline color to judge true reaction shifts.'
       }
     ],
@@ -596,28 +596,28 @@ export const atlasPages: AtlasPage[] = [
         id: 'A',
         label: 'Peritrichous',
         name: 'Flagella around the cell',
-        colors: { slant: '#55348a', butt: '#a78bfa', base: '#d8c9ff' },
+        colors: { slant: '#55348a', butt: '#7a5cc0', base: '#d8c9ff' },
         note: 'Multiple flagella arise around the bacterial cell perimeter.'
       },
       {
         id: 'B',
         label: 'Polar',
         name: 'Single flagellum at one pole',
-        colors: { slant: '#255c99', butt: '#93c5fd', base: '#dbeafe' },
+        colors: { slant: '#55348a', butt: '#7a5cc0', base: '#d8c9ff' },
         note: 'One visible flagellum extends from one end of the cell.'
       },
       {
         id: 'C',
         label: 'Lophotrichous',
         name: 'Tuft at one pole',
-        colors: { slant: '#0f766e', butt: '#5eead4', base: '#ccfbf1' },
+        colors: { slant: '#55348a', butt: '#7a5cc0', base: '#d8c9ff' },
         note: 'Several flagella emerge together from the same pole.'
       },
       {
         id: 'D',
         label: 'Not seen',
         name: 'No convincing attached flagella',
-        colors: { slant: '#6b7280', butt: '#cbd5e1', base: '#f1f5f9' },
+        colors: { slant: '#55348a', butt: '#7a5cc0', base: '#d8c9ff' },
         note: 'Background stain or debris is not enough; look for an attached, hairlike structure.'
       }
     ],
@@ -720,7 +720,7 @@ export const atlasPages: AtlasPage[] = [
         id: 'A',
         label: 'Positive',
         name: 'Good growth at 42 C',
-        colors: { slant: '#d7b65f', butt: '#e8d27d', base: '#c8973f' },
+        colors: { slant: '#d8d0a6', butt: '#eee7c4', base: '#c8bd8a' },
         note: 'Visible growth on the 42 C slant supports temperature tolerance.',
         growth: 'heavy'
       },
@@ -6951,22 +6951,36 @@ export const atlasPages: AtlasPage[] = [
     summary: 'Bench-card comparison of the four major Plasmodium species on Giemsa-stained thin blood smear: RBC enlargement, Schüffner dots, trophozoite morphology, schizont characteristics, and gametocyte shape.',
     boardTitle: 'Plasmodium species: RBC size and trophozoite morphology',
     boardNote: 'P. vivax: enlarged RBC + Schüffner dots + ameboid trophozoite. P. ovale: oval/fimbriated RBC + Schüffner dots + compact trophozoite. P. malariae: normal RBC + band-form trophozoite + rosette schizont. P. falciparum (reference): normal RBC + no Schüffner dots + delicate ring forms + banana gametocyte.',
-    ariaLabel: 'Illustrated comparison of Plasmodium vivax enlarged RBC with Schüffner dots versus Plasmodium malariae band-form trophozoite in normal RBC',
+    ariaLabel: 'Illustrated comparison of four Plasmodium species: vivax in an enlarged RBC with Schüffner dots, malariae band form in a normal RBC, ovale in an oval fimbriated RBC with Schüffner dots, and falciparum rings with a banana gametocyte',
     visualType: 'microscope-plasmodium-panel',
     tubes: [
       {
         id: 'A',
         label: 'P. vivax',
         name: 'Enlarged RBC, Schüffner dots, ameboid trophozoite',
-        colors: { slant: '#f5ede0', butt: '#e08050', base: '#7a2808' },
-        note: 'RBC enlarged (up to 1.5-2x normal). Schüffner dots (stippling of RBC cytoplasm) - present in vivax and ovale, absent in falciparum and malariae. Trophozoite ameboid/irregular in shape. Schizont: 12-24 merozoites arranged in irregular cluster. Gametocyte: oval/round, fills enlarged RBC. Quartan/tertian fever (48h cycle). Associated with hypnozoite relapse from liver.'
+        colors: { slant: '#f5ede0', butt: '#e08050', base: '#4c2a60' },
+        note: 'RBC enlarged (up to 1.5-2x normal). Schüffner dots (stippling of RBC cytoplasm) - present in vivax and ovale, absent in falciparum and malariae. Trophozoite ameboid/irregular in shape. Schizont: 12-24 merozoites arranged in irregular cluster. Gametocyte: oval/round, fills enlarged RBC. Tertian fever (48h cycle). Associated with hypnozoite relapse from liver.'
       },
       {
         id: 'B',
         label: 'P. malariae',
         name: 'Normal RBC, band-form trophozoite, rosette schizont',
-        colors: { slant: '#ece8d8', butt: '#8878b0', base: '#3a2860' },
+        colors: { slant: '#f5ede0', butt: '#e08050', base: '#4c2a60' },
         note: 'RBC normal size or slightly smaller. No Schüffner dots. Band-form trophozoite: stretches across full width of RBC - pathognomonic for malariae. Rosette schizont: 6-12 merozoites arranged in a daisy-wheel around central pigment mass. Quartan fever (72h cycle). Low parasitemia. P. knowlesi mimics malariae on smear but causes rapidly severe disease - PCR required in Southeast Asia travelers.'
+      },
+      {
+        id: 'C',
+        label: 'P. ovale',
+        name: 'Oval, fimbriated RBC, Schüffner dots, compact trophozoite',
+        colors: { slant: '#f5ede0', butt: '#e08050', base: '#4c2a60' },
+        note: 'Oval RBC with a fimbriated (jagged) edge at one end, which separates ovale from vivax. Schüffner dots present. Trophozoite stays compact. Less common globally. Causes relapse through hypnozoites, like vivax.'
+      },
+      {
+        id: 'D',
+        label: 'P. falciparum (reference)',
+        name: 'Normal RBC, no Schüffner dots, delicate rings, banana gametocyte',
+        colors: { slant: '#f5ede0', butt: '#e08050', base: '#4c2a60' },
+        note: 'RBC normal size, no Schüffner dots. Multiple delicate rings and a banana-shaped (crescent) gametocyte. Schizonts are not usually seen on peripheral smear.'
       }
     ],
     photoReferences: [
