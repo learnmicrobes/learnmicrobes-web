@@ -968,21 +968,12 @@
 }
 
 
-/* Growth is off-white. The thin shadow keeps it visible on pale agar. */
+/* Growth is off-white. The thin edge keeps it visible on pale agar and glass. */
 .slant-growth {
-  filter: drop-shadow(0 1px 0.6px rgba(31, 27, 26, 0.5));
-}
-
-.slant-growth path {
-  fill: none;
-  stroke: rgba(255, 253, 244, 0.82);
-  stroke-linecap: round;
-  stroke-width: 5;
-}
-
-.slant-growth.light path {
-  stroke-width: 3;
-  opacity: 0.46;
+  fill: #f2e8cb;
+  stroke: rgba(74, 58, 30, 0.45);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
 }
 
 .visual-grid {
