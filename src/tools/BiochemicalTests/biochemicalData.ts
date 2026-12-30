@@ -64,7 +64,7 @@ export const biochemicalTestsData: BiochemicalTest[] = [
     "procedure": "1. Streak BAP for confluent growth.\n2. Place bacitracin disk in the center.\n3. Incubate overnight at 35°C in CO2.",
     "qcPositive": "Streptococcus pyogenes (Group A) - Susceptible",
     "qcNegative": "Streptococcus agalactiae (Group B) - Resistant",
-    "expectedResults": "Positive (Susceptible): Any zone of inhibition, typically >10 mm.\nNegative (Resistant): Growth up to the edge of the disk."
+    "expectedResults": "Positive (Susceptible): Any zone of inhibition around the disk, in a beta-hemolytic strep.\nNegative (Resistant): Growth up to the edge of the disk."
   },
   {
     "id": "bile-esculin",
@@ -767,7 +767,7 @@ export const biochemicalTestsData: BiochemicalTest[] = [
     "reagents": "Brain Heart Infusion broth with 6.5% NaCl and bromcresol purple.",
     "procedure": "1. Inoculate broth.\n2. Incubate up to 72 hours.",
     "qcPositive": "Enterococcus faecalis",
-    "qcNegative": "Streptococcus bovis",
+    "qcNegative": "Streptococcus gallolyticus (formerly S. bovis)",
     "expectedResults": "Positive: Visible turbidity with or without purple-to-yellow shift."
   },
   {

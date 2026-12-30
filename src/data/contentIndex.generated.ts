@@ -996,7 +996,7 @@ export const visualIndex: ContentIndexEntry[] = [
   {
     "slug": "dientamoeba-fragilis-trophozoite",
     "title": "Dientamoeba fragilis: Binucleate Trophozoite",
-    "summary": "Bench-card visuals for recognizing Dientamoeba fragilis trophozoite: binucleate (80% of organisms), fragmented chromatin within nucleus, no cyst stage, delicate cytoplasm, and association with Enterobius co-infection."
+    "summary": "Bench-card visuals for recognizing Dientamoeba fragilis trophozoite: binucleate (80% of organisms), fragmented chromatin within nucleus, cysts rarely reported, delicate cytoplasm, and association with Enterobius co-infection."
   },
   {
     "slug": "clonorchis-opisthorchis-egg",

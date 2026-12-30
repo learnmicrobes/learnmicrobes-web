@@ -455,7 +455,7 @@ const bacteriaProfiles: BacteriaProfiles = {
         Gelatin: "-",
         DNAse: "-"
     },
-    "Enterobacter aerogenes": {
+    "Klebsiella aerogenes (formerly Enterobacter aerogenes)": {
         indole: "-",
         methylRed: "-",
         vogesProskauer: "+",
@@ -863,7 +863,7 @@ const categoryHints: Record<string, string> = {
  
  // Enterobacter
  "Enterobacter cloacae": "Nosocomial pathogen. Motile, often multidrug resistant.",
- "Enterobacter aerogenes": "Now called Klebsiella aerogenes. VP positive, lysine decarboxylase positive.",
+ "Klebsiella aerogenes (formerly Enterobacter aerogenes)": "VP positive, lysine decarboxylase positive.",
  
  // Cronobacter
  "Cronobacter sakazakii": "Formerly Enterobacter sakazakii. Neonatal meningitis risk in powdered formula.",
@@ -925,7 +925,7 @@ const clinicalNotes: Record<string, string> = {
 
 // Enterobacter
 "Enterobacter cloacae": "ICU-acquired infections. Intrinsically resistant to ampicillin; frequent MDR strains.",
-"Enterobacter aerogenes": "Now reclassified as Klebsiella aerogenes. Common in ventilator-associated pneumonia.",
+"Klebsiella aerogenes (formerly Enterobacter aerogenes)": "Common in ventilator-associated pneumonia.",
 
 // Cronobacter
 "Cronobacter sakazakii": "Neonatal meningitis from contaminated powdered infant formula. Formerly Enterobacter sakazakii.",
@@ -1049,7 +1049,7 @@ const getBacteriaHint = (bacteria: string, hintLevel: number = 1): string => {
 
       // Enterobacter
       "Enterobacter cloacae": "ICU-acquired infections. Intrinsically resistant to ampicillin; frequent MDR strains.",
-      "Enterobacter aerogenes": "Now reclassified as Klebsiella aerogenes. Common in ventilator-associated pneumonia.",
+      "Klebsiella aerogenes (formerly Enterobacter aerogenes)": "Common in ventilator-associated pneumonia.",
 
       // Cronobacter
       "Cronobacter sakazakii": "Neonatal meningitis from contaminated powdered infant formula. Formerly Enterobacter sakazakii.",
