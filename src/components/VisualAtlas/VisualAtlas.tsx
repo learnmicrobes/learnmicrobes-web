@@ -2698,14 +2698,15 @@ function renderAscaris(tube: TubeVisual) {
           </g>
         ) : (
           <g filter={`url(#asc-shadow-${tube.id})`}>
-            {/* Decorticate / infertile - elongated oval, no outer coat */}
-            <ellipse cx="100" cy="100" rx="42" ry="62" fill={shell} fillOpacity="0.18" stroke={shell} strokeWidth="2.5" />
-            {/* Disorganized granular content */}
-            <ellipse cx="84" cy="76" rx="14" ry="11" fill={detail} fillOpacity="0.26" stroke={detail} strokeWidth="1" />
-            <ellipse cx="116" cy="88" rx="12" ry="9" fill={detail} fillOpacity="0.26" stroke={detail} strokeWidth="1" />
-            <ellipse cx="88" cy="108" rx="15" ry="10" fill={detail} fillOpacity="0.24" stroke={detail} strokeWidth="1" />
-            <ellipse cx="115" cy="120" rx="12" ry="11" fill={detail} fillOpacity="0.26" stroke={detail} strokeWidth="1" />
-            <ellipse cx="97" cy="140" rx="11" ry="8" fill={detail} fillOpacity="0.22" stroke={detail} strokeWidth="1" />
+            {/* Decorticate: smooth thick shell, single cell */}
+            <ellipse cx="57" cy="100" rx="31" ry="39" fill={bg} fillOpacity="0.85" stroke={shell} strokeWidth="5" />
+            <ellipse cx="57" cy="101" rx="22" ry="29" fill={shell} fillOpacity="0.28" stroke={detail} strokeWidth="1.2" />
+            <ellipse cx="57" cy="102" rx="14" ry="20" fill={detail} fillOpacity="0.26" />
+            {/* Infertile: longer, thin uneven shell, packed with granules */}
+            <path d="M 142 42 C 160 41, 172 62, 171 88 C 173 112, 168 144, 146 158 C 126 160, 113 138, 114 110 C 110 84, 118 46, 142 42 Z" fill={shell} fillOpacity="0.2" stroke={shell} strokeWidth="1.8" />
+            {[[138,54,4],[149,58,5],[130,66,5],[142,69,6],[156,72,5],[125,80,5],[136,84,6],[149,86,5],[161,88,5],[124,96,5],[137,99,5],[149,101,6],[162,104,5],[125,112,6],[138,114,5],[151,117,5],[161,120,4],[129,127,5],[141,130,6],[154,133,5],[136,143,4],[147,147,5]].map(([cx, cy, r]) => (
+              <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} fill={detail} fillOpacity="0.26" stroke={detail} strokeWidth="0.8" />
+            ))}
           </g>
         )}
       </svg>
@@ -2847,8 +2848,8 @@ function renderTaeniaEgg(tube: TubeVisual) {
               </g>
             ))}
             {/* Labels */}
-            <text x="56" y="24" textAnchor="middle" fill={detail} fontSize="7" fontFamily="sans-serif" fontWeight="bold">T. saginata {'>'}13</text>
-            <text x="144" y="24" textAnchor="middle" fill={detail} fontSize="7" fontFamily="sans-serif" fontWeight="bold">T. solium 8-13</text>
+            <text x="56" y="24" textAnchor="middle" fill={detail} fontSize="9.5" fontFamily="sans-serif" fontWeight="bold">T. saginata {'>'}13</text>
+            <text x="144" y="24" textAnchor="middle" fill={detail} fontSize="9.5" fontFamily="sans-serif" fontWeight="bold">T. solium 7-13</text>
           </g>
         )}
       </svg>

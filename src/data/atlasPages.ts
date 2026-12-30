@@ -297,7 +297,7 @@ export const atlasPages: AtlasPage[] = [
         label: 'Susceptible (Positive)',
         name: 'Streptococcus pyogenes',
         colors: { slant: '#9e1b24', butt: '#ebd78d', base: '#9e1b24' },
-        note: 'Clear zone of inhibition >10 mm around disk A; presumptive identification for Group A Strep.'
+        note: 'Any clear zone around the A disk counts as susceptible in a beta-hemolytic strep; presumptive identification for Group A Strep.'
       },
       {
         id: 'B',
@@ -323,8 +323,9 @@ export const atlasPages: AtlasPage[] = [
     ],
     interpretationTitle: 'Bacitracin study readout',
     interpretationRows: [
-      ['Susceptible (Positive)', 'Any zone of inhibition (>10 mm)', 'Presumptive Streptococcus pyogenes (Group A streptococci) or Micrococcus luteus.'],
-      ['Resistant (Negative)', 'No zone of inhibition (growth up to disk)', 'Presumptive Streptococcus agalactiae (Group B streptococci) or Staphylococcus aureus.'],
+      ['Susceptible (Positive)', 'Any zone of inhibition around the disk', 'Presumptive Streptococcus pyogenes (Group A streptococci) when the isolate is a beta-hemolytic strep.'],
+      ['Resistant (Negative)', 'No zone of inhibition (growth up to disk)', 'Presumptively not Group A; Streptococcus agalactiae (Group B streptococci) is the usual control.'],
+      ['Micrococcus vs. Staphylococcus (separate use)', 'Zone of more than 10 mm', 'Micrococcus is susceptible; Staphylococcus shows 10 mm or less. This cutoff is for catalase-positive cocci, not for Group A strep.'],
       ['Beta-Hemolytic Context', 'Must pair with morphology and catalase', 'Catalase-negative, Gram-positive cocci in chains; confirms it is streptococci first.']
     ],
     takeaways: [
@@ -381,7 +382,7 @@ export const atlasPages: AtlasPage[] = [
     ],
     interpretationTitle: 'Bile Esculin study readout',
     interpretationRows: [
-      ['Positive', 'Growth with blackening (>50% of tube)', 'Presumptive Enterococcus species or Streptococcus bovis group.'],
+      ['Positive', 'Growth with blackening (>50% of tube)', 'Presumptive Enterococcus species or Streptococcus gallolyticus (formerly S. bovis) group.'],
       ['Negative', 'No growth or growth with no color change', 'Bile-sensitive or esculin-negative streptococci (e.g. S. pyogenes).'],
       ['Quality Control', 'Use E. faecalis and S. pyogenes', 'Confirms both the selectivity and differential reactivity of the agar slant.']
     ],
@@ -390,7 +391,7 @@ export const atlasPages: AtlasPage[] = [
       'Requires both survival in 4% bile salts and active esculin hydrolysis.',
       'Always correlate with Gram stain morphology (GPC in pairs/chains) and catalase status (negative).'
     ],
-    remember: 'PYR is also positive for Enterococcus, separating it from the S. bovis group (PYR negative).',
+    remember: 'PYR is also positive for Enterococcus, separating it from the S. gallolyticus (formerly S. bovis) group (PYR negative).',
     biochemicalTestId: 'bile-esculin',
     relatedLearnSlug: 'streptococcus-enterococcus'
   },
@@ -1239,7 +1240,7 @@ export const atlasPages: AtlasPage[] = [
       {
         id: 'A',
         label: 'Positive',
-        name: 'Enterobacter aerogenes',
+        name: 'Klebsiella aerogenes (formerly Enterobacter aerogenes)',
         colors: { slant: '#1d4ed8', butt: '#1e40af', base: '#172554' },
         note: 'Growth with a deep royal blue color shift throughout the medium.',
         growth: 'heavy'
@@ -1468,7 +1469,7 @@ export const atlasPages: AtlasPage[] = [
     interpretationTitle: 'Coagulase study readout',
     interpretationRows: [
       ['Wide colorless zone', 'DNase Positive', 'Confirms Staphylococcus aureus (separates from CNS) or Serratia marcescens (separates from Enterobacter).'],
-      ['No colorless zone (agar stays teal)', 'DNase Negative', 'Confirms coagulase-negative staphylococcus (e.g. S. epidermidis) or Enterobacter aerogenes (non-degrading).'],
+      ['No colorless zone (agar stays teal)', 'DNase Negative', 'Confirms coagulase-negative staphylococcus (e.g. S. epidermidis) or Klebsiella aerogenes, formerly Enterobacter aerogenes (non-degrading).'],
       ['Moraxella vs Neisseria', 'Moraxella catarrhalis (+)', 'Moraxella catarrhalis is DNase positive, while pathogenic Neisseria species are DNase negative.']
     ],
     takeaways: [
@@ -2340,7 +2341,7 @@ export const atlasPages: AtlasPage[] = [
       {
         id: 'B',
         label: 'Negative',
-        name: 'Streptococcus bovis',
+        name: 'Streptococcus gallolyticus (formerly S. bovis)',
         colors: { slant: '#d946ef', butt: '#701a75', base: '#4a044e' },
         note: 'No growth (completely clear broth) and no color change (stays deep purple/magenta). The high salt concentration completely inhibited growth.'
       }
@@ -2356,12 +2357,12 @@ export const atlasPages: AtlasPage[] = [
     trapBullets: [
       'Always hold the tube up to a light source to check for subtle turbidity.',
       'A light inoculum is recommended to avoid confusing inoculation density with true growth.',
-      'This test differentiates Enterococcus (+) from Group D Streptococci like S. bovis (-).'
+      'This test differentiates Enterococcus (+) from Group D Streptococci like S. gallolyticus, formerly S. bovis (-).'
     ],
     interpretationTitle: 'Salt Tolerance Interpretive Matrix',
     interpretationRows: [
       ['Turbid broth (with or without yellow)', 'Positive', 'Salt tolerant. Differentiates Enterococci (positive) from Group D Streptococci.'],
-      ['Clear broth (no turbidity, stays purple)', 'Negative', 'Salt sensitive. Typical for Streptococcus bovis, Streptococcus pneumoniae.']
+      ['Clear broth (no turbidity, stays purple)', 'Negative', 'Salt sensitive. Typical for Streptococcus gallolyticus (formerly S. bovis), Streptococcus pneumoniae.']
     ],
     takeaways: [
       'The 6.5% NaCl broth is both selective (inhibiting most Gram-positive cocci) and differential (detecting glucose fermenters).',
@@ -2478,16 +2479,17 @@ export const atlasPages: AtlasPage[] = [
       ['Bubbles / Cracks / Agar push-up', 'Gaseous end-products (CO2 or H2) produced during fermentation', 'Gas Positive']
     ],
     trapTitle: 'Read TSI at 18 to 24 Hours Only',
-    trapBody: 'TSI tubes must be read strictly between 18 and 24 hours of incubation. Reading too early (<12 hours) can show false A/A as glucose fermentation hasn\'t reverted yet. Reading too late (>24 hours) can show false K/A because lactose/sucrose are depleted and the slant reverts back to red, masking full fermenters.',
+    trapBody: 'TSI tubes must be read strictly between 18 and 24 hours of incubation. Reading before 18 hours can show false A/A as glucose fermentation hasn\'t reverted yet. Reading after 24 hours can show false K/A because lactose/sucrose are depleted and the slant reverts back to red, masking full fermenters.',
     trapBullets: [
-      'Read strictly at 18-24 hours; do not read late.',
+      'Read strictly at 18-24 hours, not before and not after.',
       'A black butt indicates an acidic butt underneath; H2S requires acid conditions to form, confirming glucose fermentation.',
       'TSI contains 10 times more lactose/sucrose than glucose.'
     ],
     interpretationTitle: 'TSI Interpretive Matrix',
     interpretationRows: [
       ['Yellow/Yellow (A/A) + Gas', 'Glucose, lactose/sucrose fermented', 'Typical for Escherichia coli, Klebsiella pneumoniae.'],
-      ['Red/Black (K/A H2S+) + Gas', 'Glucose fermented, lactose/sucrose negative, H2S and Gas', 'Typical for Salmonella typhimurium, Proteus vulgaris.'],
+      ['Red/Black (K/A H2S+) + Gas', 'Glucose fermented, lactose/sucrose negative, H2S and Gas', 'Typical for Salmonella typhimurium, Proteus mirabilis.'],
+      ['Yellow/Black (A/A H2S+)', 'Glucose plus lactose and/or sucrose fermented, with H2S', 'Typical for Proteus vulgaris, which ferments sucrose; its H2S and slant can vary.'],
       ['Red/Red (K/K)', 'No sugars fermented; non-utilizer', 'Typical for Pseudomonas aeruginosa, Acinetobacter.'],
       ['Red/Yellow (K/A)', 'Glucose fermented only', 'Typical for Shigella flexneri.']
     ],
@@ -2496,7 +2498,7 @@ export const atlasPages: AtlasPage[] = [
       'It contains glucose (0.1%), lactose (1%), sucrose (1%), ferrous ammonium sulfate (H2S indicator), and phenol red (pH indicator).',
       'The slant is aerobic, while the deep butt is anaerobic.'
     ],
-    remember: 'A = Acid (Yellow). K = Alkaline (Red). A/A = all sugars fermented. K/A = glucose only. Black = H2S. Cracks = Gas.',
+    remember: 'A = Acid (Yellow). K = Alkaline (Red). A/A = glucose plus lactose and/or sucrose. K/A = glucose only. Black = H2S. Cracks = Gas.',
     biochemicalTestId: 'tsi',
     relatedLearnSlug: 'enterobacterales'
   },
@@ -6064,7 +6066,7 @@ export const atlasPages: AtlasPage[] = [
       'The fertile egg is oval and 45 to 70 microns with a thick bumpy coat. Decorticate eggs have lost that coat; infertile eggs are longer with granular content.',
     boardTitle: 'Ascaris lumbricoides egg: fertile mammillated vs. decorticate/infertile',
     boardNote: 'Fertile egg: oval 45-70 um, thick bile-stained mammillated outer coat (bumpy), thick inner shell, unsegmented single cell. Decorticate: same fertile egg without mammillated coat - smooth surface, common after zinc sulfate flotation. Infertile: elongated 80-90 um, irregular outline, disorganized granular content - hardest form to identify.',
-    ariaLabel: 'Illustrated Ascaris lumbricoides fertile egg showing bile-stained mammillated bumpy outer coat and inner shell, beside a decorticate or infertile egg without outer coat',
+    ariaLabel: 'Illustrated Ascaris lumbricoides fertile egg showing bile-stained mammillated bumpy outer coat and inner shell, beside a smooth decorticate egg and a longer, granular infertile egg',
     visualType: 'microscope-ascaris',
     tubes: [
       {
@@ -6076,10 +6078,10 @@ export const atlasPages: AtlasPage[] = [
       },
       {
         id: 'B',
-        label: 'Decorticate / infertile',
-        name: 'Smooth surface or irregular elongated content',
+        label: 'Decorticate (left), infertile (right)',
+        name: 'Lost its coat vs. longer, granular',
         colors: { slant: '#ece4c0', butt: '#9a7028', base: '#50280a' },
-        note: 'Decorticate: fertile egg that has lost its mammillated coat - oval, thick inner shell, smooth surface. Common after zinc sulfate flotation or mechanical processing. Infertile: more elongated (80-90 um), irregular outline, disorganized granular content - the most difficult Ascaris egg to recognize. Finding classic mammillated eggs in the same specimen is the best confirmation for decorticate and infertile forms.'
+        note: 'Decorticate: fertile egg that has lost its mammillated coat - oval, thick inner shell, smooth surface. Common after zinc sulfate flotation or mechanical processing. Infertile: more elongated (80-90 um), thinner shell, coat thin or missing, irregular outline, disorganized granular content - the most difficult Ascaris egg to recognize. Finding classic mammillated eggs in the same specimen is the best confirmation for decorticate and infertile forms.'
       }
     ],
     photoReferences: [
@@ -6108,31 +6110,31 @@ export const atlasPages: AtlasPage[] = [
       ['Oval, thick inner shell, smooth outer surface', 'Decorticate Ascaris egg', 'Coat lost during concentration; look for classic mammillated eggs in same prep for confirmation'],
       ['Elongated, irregular outline, disorganized granular content', 'Possible infertile Ascaris egg', 'Hardest form to ID alone; correlate with clinical context and presence of fertile eggs in specimen'],
       ['Single unsegmented (non-segmented) cell', 'Ascaris fertile egg feature', 'No morula or larva - unlike hookworm (morula inside) or Enterobius (larva inside)'],
-      ['No outer coat, thick inner shell, oval outline', 'Decorticate vs. other helminth eggs', 'Decorticate Ascaris egg can resemble hookworm or other thin-shelled eggs - size (larger, 45-70 um) helps distinguish']
+      ['No outer coat, thick inner shell, oval outline', 'Decorticate vs. other helminth eggs', 'Decorticate Ascaris egg can resemble hookworm or other thin-shelled eggs - the thick shell and single cell separate it from hookworm, which is thin-shelled with a few cells inside']
     ],
     trapTitle: 'Decorticate and infertile Ascaris eggs are commonly misidentified',
     trapBody: 'Decorticate eggs (lacking the mammillated coat) are common after zinc sulfate flotation and can resemble other thick-shelled eggs. Infertile eggs are elongated with disorganized content and may not be recognized as Ascaris without context. Finding classic mammillated fertile eggs in the same specimen is the best confirmation strategy.',
     trapBullets: [
       'Ascaris is the most prevalent intestinal helminth worldwide - endemic in areas with poor sanitation and soil contamination.',
       'High daily egg output (up to 200,000 eggs/day per female) means most infections are detected without concentration.',
-      'A. lumbricoides eggs are the largest of the common intestinal helminth eggs - use this to anchor the ID when the outer coat is absent.'
+      'When the outer coat is absent, use the thick shell and the single unsegmented cell to anchor the ID. Size alone is not enough: hookworm eggs overlap at 57-76 um.'
     ],
     interpretationTitle: 'Ascaris lumbricoides egg identification guide',
     interpretationRows: [
       ['Oval, thick mammillated outer coat, bile-stained, 45-70 um', 'Ascaris lumbricoides fertile egg - positive', 'Report and treat; anthelmintic therapy indicated; screen household contacts in endemic settings'],
       ['Oval, smooth outer surface, thick inner shell', 'Decorticate Ascaris egg - consistent with positive', 'Confirm by finding mammillated eggs in same prep; report as A. lumbricoides consistent with; clinical correlation required'],
-      ['Elongated, irregular, disorganized granular content', 'Possible infertile Ascaris egg', 'Do not report on single infertile egg alone; correlate with clinical context and presence of fertile eggs; confirm per lab SOP']
+      ['Elongated, irregular, disorganized granular content', 'Possible infertile Ascaris egg', 'Still a positive once confirmed. Look for fertile eggs and get a second read before reporting; confirm per lab SOP']
     ],
     takeaways: [
       'Mammillated (bumpy) bile-stained outer coat on an oval egg = Ascaris lumbricoides fertile egg - pathognomonic.',
       'Decorticate eggs (smooth, no outer coat) are common after concentration methods - look for classic eggs in the same prep.',
       'Infertile eggs are elongated and irregular - difficult to ID alone; clinical context and co-detection of fertile eggs is required.'
     ],
-    remember: 'Bumpy bile-stained oval = Ascaris. Decorticate (smooth oval, thick shell) = common after flotation. Infertile = elongated and irregular. Largest common intestinal helminth egg.',
+    remember: 'Bumpy bile-stained oval = Ascaris. Decorticate (smooth oval, thick shell) = common after flotation. Infertile = elongated and irregular.',
     divr: {
       detect: 'Fresh or fixed stool - saline or iodine wet prep; formalin-ethyl acetate sedimentation; zinc sulfate flotation (may decorticate eggs)',
       identify: ['Fertile: oval 45-70 um, thick bile-stained mammillated (bumpy) outer coat, single unsegmented cell inside', 'Decorticate: oval, smooth surface, thick inner shell - coat lost during concentration', 'Infertile: elongated 80-90 um, irregular outline, disorganized granular content'],
-      verify: 'Mammillated coat on fertile egg is pathognomonic; confirm decorticate/infertile by finding classic fertile eggs in same specimen; size (45-70 um, largest common helminth egg) supports ID when coat is absent',
+      verify: 'Mammillated coat on fertile egg is pathognomonic; confirm decorticate/infertile by finding classic fertile eggs in same specimen; thick shell and single unsegmented cell support ID when coat is absent',
       report: 'Report as Ascaris lumbricoides eggs detected; note egg type if relevant; clinical correlation required; confirm per lab SOP'
     }
   },
@@ -6261,8 +6263,8 @@ export const atlasPages: AtlasPage[] = [
       },
       {
         src: '/visual-atlas/photos/parasitology/trichinella-larvae-pepsin-digest-cdc-dpdx.jpg',
-        alt: 'Trichinella larvae released from pressed bear meat after partial digestion with pepsin.',
-        caption: 'The other bench method: digest the muscle with pepsin and look at what is freed. These came out of bear meat, and the larvae uncoil once released.',
+        alt: 'Two Trichinella larvae coiled inside nurse cells in pressed bear meat that was partially digested with pepsin.',
+        caption: 'Pressed bear meat, partially digested with pepsin. Both larvae are still coiled in their capsules between the muscle fibers. Full digestion is what frees them.',
         stageLabel: 'Muscle squash',
         credit: 'Source: CDC / DPDx',
         license: 'Public domain (U.S. federal government work)',
@@ -6410,7 +6412,7 @@ export const atlasPages: AtlasPage[] = [
     eyebrow: 'Visual Atlas / Parasitology',
     summary: 'Bench-card visuals for Taenia species identification: the round radially-striated embryophore egg (morphologically identical between T. solium and T. saginata) and the gravid proglottid uterine branch count that separates the two clinically critical species.',
     boardTitle: 'Taenia egg (species indeterminate) + proglottid branch count for species ID',
-    boardNote: 'Taenia spp. egg: round, 30-45 um, thick radially striated embryophore, inner oncosphere with 3 hooklet pairs. T. solium vs. T. saginata: identical by egg - distinguish by gravid proglottid. T. saginata: >13 lateral uterine branches per side. T. solium: 8-13 lateral branches. T. solium eggs can cause cysticercosis - species distinction has major clinical consequence.',
+    boardNote: 'Taenia spp. egg: round, 30-45 um, thick radially striated embryophore, inner oncosphere with 3 hooklet pairs. T. solium vs. T. saginata: identical by egg - distinguish by gravid proglottid. T. saginata: >13 lateral uterine branches per side. T. solium: 7-13 lateral branches. T. solium eggs can cause cysticercosis - species distinction has major clinical consequence.',
     ariaLabel: 'Illustrated Taenia spp. egg with thick radially striated embryophore and hooklets, plus gravid proglottid comparison showing many uterine branches for T. saginata versus fewer branches for T. solium',
     visualType: 'microscope-taenia-egg',
     tubes: [
@@ -6424,9 +6426,9 @@ export const atlasPages: AtlasPage[] = [
       {
         id: 'B',
         label: 'Gravid proglottid',
-        name: 'Uterine branches: >13 = T. saginata; 8-13 = T. solium',
+        name: 'Uterine branches: >13 = T. saginata; 7-13 = T. solium',
         colors: { slant: '#e8e0d0', butt: '#706048', base: '#302010' },
-        note: 'Gravid proglottid (excreted segment): inject with India ink through uterine pore to visualize lateral uterine branches. T. saginata: >13 lateral branches per side - dichotomously branching, thin. T. solium: 8-13 branches per side - fewer, thicker. Species distinction is critical: T. solium tapeworm carriers shed eggs that can cause cysticercosis (CNS, eye, muscle) in contacts and in the patient themselves via autoinfection.'
+        note: 'Gravid proglottid (excreted segment): inject with India ink through uterine pore to visualize lateral uterine branches. T. saginata: >13 lateral branches per side - dichotomously branching, thin. T. solium: 7-13 branches per side - fewer, thicker. Species distinction is critical: T. solium tapeworm carriers shed eggs that can cause cysticercosis (CNS, eye, muscle) in contacts and in the patient themselves via autoinfection.'
       }
     ],
     photoReferences: [
@@ -6463,7 +6465,7 @@ export const atlasPages: AtlasPage[] = [
       ['Round, thick radially striated embryophore, 30-45 um', 'Taenia spp. egg - cannot determine species by egg alone', 'Also indistinguishable from Echinococcus granulosus eggs; clinical context is essential'],
       ['Inner oncosphere with 3 hooklet pairs (6 hooklets)', 'Taenia or Echinococcus cestode egg feature', 'Hooklet pairs distinguish cestode eggs from other helminth eggs; clinical context separates Taenia from Echinococcus'],
       ['>13 lateral uterine branches per side', 'T. saginata gravid proglottid', 'India ink injection to fill uterine branches; count from uterine stem to proglottid margin; dichotomous branching pattern'],
-      ['8-13 lateral uterine branches per side', 'T. solium gravid proglottid', 'Fewer, thicker branches; immediately alert clinician - cysticercosis risk and public health implications'],
+      ['7-13 lateral uterine branches per side', 'T. solium gravid proglottid', 'Fewer, thicker branches; immediately alert clinician - cysticercosis risk and public health implications'],
       ['Scolex: 4 suckers + rostellum with hooks', 'T. solium scolex ("armed")', 'T. saginata scolex: 4 suckers, no rostellum ("unarmed"); rostellum with hooks confirms T. solium if scolex recovered']
     ],
     trapTitle: 'T. solium eggs in environment pose cysticercosis risk to contacts and to the patient',
@@ -6477,17 +6479,17 @@ export const atlasPages: AtlasPage[] = [
     interpretationRows: [
       ['Taenia eggs in stool, no proglottid available', 'Taenia spp. - species indeterminate', 'Report as Taenia spp. eggs; alert clinician to T. solium possibility; request proglottid or scolex for species ID'],
       ['Proglottid: >13 lateral uterine branches', 'Taenia saginata', 'Report as T. saginata; praziquantel or niclosamide; lower public health concern than T. solium'],
-      ['Proglottid: 8-13 lateral uterine branches', 'Taenia solium', 'Report as T. solium; urgent clinician notification; praziquantel; follow local public health protocols for cysticercosis risk']
+      ['Proglottid: 7-13 lateral uterine branches', 'Taenia solium', 'Report as T. solium; urgent clinician notification; praziquantel; follow local public health protocols for cysticercosis risk']
     ],
     takeaways: [
       'Taenia spp. egg: round, thick radially striated - species cannot be determined from the egg alone.',
-      'Species determination requires gravid proglottid India ink branch count: >13 = T. saginata; 8-13 = T. solium.',
+      'Species determination requires gravid proglottid India ink branch count: >13 = T. saginata; 7-13 = T. solium.',
       'T. solium identification is a critical alert - immediate clinician communication for cysticercosis risk assessment.'
     ],
-    remember: 'Taenia egg = species indeterminate. Proglottid decides: >13 branches = T. saginata (beef). 8-13 branches = T. solium (pork, cysticercosis risk).',
+    remember: 'Taenia egg = species indeterminate. Proglottid decides: >13 branches = T. saginata (beef). 7-13 branches = T. solium (pork, cysticercosis risk).',
     divr: {
       detect: 'Stool O&P (saline or iodine wet prep; formalin-ethyl acetate concentration); proglottid segments often found grossly in stool or on perianal skin',
-      identify: ['Round egg, 30-45 um, thick radially striated embryophore, 3 hooklet pairs inside - species indeterminate by egg', 'Gravid proglottid India ink branch count: >13 = T. saginata; 8-13 = T. solium', 'Scolex with rostellum + hooks = T. solium ("armed"); no rostellum = T. saginata ("unarmed")'],
+      identify: ['Round egg, 30-45 um, thick radially striated embryophore, 3 hooklet pairs inside - species indeterminate by egg', 'Gravid proglottid India ink branch count: >13 = T. saginata; 7-13 = T. solium', 'Scolex with rostellum + hooks = T. solium ("armed"); no rostellum = T. saginata ("unarmed")'],
       verify: 'India ink proglottid branch count is the standard method; PCR for species-level confirmation; scolex examination if recovered',
       report: 'Report as Taenia spp. eggs (species indeterminate) if only eggs present; report species if proglottid confirms; clinical correlation required'
     }
@@ -6589,7 +6591,7 @@ export const atlasPages: AtlasPage[] = [
     searchDescription:
       'A terminal spine means S. haematobium in urine. A large lateral spine means S. mansoni in stool; a rudimentary one means S. japonicum. None are operculated.',
     boardTitle: 'Schistosoma egg spine: lateral = S. mansoni, terminal = S. haematobium, small/absent = S. japonicum',
-    boardNote: 'S. mansoni: 140-240 x 50-80 um - large, prominent lateral spine. In stool. S. haematobium: 110-170 x 40-70 um - terminal spine. In urine (or stool). S. japonicum: 70-100 x 55-65 um - smallest, nearly round, small rudimentary lateral spine (may be absent). In stool. All eggs are non-operculated, acid-fast negative, and contain a fully developed miracidium when fresh.',
+    boardNote: 'S. mansoni: 114-180 x 45-70 um - large, prominent lateral spine. In stool. S. haematobium: 110-170 x 40-70 um - terminal spine. In urine (or stool). S. japonicum: 70-100 x 55-65 um - smallest, nearly round, small rudimentary lateral spine (may be absent). In stool. All eggs are non-operculated and contain a fully developed miracidium when fresh. In tissue sections, S. mansoni and S. japonicum shells are acid-fast positive; S. haematobium is negative.',
     ariaLabel: 'Illustrated Schistosoma mansoni egg with prominent lateral spine and Schistosoma haematobium egg with terminal spine',
     visualType: 'microscope-schistosoma',
     tubes: [
@@ -6598,7 +6600,7 @@ export const atlasPages: AtlasPage[] = [
         label: 'S. mansoni',
         name: 'Large lateral spine - in stool',
         colors: { slant: '#f0e8d4', butt: '#9a7850', base: '#402810' },
-        note: '140-240 x 50-80 um. Large, elongated. Prominent lateral spine at roughly the middle-to-posterior portion - this is the most recognizable feature. Contains a fully developed miracidium (embryonated). Found in stool - blood flukes in mesenteric venules of the large intestine. Endemic in Africa, Brazil, Caribbean, and Middle East. S. mansoni is also acid-fast positive in some preparations - do not confuse with AFB organisms.'
+        note: '114-180 x 45-70 um. Large, elongated. Prominent lateral spine at roughly the middle-to-posterior portion - this is the most recognizable feature. Contains a fully developed miracidium (embryonated). Found in stool - blood flukes in mesenteric venules of the large intestine. Endemic in Africa, Brazil, Caribbean, and Middle East. The shell stains acid-fast positive in tissue sections, less reliably in stool - do not confuse with AFB organisms.'
       },
       {
         id: 'B',
@@ -6666,7 +6668,7 @@ export const atlasPages: AtlasPage[] = [
     remember: 'Lateral spine = S. mansoni (stool). Terminal spine = S. haematobium (urine). Small, round, tiny spine = S. japonicum (stool). No operculum on any.',
     divr: {
       detect: 'Stool O&P with concentration (S. mansoni, S. japonicum); urine filtration at midday (S. haematobium); rectal or bladder biopsy for low-burden or chronic infection',
-      identify: ['Lateral spine (mid-to-posterior): S. mansoni, 140-240 um', 'Terminal spine: S. haematobium, 110-170 um; in urine primarily', 'Small, nearly round, minimal spine: S. japonicum, 70-100 um; in stool; Far East'],
+      identify: ['Lateral spine (mid-to-posterior): S. mansoni, 114-180 um', 'Terminal spine: S. haematobium, 110-170 um; in urine primarily', 'Small, nearly round, minimal spine: S. japonicum, 70-100 um; in stool; Far East'],
       verify: 'Egg morphology and spine position are usually sufficient; serology (ELISA) for early infection or low-burden; PCR at reference labs for species confirmation',
       report: 'Report as Schistosoma [species] eggs with specimen source; clinical correlation required; confirm per lab SOP'
     }
@@ -6834,14 +6836,14 @@ export const atlasPages: AtlasPage[] = [
     trapBody: 'D. latum eggs resemble operculated trematode eggs but this is a cestode (tapeworm). Treatment is praziquantel or niclosamide - the same drugs that treat other tapeworms. The key clinical association is vitamin B₁₂ deficiency with megaloblastic anemia in heavy infections. Recheck stool 3-6 weeks after treatment.',
     trapBullets: [
       'Endemic regions: Great Lakes (US), Scandinavia, Siberia, Far East - wherever raw freshwater fish (salmon, pike, perch) is consumed.',
-      'Proglottids (segments) are much wider than long (>=3 x 11 mm) - the opposite of Taenia proglottids; the broad proglottid is how D. latum got its name ("latum" = broad).',
+      'Proglottids (segments) are much wider than long (about 2-4 mm long x 10-12 mm wide) - the opposite of Taenia proglottids; the broad proglottid is how D. latum got its name ("latum" = broad).',
       'Plerocercoid larva in freshwater fish is the infective stage - cooking to 60 degrees C (140 degrees F) or freezing at −20 degrees C for 24 hours kills the larva.'
     ],
     interpretationTitle: 'Diphyllobothrium latum identification guide',
     interpretationRows: [
       ['Broadly oval 58-76 um, smooth opercular rim, abopercular knob', 'Diphyllobothrium latum - positive', 'Report; praziquantel; measure vitamin B₁₂; dietary history (raw freshwater fish); avoid raw fish going forward'],
       ['Similar egg without knob or with shoulder', 'Reconsider - see comparator table', 'With shoulder = Paragonimus; much larger = Fasciola; much smaller = Clonorchis; measure and re-examine'],
-      ['Broad proglottid (wider than long) in stool', 'D. latum proglottid', 'Typical proglottid is 2-4 mm wide x 10-15 mm long; much wider than long - distinctive cestode segment morphology']
+      ['Broad proglottid (wider than long) in stool', 'D. latum proglottid', 'Typical proglottid is 2-4 mm long x 10-12 mm wide; much wider than long - distinctive cestode segment morphology']
     ],
     takeaways: [
       'D. latum: broadly oval 58-76 um, smooth opercular rim (no shoulder), small abopercular knob, yellow-brown - the largest common intestinal cestode egg.',
@@ -7271,7 +7273,7 @@ export const atlasPages: AtlasPage[] = [
         label: 'Diagnostic clues by species',
         name: 'Operculum + shell thickness + abopercular knob pattern',
         colors: { slant: '#ece0c0', butt: '#a88040', base: '#503010' },
-        note: 'Clonorchis sinensis/Opisthorchis: ~28-35 um, flask-shaped, prominent shoulder rim at opercular end, tiny knob at abopercular end - smallest common operculated egg. Diphyllobothrium latum: ~58-75 um, oval, smooth rim with no shoulder, prominent abopercular knob. Paragonimus westermani: ~80-100 um, thick shell, golden-brown color, shouldered operculum, abopercular knob. Fasciola hepatica / Fasciolopsis buski: ~130-150 um (largest), thin shell, yellow-brown, no opercular shoulder - both essentially identical; clinical context differentiates (Fasciola: liver/bile ducts; Fasciolopsis: intestinal).'
+        note: 'Clonorchis sinensis/Opisthorchis: ~28-35 um, flask-shaped, prominent shoulder rim at opercular end, tiny knob at abopercular end - smallest common operculated egg. Diphyllobothrium latum: ~58-75 um, oval, smooth rim with no shoulder, prominent abopercular knob. Paragonimus westermani: ~80-100 um, thick shell, golden-brown color, shouldered operculum, thickened abopercular shell (no knob). Fasciola hepatica / Fasciolopsis buski: ~130-150 um (largest), thin shell, yellow-brown, no opercular shoulder - both essentially identical; clinical context differentiates (Fasciola: liver/bile ducts; Fasciolopsis: intestinal).'
       }
     ],
     photoReferences: [
@@ -7316,7 +7318,7 @@ export const atlasPages: AtlasPage[] = [
     readoutRows: [
       ['~28-35 um, flask-shaped, shoulder rim at opercular end, tiny abopercular knob', 'Clonorchis sinensis / Opisthorchis spp.', 'Smallest; bile-stained, clustered in bile ducts; East/Southeast Asia exposure; bile-stained yellow-brown'],
       ['~58-75 um, oval, smooth rim with no shoulder, prominent abopercular knob, yellow-brown', 'Diphyllobothrium latum', 'Abopercular knob is the most distinctive feature; found in raw freshwater fish consumers; cecum-like undeveloped embryo inside'],
-      ['~80-100 um, thick golden-brown shell, shouldered operculum, abopercular knob', 'Paragonimus westermani', 'Thick shell + golden-brown color + shouldered operculum; may be found in stool OR sputum (pulmonary paragonimiasis)'],
+      ['~80-100 um, thick golden-brown shell, shouldered operculum, thickened abopercular shell', 'Paragonimus westermani', 'Thick shell + golden-brown color + shouldered operculum; may be found in stool OR sputum (pulmonary paragonimiasis)'],
       ['~130-150 um, thin shell, yellow-brown, no opercular shoulder, no prominent knob', 'Fasciola hepatica (liver fluke) or Fasciolopsis buski (intestinal)', 'Largest operculated egg; thin shell distinguishes from Paragonimus; clinical context differentiates species (Fasciola: liver disease + eosinophilia; Fasciolopsis: Asia, intestinal)'],
       ['Operculum visible at one pole of egg', 'Trematode (fluke) or Diphyllobothrium (cestode)', 'All these eggs have a functional operculum (lid) at one pole; size + shape + shell thickness = primary ID features'],
       ['Egg in sputum (not stool)', 'Paragonimus westermani - pulmonary paragonimiasis', 'Paragonimus eggs are shed in sputum when lung cysts rupture; may also be found in stool from swallowed sputum']
@@ -7435,10 +7437,10 @@ export const atlasPages: AtlasPage[] = [
     slug: 'dientamoeba-fragilis-trophozoite',
     title: 'Dientamoeba fragilis: Binucleate Trophozoite',
     eyebrow: 'Visual Atlas / Parasitology',
-    summary: 'Bench-card visuals for recognizing Dientamoeba fragilis trophozoite: binucleate (80% of organisms), fragmented chromatin within nucleus, no cyst stage, delicate cytoplasm, and association with Enterobius co-infection.',
+    summary: 'Bench-card visuals for recognizing Dientamoeba fragilis trophozoite: binucleate (80% of organisms), fragmented chromatin within nucleus, cysts rarely reported, delicate cytoplasm, and association with Enterobius co-infection.',
     boardTitle: 'Dientamoeba fragilis: binucleate trophozoite morphology',
-    boardNote: 'Trophozoite only - no cyst stage. ~7-12 um. 80% of organisms are binucleate (2 nuclei). Each nucleus: fragmented chromatin (4-8 granules, no membrane karyosome) - "chromatin fragment" pattern. Cytoplasm: granular, may contain ingested bacteria. Associated with Enterobius vermicularis co-infection (proposed route of transmission via pinworm eggs). Must use permanent stain (trichrome or iron-hematoxylin) - invisible on wet prep.',
-    ariaLabel: 'Illustrated Dientamoeba fragilis trophozoite showing two nuclei with fragmented chromatin and no visible cyst stage',
+    boardNote: 'Trophozoite is the diagnostic form - cysts are rarely reported. ~7-12 um. 80% of organisms are binucleate (2 nuclei). Each nucleus: fragmented chromatin (4-8 granules, no membrane karyosome) - "chromatin fragment" pattern. Cytoplasm: granular, may contain ingested bacteria. Associated with Enterobius vermicularis co-infection (proposed route of transmission via pinworm eggs). Must use permanent stain (trichrome or iron-hematoxylin) - invisible on wet prep.',
+    ariaLabel: 'Illustrated Dientamoeba fragilis trophozoite showing two nuclei with fragmented chromatin, with cysts marked as rarely reported',
     visualType: 'microscope-dientamoeba',
     tubes: [
       {
@@ -7450,10 +7452,10 @@ export const atlasPages: AtlasPage[] = [
       },
       {
         id: 'B',
-        label: 'No cyst stage (trophozoite-only)',
-        name: 'No cyst stage - any cyst in specimen is another species',
+        label: 'Cysts rarely reported',
+        name: 'Look for trophozoites - a cyst usually points to another species',
         colors: { slant: '#d4e0cc', butt: '#487888', base: '#183050' },
-        note: 'Dientamoeba fragilis has NO known cyst stage in humans - only trophozoites are found in stool. If cysts are seen in the same specimen, they belong to another organism (Giardia, Entamoeba, etc.). Finding only trophozoites and no cysts is consistent with Dientamoeba diagnosis. Transmission is not fully understood but proposed to involve Enterobius eggs as a protective vehicle. Recommend co-examination for Enterobius (perianal tape prep) when Dientamoeba is found.'
+        note: 'Dientamoeba fragilis cysts are rarely reported in human stool, so the trophozoite is the form to look for. If cysts are seen in the same specimen, they usually belong to another organism (Giardia, Entamoeba, etc.). Finding only trophozoites and no cysts is consistent with Dientamoeba diagnosis. Transmission is not fully understood but proposed to involve Enterobius eggs as a protective vehicle. Recommend co-examination for Enterobius (perianal tape prep) when Dientamoeba is found.'
       }
     ],
     photoReferences: [
@@ -7469,7 +7471,7 @@ export const atlasPages: AtlasPage[] = [
       {
         src: '/visual-atlas/photos/parasitology/dientamoeba-uninucleate-trichrome-cdc-dpdx.jpg',
         alt: 'A uninucleate Dientamoeba fragilis trophozoite on a trichrome-stained smear.',
-        caption: 'Trichrome smear. Most trophozoites are binucleate, but a single nucleus is common and does not rule it out. There is no cyst stage to fall back on, so concentration methods miss this organism entirely.',
+        caption: 'Trichrome smear. Most trophozoites are binucleate, but a single nucleus is common and does not rule it out. Cysts are rarely reported, so do not count on concentration methods to find this organism.',
         stageLabel: 'Uninucleate trophozoite',
         credit: 'Source: CDC / DPDx',
         license: 'Public domain (U.S. federal government work)',
@@ -7481,7 +7483,7 @@ export const atlasPages: AtlasPage[] = [
       ['Binucleate (2 nuclei visible), fragmented chromatin granules', 'Dientamoeba fragilis - definitive', 'Two nuclei with granular chromatin fragments (4-8 granules each) is the hallmark feature; seen in ~80% of organisms'],
       ['No central karyosome, no peripheral chromatin ring', 'Dientamoeba nuclear pattern', 'Distinguished from all Entamoeba species (which have karyosomes); nuclear structure alone separates D. fragilis'],
       ['Uninucleate trophozoite with same nuclear pattern', 'Dientamoeba fragilis (~20% of organisms)', 'Do not exclude Dientamoeba based on single nucleus; report if binucleate forms are found elsewhere on the slide'],
-      ['No cyst stage found', 'Expected for D. fragilis', 'No cyst stage exists; absence of cysts with presence of binucleate trophozoites supports Dientamoeba diagnosis'],
+      ['No cysts found', 'Expected for D. fragilis', 'Cysts are rarely reported; absence of cysts with presence of binucleate trophozoites supports Dientamoeba diagnosis'],
       ['Co-detection with Enterobius eggs (pinworm)', 'Supports Dientamoeba diagnosis', 'Proposed transmission via Enterobius eggs; recommend perianal tape prep when D. fragilis is identified'],
       ['Organism disintegrates rapidly in unfixed specimen', 'D. fragilis - fixation-dependent diagnosis', 'PVA fixation immediately at collection is essential; routine formalin preservation loses this organism']
     ],
@@ -7500,14 +7502,14 @@ export const atlasPages: AtlasPage[] = [
     ],
     takeaways: [
       'Binucleate + fragmented chromatin (no karyosome) = D. fragilis. ~80% of organisms are binucleate.',
-      'No cyst stage: any cyst in the specimen belongs to another organism. Invisible on wet prep - permanent stain mandatory.',
+      'Cysts are rarely reported: a cyst in the specimen usually belongs to another organism. Invisible on wet prep - permanent stain mandatory.',
       'Co-infection with Enterobius is common; recommend perianal tape prep when D. fragilis is found.'
     ],
-    remember: 'Two nuclei + chromatin fragments (no karyosome) + no cyst stage = Dientamoeba fragilis. Invisible on wet prep. PVA fixation at collection is essential.',
+    remember: 'Two nuclei + chromatin fragments (no karyosome) + no cysts seen = Dientamoeba fragilis. Invisible on wet prep. PVA fixation at collection is essential.',
     relatedLearnSlug: 'intestinal-protozoa',
     divr: {
       detect: 'PVA-fixed stool - trichrome stain (preferred) or iron-hematoxylin; permanent stain is required; organism not identifiable on wet prep; formalin fixation loses this organism',
-      identify: ['Binucleate trophozoite ~7-12 um (80% of organisms are binucleate)', 'Each nucleus: 4-8 chromatin granules (fragmented, no karyosome, no peripheral chromatin ring)', 'No cyst stage - if cysts present, they belong to another species'],
+      identify: ['Binucleate trophozoite ~7-12 um (80% of organisms are binucleate)', 'Each nucleus: 4-8 chromatin granules (fragmented, no karyosome, no peripheral chromatin ring)', 'Cysts rarely reported - if cysts are present, they usually belong to another species'],
       verify: 'Molecular PCR (GI panels) is more sensitive and is the preferred method in high-resource settings; morphology on trichrome is the classical method',
       report: 'Report as Dientamoeba fragilis trophozoites detected; recommend Enterobius tape prep; treat if symptomatic; clinical correlation required; confirm per lab SOP'
     }

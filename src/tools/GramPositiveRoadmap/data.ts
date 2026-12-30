@@ -133,13 +133,13 @@ export const gramPositiveRoadmap: RoadmapStep[] = [
     question: "Microdase (Modified Oxidase) & Bacitracin Susceptibility (0.04 U):",
     options: [
       {
-        text: "Microdase Positive | Bacitracin Sensitive (≥10mm) | Furazolidone Resistant",
+        text: "Microdase Positive | Bacitracin Sensitive (>10 mm) | Furazolidone Resistant",
         nextStep: null,
         conclusion: "Micrococcus spp. (or Kocuria/Kytococcus/Dermacoccus)",
         tests: ["Microdase (+)", "Bacitracin (S)", "Furazolidone (R)", "Lysostaphin (R)"]
       },
       {
-        text: "Microdase Negative | Bacitracin Resistant (<10mm) | Furazolidone Sensitive",
+        text: "Microdase Negative | Bacitracin Resistant (≤10 mm) | Furazolidone Sensitive",
         nextStep: "pyr-test",
         tests: ["Microdase (-)", "Bacitracin (R)", "Furazolidone (S)", "Lysostaphin (S)"]
       }
@@ -586,7 +586,7 @@ export const gramPositiveRoadmap: RoadmapStep[] = [
       {
         text: "Growth in 6.5% NaCl Negative | PYR Negative | LAP Positive",
         nextStep: null,
-        conclusion: "Streptococcus bovis group (S. gallolyticus)",
+        conclusion: "Streptococcus gallolyticus group (formerly S. bovis)",
         tests: ["Bile Esculin (+)", "NaCl (-)", "PYR (-)", "LAP (+)", "Group D Antigen (+)", "Strongly associated with colorectal malignancies"]
       },
       {

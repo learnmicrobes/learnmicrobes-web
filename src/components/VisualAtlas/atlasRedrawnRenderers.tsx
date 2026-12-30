@@ -445,12 +445,11 @@ function dientamoebaShapes(tube: TubeVisual) {
     return (
       <g>
         <circle cx="62" cy="84" r="33" fill={body} fillOpacity="0.16" stroke={body} strokeWidth="2.2" strokeDasharray="5 4" />
-        <path d="M 38 60 L 86 108 M 86 60 L 38 108" stroke="#b33a3a" strokeWidth="3" strokeLinecap="round" opacity="0.75" />
         <path d="M 120 62 C 134 48, 154 50, 162 62 C 172 64, 178 78, 170 88 C 172 104, 152 114, 140 106 C 126 110, 112 98, 116 84 C 110 76, 112 66, 120 62 Z" fill={body} fillOpacity="0.4" stroke={line} strokeWidth="1.8" />
         {nucleus(133, 78, 11, 0.4)}
         {nucleus(155, 86, 11, 1.1)}
-        <text x="62" y="136" textAnchor="middle" fill={line} fontSize="9" fontWeight="bold" fontFamily="sans-serif">no cyst stage</text>
-        <text x="143" y="136" textAnchor="middle" fill={line} fontSize="9" fontWeight="bold" fontFamily="sans-serif">trophozoite only</text>
+        <text x="62" y="136" textAnchor="middle" fill={line} fontSize="9" fontWeight="bold" fontFamily="sans-serif">cysts: rare</text>
+        <text x="143" y="136" textAnchor="middle" fill={line} fontSize="9" fontWeight="bold" fontFamily="sans-serif">trophozoite</text>
         {caption('also check for Enterobius', line)}
       </g>
     );

@@ -719,7 +719,7 @@ export const gramNegativeRoadmap: RoadmapStep[] = [
       {
         text: "Motile | LDC Positive | ADH Negative | ODC Positive | Urease Negative",
         nextStep: null,
-        conclusion: "Enterobacter aerogenes",
+        conclusion: "Klebsiella aerogenes (formerly Enterobacter aerogenes)",
         tests: ["LF (slightly mucoid)", "Indole (-)", "Citrate (+)", "LDC (+)", "ADH (-)", "ODC (+)", "Motile", "VP (+)", "Associated with medical device contamination, respirators, and ICU bacteremia"]
       },
       {
