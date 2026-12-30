@@ -105,7 +105,7 @@ export const atlasPages: AtlasPage[] = [
         label: 'K/K',
         name: 'Alkaline slant / alkaline butt',
         colors: { slant: '#b735a0', butt: '#c01893', base: '#d63aaa' },
-        note: 'No glucose fermentation pattern; lysine readout is not supported without acid butt first.'
+        note: 'Lysine decarboxylase positive. The butt turns acid first, then goes back to purple.'
       },
       {
         id: 'B',
@@ -476,7 +476,7 @@ export const atlasPages: AtlasPage[] = [
       {
         id: 'B',
         label: 'Insoluble (Negative)',
-        name: 'Streptococcus agalactiae',
+        name: 'Viridans group Streptococcus',
         colors: { slant: '#521d1d', butt: '#819181', base: '#521d1d' },
         note: 'Colonies remain completely intact, raised, and solid under the reagent drop.'
       }
@@ -515,22 +515,22 @@ export const atlasPages: AtlasPage[] = [
     eyebrow: 'Visual Atlas',
     summary: 'An original broth-tube visual for reading carbohydrate fermentation as acid production, with gas captured separately in a Durham tube.',
     boardTitle: 'Fermentation broths A-D',
-    boardNote: 'Read color for acid, then inspect the Durham tube for gas. The two observations answer different questions.',
+    boardNote: 'Read color for acid, then inspect the Durham tube for gas. Drawn with bromcresol purple: yellow is acid, purple is no acid.',
     ariaLabel: 'Illustrated fermentation broth tubes showing acid with gas, acid without gas, negative broth, and uninoculated control',
     visualType: 'fermentation',
     tubes: [
       {
         id: 'A',
         label: 'Acid + gas',
-        name: 'Pink or yellow acid shift with bubble',
-        colors: { slant: '#e84f90', butt: '#f18aac', base: '#e84f90' },
+        name: 'Yellow acid shift with bubble',
+        colors: { slant: '#f4c542', butt: '#f6d66f', base: '#f4c542' },
         note: 'Carbohydrate is fermented and gas is trapped in the Durham tube.',
         growth: 'heavy'
       },
       {
         id: 'B',
         label: 'Acid only',
-        name: 'Acid color change, no bubble',
+        name: 'Yellow acid shift, no bubble',
         colors: { slant: '#f4c542', butt: '#f6d66f', base: '#f4c542' },
         note: 'Fermentation produced acid, but gas is not detected.',
         growth: 'heavy'
@@ -547,7 +547,7 @@ export const atlasPages: AtlasPage[] = [
         id: 'D',
         label: 'Control',
         name: 'Uninoculated baseline',
-        colors: { slant: '#eee1b5', butt: '#f2e8c9', base: '#e7d7a4' },
+        colors: { slant: '#6b4aa5', butt: '#8467b8', base: '#6b4aa5' },
         note: 'Use the baseline tube to judge true color movement.',
         growth: 'none'
       }
@@ -896,7 +896,7 @@ export const atlasPages: AtlasPage[] = [
         id: 'B',
         label: 'Negative',
         name: 'No color or slight yellow',
-        colors: { slant: '#e8b7c9', butt: '#f3d9e3', base: '#7aa697' },
+        colors: { slant: '#f1e8c6', butt: '#fbf6e2', base: '#7aa697' },
         note: 'No red endpoint develops during the expected read window.',
         growth: 'none'
       }
@@ -944,7 +944,7 @@ export const atlasPages: AtlasPage[] = [
         id: 'A',
         label: 'Acid',
         name: 'Pink milk',
-        colors: { slant: '#eab0a2', butt: '#f2c9bd', base: '#d98f84' },
+        colors: { slant: '#ec7f95', butt: '#f49fae', base: '#d9607c' },
         note: 'Lactose fermentation acidifies the milk and shifts litmus toward pink.',
         growth: 'heavy'
       },
@@ -952,7 +952,7 @@ export const atlasPages: AtlasPage[] = [
         id: 'B',
         label: 'Alkaline',
         name: 'Blue to violet milk',
-        colors: { slant: '#9a88bd', butt: '#c0aed8', base: '#8170a8' },
+        colors: { slant: '#5a78c2', butt: '#86a0dc', base: '#4660a8' },
         note: 'Alkaline products shift the indicator toward blue or violet.',
         growth: 'heavy'
       },
@@ -960,7 +960,7 @@ export const atlasPages: AtlasPage[] = [
         id: 'C',
         label: 'No change',
         name: 'Baseline purple-pink',
-        colors: { slant: '#d9a1a8', butt: '#ecc4c7', base: '#c98995' },
+        colors: { slant: '#b99bcb', butt: '#d3bfe0', base: '#a586ba' },
         note: 'The tube remains close to the uninoculated control color.',
         growth: 'none'
       },
@@ -976,7 +976,7 @@ export const atlasPages: AtlasPage[] = [
         id: 'E',
         label: 'Clot',
         name: 'Solid coagulated milk',
-        colors: { slant: '#e4a69a', butt: '#f1c3b7', base: '#d28b80' },
+        colors: { slant: '#ec8b9c', butt: '#f3adb8', base: '#d9708a' },
         note: 'Acid or enzyme activity coagulates casein into a visible clot.',
         growth: 'heavy'
       },
@@ -1787,7 +1787,7 @@ export const atlasPages: AtlasPage[] = [
       'Red after reagents A and B is positive. No color is not yet negative: add zinc. Red then means nitrate was never reduced; still no color means it went to gas.',
     boardTitle: 'Nitrate Reduction Broths A-D',
     boardNote: 'Differentiate reduction of nitrate to nitrite, complete reduction to gaseous nitrogen (N2), and negative reactions after adding reagents A & B and zinc dust.',
-    ariaLabel: 'Four tubes of nitrate broth showing positive and negative reactions with gas bubbles and zinc dust',
+    ariaLabel: 'Five tubes of nitrate broth showing positive reactions with and without gas, a true negative that turns red only after zinc dust, and an uninoculated tube',
     visualType: 'nitrate-reduction',
     tubes: [
       {
@@ -1814,6 +1814,13 @@ export const atlasPages: AtlasPage[] = [
       {
         id: 'D',
         label: 'D',
+        name: 'Negative (red only after zinc)',
+        colors: { slant: '#ef4444', butt: '#dc2626', base: '#991b1b' },
+        note: 'No color after Reagents A and B, then red after zinc dust. The zinc reduced nitrate the organism had left behind, so the test is negative.'
+      },
+      {
+        id: 'E',
+        label: 'E',
         name: 'Uninoculated Broth',
         colors: { slant: '#fef08a', butt: '#eab308', base: '#ca8a04' },
         note: 'Baseline medium. Amber broth, no gas bubble in Durham tube, serving as a negative control.'
@@ -1984,9 +1991,9 @@ export const atlasPages: AtlasPage[] = [
       {
         id: 'B',
         label: 'Resistant (Negative)',
-        name: 'Streptococcus pyogenes',
+        name: 'Viridans group Streptococcus',
         colors: { slant: '#9e1b24', butt: '#555d3e', base: '#9e1b24' },
-        note: 'Optochin-resistant organism showing growth right up to the 6 mm disk edge. The alpha or beta hemolytic lawn extends to the disk.'
+        note: 'Optochin-resistant organism showing growth right up to the 6 mm disk edge. The green alpha-hemolytic lawn extends to the disk.'
       }
     ],
     readoutTitle: 'What to look for',
@@ -5614,7 +5621,7 @@ export const atlasPages: AtlasPage[] = [
         id: 'B',
         label: 'Gametocyte',
         name: 'Banana (crescent) shape, pathognomonic for P. falciparum',
-        colors: { slant: '#e8d0c8', butt: '#9848580', base: '#5a2028' },
+        colors: { slant: '#e8d0c8', butt: '#984858', base: '#5a2028' },
         note: 'Banana/crescent shape is pathognomonic - no other Plasmodium species produces crescent gametocytes. Appear 7-15 days into infection. Macro- (female) and microgametocytes (male) differ slightly in color and chromatin. Their presence alongside ring forms confirms P. falciparum. Peripheral smear may show gametocytes even after ring forms clear with treatment.'
       }
     ],
@@ -7234,7 +7241,7 @@ export const atlasPages: AtlasPage[] = [
     searchDescription:
       'Size orders them: Clonorchis near 30 microns, Diphyllobothrium near 65 with a knob, Paragonimus near 90 with shoulders, Fasciola near 140 and thin-shelled.',
     boardTitle: 'Operculated egg size ladder: Clonorchis < Diphyllobothrium < Paragonimus < Fasciola',
-    boardNote: 'Size ladder (smallest to largest): Clonorchis/Opisthorchis ~30 um (tiny operculum, shoulder rim, abopercular knob) -> Diphyllobothrium latum ~65 um (oval, opercular shoulder, abopercular knob) -> Paragonimus westermani ~90 um (thick shell, shouldered operculum, golden-brown) -> Fasciola/Fasciolopsis ~140 um (largest, thin shell, indistinct operculum, yellow-brown). All pass in feces (Paragonimus also in sputum).',
+    boardNote: 'Size ladder (smallest to largest): Clonorchis/Opisthorchis ~30 um (tiny operculum, shoulder rim, abopercular knob) -> Diphyllobothrium latum ~65 um (oval, smooth rim with no shoulder, abopercular knob) -> Paragonimus westermani ~90 um (thick shell, shouldered operculum, golden-brown) -> Fasciola/Fasciolopsis ~140 um (largest, thin shell, indistinct operculum with no shoulder, yellow-brown). All pass in feces (Paragonimus also in sputum).',
     ariaLabel: 'Illustrated size comparison of four operculated helminth eggs from smallest Clonorchis at 30 um to largest Fasciola at 140 um',
     visualType: 'microscope-operculated-eggs',
     tubes: [
@@ -7243,14 +7250,14 @@ export const atlasPages: AtlasPage[] = [
         label: 'Size comparison (small to large)',
         name: 'Clonorchis ~30um - Diphyllobothrium ~65um - Paragonimus ~90um - Fasciola ~140um',
         colors: { slant: '#f0e8d0', butt: '#c49840', base: '#5c3810' },
-        note: 'All four are operculated (have a lid at one pole). Size is the primary bench differentiator. Each has a characteristic opercular shoulder and/or abopercular knob. Clonorchis: tiny (~30 um), flask-shaped, shoulder rim at opercular end, knob at abopercular end. Diphyllobothrium: oval (~65 um), opercular shoulder, abopercular knob. Paragonimus: thick golden-brown shell (~90 um), shouldered operculum. Fasciola/Fasciolopsis: large (~140 um), thin shell, yellow-brown, operculum less prominent.'
+        note: 'All four are operculated (have a lid at one pole). Size is the primary bench differentiator. Shoulders and knobs then separate them. Clonorchis: tiny (~30 um), flask-shaped, shoulder rim at opercular end, knob at abopercular end. Diphyllobothrium: oval (~65 um), smooth rim with no shoulder, abopercular knob. Paragonimus: thick golden-brown shell (~90 um), shouldered operculum. Fasciola/Fasciolopsis: large (~140 um), thin shell, yellow-brown, operculum less prominent, no shoulder.'
       },
       {
         id: 'B',
         label: 'Diagnostic clues by species',
         name: 'Operculum + shell thickness + abopercular knob pattern',
         colors: { slant: '#ece0c0', butt: '#a88040', base: '#503010' },
-        note: 'Clonorchis sinensis/Opisthorchis: ~28-35 um, flask-shaped, prominent shoulder rim at opercular end, tiny knob at abopercular end - smallest common operculated egg. Diphyllobothrium latum: ~58-75 um, oval, slight opercular shoulder, prominent abopercular knob. Paragonimus westermani: ~80-100 um, thick shell, golden-brown color, shouldered operculum, abopercular knob. Fasciola hepatica / Fasciolopsis buski: ~130-150 um (largest), thin shell, yellow-brown, opercular shoulder present - both essentially identical; clinical context differentiates (Fasciola: liver/bile ducts; Fasciolopsis: intestinal).'
+        note: 'Clonorchis sinensis/Opisthorchis: ~28-35 um, flask-shaped, prominent shoulder rim at opercular end, tiny knob at abopercular end - smallest common operculated egg. Diphyllobothrium latum: ~58-75 um, oval, smooth rim with no shoulder, prominent abopercular knob. Paragonimus westermani: ~80-100 um, thick shell, golden-brown color, shouldered operculum, abopercular knob. Fasciola hepatica / Fasciolopsis buski: ~130-150 um (largest), thin shell, yellow-brown, no opercular shoulder - both essentially identical; clinical context differentiates (Fasciola: liver/bile ducts; Fasciolopsis: intestinal).'
       }
     ],
     photoReferences: [
@@ -7294,9 +7301,9 @@ export const atlasPages: AtlasPage[] = [
     readoutTitle: 'Operculated egg identification by size and features',
     readoutRows: [
       ['~28-35 um, flask-shaped, shoulder rim at opercular end, tiny abopercular knob', 'Clonorchis sinensis / Opisthorchis spp.', 'Smallest; bile-stained, clustered in bile ducts; East/Southeast Asia exposure; bile-stained yellow-brown'],
-      ['~58-75 um, oval, slight shoulder, prominent abopercular knob, yellow-brown', 'Diphyllobothrium latum', 'Abopercular knob is the most distinctive feature; found in raw freshwater fish consumers; cecum-like undeveloped embryo inside'],
+      ['~58-75 um, oval, smooth rim with no shoulder, prominent abopercular knob, yellow-brown', 'Diphyllobothrium latum', 'Abopercular knob is the most distinctive feature; found in raw freshwater fish consumers; cecum-like undeveloped embryo inside'],
       ['~80-100 um, thick golden-brown shell, shouldered operculum, abopercular knob', 'Paragonimus westermani', 'Thick shell + golden-brown color + shouldered operculum; may be found in stool OR sputum (pulmonary paragonimiasis)'],
-      ['~130-150 um, thin shell, yellow-brown, opercular shoulder, no prominent knob', 'Fasciola hepatica (liver fluke) or Fasciolopsis buski (intestinal)', 'Largest operculated egg; thin shell distinguishes from Paragonimus; clinical context differentiates species (Fasciola: liver disease + eosinophilia; Fasciolopsis: Asia, intestinal)'],
+      ['~130-150 um, thin shell, yellow-brown, no opercular shoulder, no prominent knob', 'Fasciola hepatica (liver fluke) or Fasciolopsis buski (intestinal)', 'Largest operculated egg; thin shell distinguishes from Paragonimus; clinical context differentiates species (Fasciola: liver disease + eosinophilia; Fasciolopsis: Asia, intestinal)'],
       ['Operculum visible at one pole of egg', 'Trematode (fluke) or Diphyllobothrium (cestode)', 'All these eggs have a functional operculum (lid) at one pole; size + shape + shell thickness = primary ID features'],
       ['Egg in sputum (not stool)', 'Paragonimus westermani - pulmonary paragonimiasis', 'Paragonimus eggs are shed in sputum when lung cysts rupture; may also be found in stool from swallowed sputum']
     ],
@@ -7316,14 +7323,14 @@ export const atlasPages: AtlasPage[] = [
     ],
     takeaways: [
       'Size ladder: Clonorchis (~30 um) < Diphyllobothrium (~65 um) < Paragonimus (~90 um) < Fasciola (~140 um).',
-      'Diphyllobothrium: abopercular knob + opercular shoulder. Paragonimus: thick golden-brown shell + shouldered operculum. Clonorchis: tiny + shoulder rim + tiny knob.',
+      'Diphyllobothrium: abopercular knob + smooth rim. Paragonimus: thick golden-brown shell + shouldered operculum. Clonorchis: tiny + shoulder rim + tiny knob.',
       'Fasciola and Fasciolopsis are morphologically identical - differentiate by clinical/epidemiological context, never by morphology alone.'
     ],
-    remember: 'Size is the primary operculated egg ID tool. Clonorchis: tiny flask. Diphyllobothrium: knob + shoulder. Paragonimus: thick + golden-brown + in sputum too. Fasciola: largest + thin shell.',
+    remember: 'Size is the primary operculated egg ID tool. Clonorchis: tiny flask. Diphyllobothrium: knob + smooth rim. Paragonimus: thick + golden-brown + in sputum too. Fasciola: largest + thin shell.',
     relatedLearnSlug: 'helminths',
     divr: {
       detect: 'Stool O&P for all four; also examine sputum (digested or direct) for Paragonimus; formalin-ethyl acetate concentration; calibrated ocular micrometer essential',
-      identify: ['Clonorchis/Opisthorchis: ~30 um, flask-shaped, shoulder rim at opercular end, tiny abopercular knob', 'Diphyllobothrium latum: ~65 um oval, opercular shoulder, prominent abopercular knob', 'Paragonimus westermani: ~90 um, thick golden-brown shell, shouldered operculum', 'Fasciola/Fasciolopsis: ~140 um, thin shell, opercular shoulder - largest common operculated egg'],
+      identify: ['Clonorchis/Opisthorchis: ~30 um, flask-shaped, shoulder rim at opercular end, tiny abopercular knob', 'Diphyllobothrium latum: ~65 um oval, smooth rim with no shoulder, prominent abopercular knob', 'Paragonimus westermani: ~90 um, thick golden-brown shell, shouldered operculum', 'Fasciola/Fasciolopsis: ~140 um, thin shell, no shoulder - largest common operculated egg'],
       verify: 'Serology (ELISA) for Fasciola and Paragonimus when egg counts are low; clinical and exposure history essential for species differentiation',
       report: 'Report operculated egg with measured size and morphologic features; include clinical context for species; confirm per lab SOP'
     }
@@ -7506,10 +7513,10 @@ export const atlasPages: AtlasPage[] = [
     tubes: [
       {
         id: 'A',
-        label: 'Clonorchis/Opisthorchis egg',
+        label: 'Clonorchis / Opisthorchis egg',
         name: '~30 um flask-shaped, shoulder rim, abopercular knob',
         colors: { slant: '#f4e8c8', butt: '#b87828', base: '#5c3010' },
-        note: '28-35 um. Flask or vase shape (wider at opercular end, tapered toward the abopercular end). Prominent shoulder rim thickening at the opercular end - the operculum fits into this raised rim. Tiny knob or protuberance at the narrow (abopercular) end. Bile-stained golden-brown. Fully embryonated miracidium visible inside some preparations. Morphologically identical for C. sinensis, O. viverrini, and O. felineus - species differentiation requires geographic/exposure history or PCR.'
+        note: '28-35 um. Flask or vase shape (narrow at the opercular end, wider toward the abopercular end). Prominent shoulder rim thickening at the opercular end - the operculum fits into this raised rim. Tiny knob or protuberance at the wider (abopercular) end. Bile-stained golden-brown. Fully embryonated miracidium visible inside some preparations. Morphologically identical for C. sinensis, O. viverrini, and O. felineus - species differentiation requires geographic/exposure history or PCR.'
       },
       {
         id: 'B',
@@ -7551,7 +7558,7 @@ export const atlasPages: AtlasPage[] = [
     readoutTitle: 'Clonorchis/Opisthorchis egg recognition guide',
     readoutRows: [
       ['Flask/vase shape, ~28-35 um, prominent opercular shoulder rim', 'Clonorchis sinensis or Opisthorchis spp.', 'Shoulder rim distinguishes from Heterophyes/Metagonimus which lack this thickening'],
-      ['Tiny knob at narrow (abopercular) end', 'Clonorchis/Opisthorchis - supportive feature', 'Knob is small but visible at oil immersion; Diphyllobothrium knob is larger and more prominent'],
+      ['Tiny knob at the wider (abopercular) end', 'Clonorchis/Opisthorchis - supportive feature', 'Knob is small but visible at oil immersion; Diphyllobothrium knob is larger and more prominent'],
       ['Bile-stained golden-brown, fully embryonated', 'Clonorchis/Opisthorchis - eggs shed embryonated', 'Miracidium visible inside well-preserved eggs; contrast with Diphyllobothrium (undeveloped embryo)'],
       ['~28-35 um - smallest common operculated egg', 'Size anchors the identification', 'Measure with calibrated micrometer; size overlaps with Heterophyes at lower end; shoulder rim is the differentiator'],
       ['East/Southeast Asia exposure + raw freshwater fish history', 'Epidemiology supports Clonorchis/Opisthorchis', 'Endemic in China, Korea, Vietnam, Thailand; raw or undercooked cyprinid fish; cholangiocarcinoma risk with long-term infection'],
@@ -7579,7 +7586,7 @@ export const atlasPages: AtlasPage[] = [
     relatedLearnSlug: 'helminths',
     divr: {
       detect: 'Stool O&P - iodine wet prep or formalin-ethyl acetate sedimentation; calibrated ocular micrometer for size; oil immersion for opercular shoulder detail',
-      identify: ['Flask-shaped ~28-35 um, prominent shoulder rim (thickening) at opercular end', 'Tiny knob at abopercular (narrow) end', 'Bile-stained golden-brown, fully embryonated; C. sinensis and Opisthorchis spp. morphologically identical'],
+      identify: ['Flask-shaped ~28-35 um, prominent shoulder rim (thickening) at opercular end', 'Tiny knob at the wider (abopercular) end', 'Bile-stained golden-brown, fully embryonated; C. sinensis and Opisthorchis spp. morphologically identical'],
       verify: 'PCR or serology (ELISA) for species differentiation; geographic/exposure history essential; liver ultrasound for cholangiopathy',
       report: 'Report as liver fluke egg consistent with Clonorchis/Opisthorchis; note species indistinguishable by morphology; treatment: praziquantel; clinical correlation required; confirm per lab SOP'
     }
@@ -7590,8 +7597,8 @@ export const atlasPages: AtlasPage[] = [
     eyebrow: 'Visual Atlas / Parasitology',
     summary: 'Bench-card comparison of the two largest operculated helminth eggs: Fasciola hepatica (liver fluke, ~130-150 um, thin shell, biliary disease) and Fasciolopsis buski (intestinal giant fluke, ~130-140 um, thin shell) - morphologically essentially identical, differentiated by clinical context and geographic exposure.',
     boardTitle: 'Fasciola hepatica vs. Fasciolopsis buski: identical morphology, different clinical disease',
-    boardNote: 'Both eggs: ~130-150 um (largest common operculated egg), oval, yellow-brown, thin shell, opercular shoulder at the opercular pole. Morphologically indistinguishable by microscopy. Fasciola hepatica: liver/bile duct disease, eosinophilia, transmitted via aquatic vegetation (watercress). Fasciolopsis buski: intestinal disease, Southeast Asia, transmitted via aquatic plants (water caltrops, water chestnuts). Clinical and geographic context is mandatory for species-level differentiation.',
-    ariaLabel: 'Illustrated large operculated egg approximately 140 um representing Fasciola hepatica and Fasciolopsis buski, showing thin shell and opercular shoulder',
+    boardNote: 'Both eggs: ~130-150 um (largest common operculated egg), oval, yellow-brown, thin shell, small operculum with no shoulder. Morphologically indistinguishable by microscopy. Fasciola hepatica: liver/bile duct disease, eosinophilia, transmitted via aquatic vegetation (watercress). Fasciolopsis buski: intestinal disease, Southeast Asia, transmitted via aquatic plants (water caltrops, water chestnuts). Clinical and geographic context is mandatory for species-level differentiation.',
+    ariaLabel: 'Illustrated large operculated egg approximately 140 um representing Fasciola hepatica and Fasciolopsis buski, showing thin shell and a small operculum with no shoulder',
     visualType: 'microscope-fasciola',
     tubes: [
       {
@@ -7599,14 +7606,14 @@ export const atlasPages: AtlasPage[] = [
         label: 'Fasciola hepatica (liver fluke)',
         name: '~130-150 um, thin shell, biliary/hepatic disease',
         colors: { slant: '#f0e8c0', butt: '#c8a040', base: '#604810' },
-        note: '130-150 um, oval. Thin shell (thinner than Paragonimus, Diphyllobothrium). Yellow-brown (bile-stained). Opercular shoulder visible at one pole - operculum is relatively inconspicuous compared to smaller operculated eggs. Interior contains undeveloped egg cell and vitelline cells when freshly passed; embryonates in water. Fasciola: hepatic phase (liver migration, acute eosinophilic hepatitis) + biliary phase (biliary obstruction, cholangitis). Worldwide distribution where freshwater snails and aquatic vegetation co-exist. Transmitted by eating raw watercress or drinking contaminated water.'
+        note: '130-150 um, oval. Thin shell (thinner than Paragonimus, Diphyllobothrium). Yellow-brown (bile-stained). No opercular shoulder - operculum is relatively inconspicuous compared to smaller operculated eggs. Interior contains undeveloped egg cell and vitelline cells when freshly passed; embryonates in water. Fasciola: hepatic phase (liver migration, acute eosinophilic hepatitis) + biliary phase (biliary obstruction, cholangitis). Worldwide distribution where freshwater snails and aquatic vegetation co-exist. Transmitted by eating raw watercress or drinking contaminated water.'
       },
       {
         id: 'B',
         label: 'Fasciolopsis buski (intestinal fluke)',
         name: '~130-140 um, thin shell, intestinal disease (same morphology)',
         colors: { slant: '#ece4b8', butt: '#c09838', base: '#584010' },
-        note: '130-140 um, oval. Morphologically essentially identical to Fasciola hepatica - same size range, same thin shell, same yellow-brown bile staining, same opercular shoulder. Disease context is the ONLY differentiator: Fasciolopsis causes intestinal disease (diarrhea, malabsorption, edema in heavy infections) in Southeast/East Asia. Transmitted by eating raw aquatic plants (water caltrops, lotus roots, water chestnuts) in pig-raising endemic regions. No hepatic phase - worm lives in the small intestine attached to the mucosa. Treatment: praziquantel (both species).'
+        note: '130-140 um, oval. Morphologically essentially identical to Fasciola hepatica - same size range, same thin shell, same yellow-brown bile staining, same small operculum with no shoulder. Disease context is the ONLY differentiator: Fasciolopsis causes intestinal disease (diarrhea, malabsorption, edema in heavy infections) in Southeast/East Asia. Transmitted by eating raw aquatic plants (water caltrops, lotus roots, water chestnuts) in pig-raising endemic regions. No hepatic phase - worm lives in the small intestine attached to the mucosa. Treatment: praziquantel (both species).'
       }
     ],
     photoReferences: [
@@ -7649,7 +7656,7 @@ export const atlasPages: AtlasPage[] = [
     ],
     readoutTitle: 'Fasciola vs. Fasciolopsis morphology and differentiation',
     readoutRows: [
-      ['Large oval egg ~130-150 um, thin shell, opercular shoulder', 'Fasciola hepatica or Fasciolopsis buski - morphologically identical', 'Size and morphology alone cannot differentiate - clinical/geographic context is mandatory'],
+      ['Large oval egg ~130-150 um, thin shell, no opercular shoulder', 'Fasciola hepatica or Fasciolopsis buski - morphologically identical', 'Size and morphology alone cannot differentiate - clinical/geographic context is mandatory'],
       ['Biliary disease, eosinophilia, hepatomegaly, jaundice', 'Fasciola hepatica - clinical clue', 'Hepatic migration phase: RUQ pain, fever, eosinophilia; biliary phase: obstructive jaundice, cholangitis'],
       ['Intestinal diarrhea, malabsorption, Southeast/East Asia exposure', 'Fasciolopsis buski - clinical clue', 'No hepatic phase; worm lives in intestine; Southeast/East Asian exposure + aquatic plant ingestion'],
       ['Aquatic vegetation (watercress, freshwater plants) consumption', 'Fasciola hepatica transmission route', 'Watercress grown in endemic areas is the classic vehicle; contaminated water source also possible'],
@@ -7670,7 +7677,7 @@ export const atlasPages: AtlasPage[] = [
       ['Large ~130-150 um operculated egg, unclear clinical context', 'Large operculated egg - report with differential', 'Report as large operculated egg consistent with Fasciola hepatica/Fasciolopsis buski; request clinical details for species differentiation']
     ],
     takeaways: [
-      'Fasciola and Fasciolopsis produce morphologically identical eggs (~130-150 um, thin shell, opercular shoulder) - they cannot be distinguished by microscopy.',
+      'Fasciola and Fasciolopsis produce morphologically identical eggs (~130-150 um, thin shell, no opercular shoulder) - they cannot be distinguished by microscopy.',
       'Clinical differentiation: Fasciola = hepatic/biliary disease + eosinophilia (liver fluke); Fasciolopsis = intestinal disease in Southeast Asia (intestinal fluke).',
       'Largest common operculated egg - larger than Paragonimus (~90 um) and much larger than Diphyllobothrium (~65 um).'
     ],
@@ -7678,7 +7685,7 @@ export const atlasPages: AtlasPage[] = [
     relatedLearnSlug: 'helminths',
     divr: {
       detect: 'Stool O&P - sedimentation (formalin-ethyl acetate); calibrated micrometer; serology (ELISA) for Fasciola when eggs not yet shed (acute hepatic phase)',
-      identify: ['Large operculated egg ~130-150 um, thin shell, yellow-brown, opercular shoulder - Fasciola and Fasciolopsis morphologically identical', 'Species differentiation requires: clinical presentation (hepatic vs. intestinal), geographic exposure, imaging'],
+      identify: ['Large operculated egg ~130-150 um, thin shell, yellow-brown, no opercular shoulder - Fasciola and Fasciolopsis morphologically identical', 'Species differentiation requires: clinical presentation (hepatic vs. intestinal), geographic exposure, imaging'],
       verify: 'Fasciola serology (ELISA) for hepatic phase; liver imaging (CT/MRI); PCR in specialized labs; stool O&P for biliary/intestinal phases',
       report: 'Report as large operculated egg consistent with Fasciola hepatica/Fasciolopsis buski; note species indistinguishable by morphology; require clinical context for species; confirm per lab SOP'
     }

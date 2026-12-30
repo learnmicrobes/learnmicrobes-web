@@ -850,6 +850,11 @@
   justify-content: center;
 }
 
+/* Five tubes in one row. Phones get the two columns of .coagulase-stage. */
+.nitrate-stage {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .of-stage {
   grid-template-columns: repeat(6, minmax(110px, 1fr));
   max-width: 1040px;
@@ -1118,6 +1123,13 @@ body.dark-mode .lia-tube-card > strong {
 body.dark-mode .visual-board-signature,
 body.dark-mode .mini-atlas-signature {
   color: var(--ink-subtle);
+}
+
+/* Microscope tiles are painted with a background that is see-through in the
+   middle. On the light page that reads as a soft highlight. On the dark page
+   it let the black through and left a gray smudge behind the specimen. */
+body.dark-mode .lia-plate-svg radialGradient[id*='-bg-'] stop {
+  stop-opacity: 1;
 }
 
 body.dark-mode .lia-stage,

@@ -7,15 +7,15 @@ import type { AtlasPage, TubeVisual } from '../../data/atlasPages';
 // returns null. Every drawing is an original teaching diagram, not a traced photo.
 
 type VisualType = AtlasPage['visualType'];
-type Point = [number, number];
+export type Point = [number, number];
 
-const CHROMATIN = '#b0204c';
-const PIGMENT = '#3a2a14';
+export const CHROMATIN = '#b0204c';
+export const PIGMENT = '#3a2a14';
 const STIPPLE = '#c2506e';
 
 // Repeatable pseudo-random points inside a circle, so a card looks the same on
 // every render and in the pre-rendered HTML.
-const scatter = (count: number, seed: number, cx: number, cy: number, radius: number): Point[] => {
+export const scatter = (count: number, seed: number, cx: number, cy: number, radius: number): Point[] => {
   const points: Point[] = [];
   let state = seed;
   const next = () => {
@@ -34,18 +34,18 @@ const scatter = (count: number, seed: number, cx: number, cy: number, radius: nu
   return points;
 };
 
-const ring = (count: number, cx: number, cy: number, radius: number, offset = 0): Point[] => (
+export const ring = (count: number, cx: number, cy: number, radius: number, offset = 0): Point[] => (
   Array.from({ length: count }, (_, index): Point => {
     const angle = offset + (index / count) * Math.PI * 2;
     return [Math.round((cx + Math.cos(angle) * radius) * 10) / 10, Math.round((cy + Math.sin(angle) * radius) * 10) / 10];
   })
 );
 
-const dots = (points: Point[], radius: number, fill: string, opacity = 1) => (
+export const dots = (points: Point[], radius: number, fill: string, opacity = 1) => (
   points.map(([x, y], index) => <circle key={index} cx={x} cy={y} r={radius} fill={fill} opacity={opacity} />)
 );
 
-const caption = (text: string, fill: string, y = 176) => (
+export const caption = (text: string, fill: string, y = 176) => (
   <text x="100" y={y} textAnchor="middle" fill={fill} fontSize="8" fontFamily="sans-serif" fontWeight="bold">{text}</text>
 );
 
@@ -56,7 +56,7 @@ const scaleBar = (label: string, length: number, fill: string) => (
   </g>
 );
 
-function renderCard(tube: TubeVisual, visualType: VisualType, shapes: React.ReactNode) {
+export function renderCard(tube: TubeVisual, visualType: VisualType, shapes: React.ReactNode) {
   const bg = tube.colors.slant;
   const gradientId = `exp-bg-${visualType}-${tube.id}`;
 
@@ -293,7 +293,7 @@ function chilomastixShapes(tube: TubeVisual) {
   );
 }
 
-const redCell = (cx: number, cy: number, rx: number, ry: number, fill: string, opacity = 0.42) => (
+export const redCell = (cx: number, cy: number, rx: number, ry: number, fill: string, opacity = 0.42) => (
   <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={fill} fillOpacity={opacity} stroke={fill} strokeWidth="1.6" />
 );
 
