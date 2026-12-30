@@ -1,29 +1,53 @@
 import React, { useEffect, useRef } from 'react';
 
-// Episodes with a short silent clip at public/brand/lab-run-clip-<slug>.mp4.
-const clips = ['escherichia-coli'];
+// Free episodes with a short silent clip at public/brand/lab-run-clip-<slug>.mp4.
+// Its first frame sits beside it as .webp; export that again if a clip changes.
+// The repo is public, so never cut one from an Exam Pass episode.
+export const heroClips = [
+  'escherichia-coli', 'blood', 'staphylococcus-aureus',
+  'klebsiella-pneumoniae', 'csf', 'staphylococcus-epidermidis'
+];
 
-// Plays once, under five seconds, after the page has settled, then rests on its
-// last frame. Stays on the still picture when reduced motion is on.
-export default function HeroClip({ slug }: { slug: string }) {
+const STILL = 5000; // how long the picture stays when a clip cannot play
+
+// Plays from the start each time its slide is shown, then calls onEnd. The next
+// clip in line is mounted early so it is loaded by the time it is needed.
+export default function HeroClip({ slug, on, onEnd }: { slug: string; on: boolean; onEnd: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const end = useRef(onEnd);
+  end.current = onEnd;
+
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const start = window.setTimeout(() => { void ref.current?.play()?.catch(() => undefined); }, 1500);
-    return () => window.clearTimeout(start);
-  }, [slug]);
-  if (!clips.includes(slug)) return null;
+    const video = ref.current;
+    if (!on || !video) return;
+    let timer = 0;
+    let done = false;
+    const finish = () => { if (!done) { done = true; end.current(); } };
+    const wait = () => { window.clearTimeout(timer); timer = window.setTimeout(finish, STILL); };
+    // Also covers a stalled download: each sign of progress restarts the wait.
+    video.addEventListener('ended', finish);
+    video.addEventListener('timeupdate', wait);
+    wait();
+    video.currentTime = 0;
+    void video.play()?.catch(() => undefined);
+    return () => {
+      done = true;
+      window.clearTimeout(timer);
+      video.removeEventListener('ended', finish);
+      video.removeEventListener('timeupdate', wait);
+    };
+  }, [on]);
+
   return (
     <video
-      key={slug}
       ref={ref}
       className="home-hero-clip"
       src={`/brand/lab-run-clip-${slug}.mp4`}
       muted
       playsInline
-      preload="none"
+      preload="auto"
       tabIndex={-1}
-      onPlaying={(event) => event.currentTarget.classList.add('is-playing')}
+      onLoadedData={(event) => event.currentTarget.classList.add('is-ready')}
     />
   );
 }

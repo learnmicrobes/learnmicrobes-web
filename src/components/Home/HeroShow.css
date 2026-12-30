@@ -14,6 +14,7 @@
 .home-hero--mosaic .home-hero-show .home-hero-card--case img { flex: 1 1 200px; min-height: 0; height: auto; object-position: 10% 50%; }
 .home-hero-card--case > span { display: grid; gap: 8px; padding: 14px; color: var(--ink-muted); }
 .home-hero-card--case b { color: var(--ink); font-size: var(--text-md); line-height: 1.4; }
+.home-hero-card--text { justify-content: center; }
 .home-hero-card--quiz { justify-content: center; gap: 14px; padding: 14px; }
 .home-hero-choices { display: grid; gap: 7px; }
 .home-hero-choices > span { padding: 7px 10px; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--surface); }
@@ -49,6 +50,6 @@
   .home-hero-show .home-hero-tile--review .home-hero-tile-art { flex: none; height: 212px; }
   .home-hero-card--case { flex-direction: row; align-items: center; }
   .home-hero--mosaic .home-hero-show .home-hero-card--case img { flex: none; width: 50%; height: 100%; }
-  .home-hero-finding { display: none; }
+  .home-hero-card--case:not(.home-hero-card--text) .home-hero-finding { display: none; }
   .home-hero-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
