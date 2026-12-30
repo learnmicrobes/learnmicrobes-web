@@ -2752,8 +2752,16 @@ body.dark-mode .learn-not-found button {
      wider than this padded card. The stage hides overflow here, so the right
      panel and its caption were cut off ("Streptococcus pyogenes"). */
   .mini-atlas-stage.utilization-stage,
-  .mini-atlas-stage.parasite-stage {
+  .mini-atlas-stage.parasite-stage,
+  .mini-atlas-stage.mycology-stage:not(.dermatophyte-stage, .mycology-comparison-stage) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The plain stage is the five-tube LIA card. The Atlas phone rule gives it
+     five fixed 120px columns, so only two tubes showed in full.
+     Three fluid columns fit the card. */
+  .mini-atlas-stage.lia-stage:not(.utilization-stage, .of-stage, .disk-stage, .camp-stage, .coagulase-stage, .parasite-stage, .mycology-stage, .virology-stage) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
