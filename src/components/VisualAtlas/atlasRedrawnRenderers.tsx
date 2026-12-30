@@ -990,6 +990,656 @@ function herpesvirusShapes(tube: TubeVisual) {
   );
 }
 
+/* ---------- Second set: cards whose clue was hard to see ---------- */
+
+const note = (x: number, y: number, text: string, fill: string, anchor: 'start' | 'middle' | 'end' = 'middle') => (
+  <text x={x} y={y} textAnchor={anchor} fill={fill} fontSize="8" fontFamily="sans-serif">{text}</text>
+);
+
+// A round close-up joined to the part of the drawing it enlarges.
+const closeUp = (cx: number, cy: number, radius: number, from: Point, fill: string, line: string) => (
+  <g>
+    <line x1={from[0]} y1={from[1]} x2={cx} y2={cy} stroke={line} strokeWidth="1" strokeDasharray="3 2" opacity="0.7" />
+    <circle cx={cx} cy={cy} r={radius} fill={fill} stroke={line} strokeWidth="1.4" />
+  </g>
+);
+
+function strongyloidesShapes(tube: TubeVisual) {
+  const body = tube.colors.butt;
+  const line = tube.colors.base;
+  const paper = '#f6faf2';
+
+  if (tube.id === 'B') {
+    const larva: Curve = [[46, 26], [116, 58], [6, 112], [66, 160]];
+
+    return (
+      <g>
+        <path d={ribbon(larva, (t) => 5 * Math.sqrt(Math.min(1, t * 22)) * (t > 0.8 ? Math.max(0.42, 1 - (t - 0.8) * 2.9) : 1))} fill={body} fillOpacity="0.55" stroke={line} strokeWidth="1.5" strokeLinejoin="round" />
+        {/* the esophagus runs about half the body length */}
+        <path d={`M ${offsetLine(larva, () => 0, 0.02, 0.46).join(' L ')}`} fill="none" stroke={line} strokeWidth="2.4" opacity="0.55" />
+        {closeUp(137, 104, 36, [66, 158], paper, line)}
+        <path d="M 126 69.8 L 126 116 L 131 130 L 137 122 L 143 130 L 148 116 L 148 69.8" fill={body} fillOpacity="0.5" stroke={line} strokeWidth="1.8" strokeLinejoin="round" />
+        {note(137, 154, 'notched tail tip', line)}
+        {caption('long and slender, ~550 um', line)}
+      </g>
+    );
+  }
+
+  const larva: Curve = [[40, 58], [66, 74], [40, 116], [76, 146]];
+
+  return (
+    <g>
+      <path d={ribbon(larva, (t) => 8 * Math.sqrt(Math.min(1, t * 14)) * (t > 0.62 ? Math.max(0.06, 1 - Math.pow((t - 0.62) / 0.38, 1.4)) : 1))} fill={body} fillOpacity="0.5" stroke={line} strokeWidth="1.6" strokeLinejoin="round" />
+      <path d={`M ${offsetLine(larva, () => 0, 0.05, 0.24).join(' L ')}`} fill="none" stroke={line} strokeWidth="3.4" opacity="0.6" />
+      <circle cx="52" cy="79" r="4.4" fill={line} opacity="0.7" />
+      {/* genital primordium at mid-body */}
+      <ellipse cx="56" cy="108" rx="3.8" ry="7" transform="rotate(-8 56 108)" fill={line} />
+      <line x1="62" y1="110" x2="86" y2="122" stroke={line} strokeWidth="1" />
+      {note(89, 125, 'genital primordium', line, 'start')}
+      {closeUp(136, 62, 34, [42, 60], paper, line)}
+      <path d="M 114 87.8 L 114 56 C 114 40, 158 40, 158 56 L 158 87.8" fill={body} fillOpacity="0.5" stroke={line} strokeWidth="1.8" />
+      <path d="M 132.5 44.5 L 132.5 54 M 139.5 44.5 L 139.5 54" stroke={line} strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M 131 59 C 125 70, 125 80, 127 88 L 145 88 C 147 80, 147 70, 141 59 Z" fill={line} fillOpacity="0.42" />
+      {note(136, 107, 'short mouth channel', line)}
+      {caption('shorter and stout, ~250 um', line)}
+    </g>
+  );
+}
+
+function babesiaShapes(tube: TubeVisual) {
+  const cell = '#cf6f7c';
+  const line = tube.colors.base;
+  const cytoplasm = '#5d5c9e';
+  const ringForm = (x: number, y: number, rx: number, ry: number, turn: number) => (
+    <g key={`${x}-${y}`} transform={`rotate(${turn} ${x} ${y})`}>
+      <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={tube.colors.slant} fillOpacity="0.7" stroke={cytoplasm} strokeWidth="1.9" />
+      <circle cx={x + rx} cy={y} r="2.6" fill={CHROMATIN} />
+    </g>
+  );
+
+  if (tube.id === 'B') {
+    return (
+      <g>
+        {redCell(100, 92, 60, 60, cell)}
+        {[45, 135, 225, 315].map((angle) => (
+          <g key={angle} transform={`rotate(${angle} 100 92)`}>
+            {/* pear-shaped merozoites joined by their pointed ends */}
+            <path d="M 100 92 C 108 86, 112 80, 124 81 C 138 82, 138 102, 124 103 C 112 104, 108 98, 100 92 Z" fill={cytoplasm} fillOpacity="0.42" stroke={cytoplasm} strokeWidth="1.8" strokeLinejoin="round" />
+            <circle cx="126" cy="92" r="5" fill={CHROMATIN} />
+          </g>
+        ))}
+        {caption('four joined in a cross', line)}
+      </g>
+    );
+  }
+
+  return (
+    <g>
+      {redCell(78, 80, 52, 52, cell)}
+      <circle cx="78" cy="80" r="18" fill={tube.colors.slant} fillOpacity="0.5" />
+      {ringForm(54, 62, 7.5, 7.5, 200)}
+      {ringForm(98, 54, 9.5, 6, 30)}
+      {ringForm(62, 104, 5.4, 5.4, 90)}
+      {ringForm(105, 96, 10, 6.5, -50)}
+      {ringForm(152, 58, 7, 6, 20)}
+      {ringForm(166, 80, 5.4, 5.4, 110)}
+      {ringForm(146, 88, 6.6, 5, 240)}
+      <text x="153" y="110" textAnchor="middle" fill={line} fontSize="8" fontFamily="sans-serif">
+        <tspan>free rings,</tspan>
+        <tspan x="153" dy="10">outside the cell</tspan>
+      </text>
+      {caption('small rings of mixed size and shape', line, 164)}
+    </g>
+  );
+}
+
+function trichinellaShapes(tube: TubeVisual) {
+  const capsule = tube.colors.butt;
+  const line = tube.colors.base;
+  const turns = 2.05;
+  const coil = Array.from({ length: 81 }, (_, i) => {
+    const t = i / 80;
+    const angle = 0.5 + t * turns * Math.PI * 2;
+    const radius = 5 + 22 * t;
+    return `${round(100 + Math.cos(angle) * radius * 1.45)} ${round(90 + Math.sin(angle) * radius)}`;
+  }).join(' L ');
+  const larva = (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={`M ${coil}`} stroke={line} strokeWidth="8" />
+      <path d={`M ${coil}`} stroke={capsule} strokeWidth="4.6" />
+    </g>
+  );
+  const fibers = (stroke: string) => (
+    <g stroke={stroke} fill="none" strokeWidth="1.1" opacity="0.5">
+      {[26, 36, 46, 134, 144, 154].map((y) => {
+        const bow = y < 90 ? -10 : 10;
+        return <path key={y} d={`M 14 ${y} C 60 ${y + bow}, 140 ${y + bow}, 186 ${y}`} />;
+      })}
+    </g>
+  );
+
+  if (tube.id === 'B') {
+    // Two-lobed nuclei with red granules: the eosinophils around the capsule.
+    const eosinophil = (x: number, y: number) => (
+      <g key={`${x}-${y}`}>
+        <circle cx={x} cy={y} r="6.4" fill="#e8788a" fillOpacity="0.75" stroke="#c0506a" strokeWidth="0.7" />
+        <circle cx={x - 2.1} cy={y - 0.6} r="2.3" fill="#4a3a80" />
+        <circle cx={x + 2.3} cy={y + 0.8} r="2.3" fill="#4a3a80" />
+      </g>
+    );
+
+    return (
+      <g>
+        {fibers('#d18a9c')}
+        <path d="M 22 90 C 50 44, 150 44, 178 90 C 150 136, 50 136, 22 90 Z" fill="#fbeef2" stroke="#d9a3b8" strokeWidth="6" strokeLinejoin="round" />
+        {larva}
+        {([[44, 52], [66, 41], [92, 34], [120, 38], [146, 47], [164, 62], [38, 124], [60, 138], [88, 145], [116, 142], [142, 134], [162, 118]] as Point[]).map(([x, y]) => eosinophil(x, y))}
+        {caption('coil in a spindle, eosinophils around', line)}
+      </g>
+    );
+  }
+
+  return (
+    <g>
+      {fibers(capsule)}
+      <ellipse cx="100" cy="90" rx="70" ry="42" fill="#fffaf0" stroke={capsule} strokeWidth="4" />
+      <ellipse cx="100" cy="90" rx="63" ry="35.5" fill="none" stroke={capsule} strokeWidth="1" opacity="0.6" />
+      {larva}
+      {caption('coiled larva in a clear capsule', line)}
+    </g>
+  );
+}
+
+function giardiaShapes(tube: TubeVisual) {
+  const body = tube.colors.butt;
+  const line = tube.colors.base;
+  const nucleus = (x: number, y: number, rx: number, ry: number) => (
+    <g key={`${x}-${y}`}>
+      <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#fbf8ff" fillOpacity="0.9" stroke={line} strokeWidth="1.4" />
+      <circle cx={x} cy={y} r={rx * 0.42} fill={line} />
+    </g>
+  );
+
+  if (tube.id === 'B') {
+    return (
+      <g>
+        <ellipse cx="100" cy="90" rx="40" ry="58" fill={body} fillOpacity="0.32" stroke={line} strokeWidth="3" />
+        <ellipse cx="100" cy="90" rx="34" ry="51" fill="none" stroke={line} strokeWidth="0.9" opacity="0.55" />
+        {/* mature cyst: four nuclei together at one end */}
+        {nucleus(100, 47, 7, 7)}
+        {nucleus(83, 60, 7, 7)}
+        {nucleus(117, 60, 7, 7)}
+        {nucleus(100, 71, 7, 7)}
+        <g fill="none" stroke={line} strokeLinecap="round">
+          <path d="M 84 78 C 92 96, 84 112, 98 132" strokeWidth="2.2" />
+          <path d="M 91 80 C 100 98, 92 114, 106 132" strokeWidth="2.2" />
+          <path d="M 114 82 C 106 98, 118 108, 112 124" strokeWidth="2.2" />
+          <path d="M 122 82 C 114 98, 124 106, 119 118" strokeWidth="2.2" />
+        </g>
+        {caption('4 nuclei, curved fibrils', line)}
+      </g>
+    );
+  }
+
+  return (
+    <g>
+      {/* eight flagella: four pairs, one of each pair on either side */}
+      <g fill="none" stroke={line} strokeWidth="1.7" strokeLinecap="round">
+        {[1, -1].map((side) => (
+          <g key={side} transform={side === 1 ? undefined : 'translate(200 0) scale(-1 1)'}>
+            <path d="M 130 50 C 146 40, 158 46, 172 32" />
+            <path d="M 138 86 C 154 88, 164 80, 178 90" />
+            <path d="M 126 112 C 140 120, 146 134, 162 134" />
+            <path d="M 103 146 C 106 154, 114 156, 116 166" />
+          </g>
+        ))}
+      </g>
+      <path d="M 100 26 C 132 26, 146 52, 140 80 C 135 106, 116 128, 100 150 C 84 128, 65 106, 60 80 C 54 52, 68 26, 100 26 Z" fill={body} fillOpacity="0.5" stroke={line} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M 97 60 L 97 142 M 103 60 L 103 142" stroke={line} strokeWidth="1.2" opacity="0.7" />
+      {nucleus(82, 60, 11, 14)}
+      {nucleus(118, 60, 11, 14)}
+      <path d="M 86 96 C 94 90, 106 92, 113 98" fill="none" stroke={line} strokeWidth="5" strokeLinecap="round" />
+      <path d="M 88 107 C 96 102, 106 103, 111 109" fill="none" stroke={line} strokeWidth="4" strokeLinecap="round" />
+      {caption('2 nuclei, 8 flagella in 4 pairs', line, 181)}
+    </g>
+  );
+}
+
+function trichurisShapes(tube: TubeVisual) {
+  const shell = tube.colors.butt;
+  const line = tube.colors.base;
+  // The plug fills the opening in the shell and only bulges a little past it.
+  const plug = (y: number, out: 1 | -1) => (
+    <path
+      d={`M 86 ${y - out * 7} L 86 ${y} C 87 ${y + out * 11}, 113 ${y + out * 11}, 114 ${y} L 114 ${y - out * 7} C 108 ${y - out * 2}, 92 ${y - out * 2}, 86 ${y - out * 7} Z`}
+      fill="#fffdf2"
+      stroke={line}
+      strokeWidth="1.3"
+      strokeLinejoin="round"
+    />
+  );
+
+  return (
+    <g>
+      <path d="M 86 36 C 64 50, 58 70, 58 90 C 58 110, 64 130, 86 144 L 114 144 C 136 130, 142 110, 142 90 C 142 70, 136 50, 114 36 Z" fill={shell} fillOpacity="0.85" stroke={line} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M 89 45 C 71 57, 66 73, 66 90 C 66 107, 71 123, 89 135 L 111 135 C 129 123, 134 107, 134 90 C 134 73, 129 57, 111 45 Z" fill="#f3e2a8" stroke={line} strokeWidth="1.1" strokeLinejoin="round" />
+      {plug(36, -1)}
+      {plug(144, 1)}
+      {tube.id === 'A' ? (
+        <g>
+          <ellipse cx="100" cy="90" rx="29" ry="38" fill={shell} fillOpacity="0.42" />
+          {dots(packed(64, 100, 90, 26, 35), 2.3, line, 0.34)}
+        </g>
+      ) : (
+        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M 86 62 C 122 54, 126 78, 100 84 C 72 90, 76 112, 100 110 C 126 106, 122 126, 90 124" stroke={line} strokeWidth="8" />
+          <path d="M 86 62 C 122 54, 126 78, 100 84 C 72 90, 76 112, 100 110 C 126 106, 122 126, 90 124" stroke="#c9a04e" strokeWidth="4.8" />
+        </g>
+      )}
+      {caption(tube.id === 'A' ? 'barrel, clear plug in each end' : 'larva inside, same shell and plugs', line)}
+    </g>
+  );
+}
+
+function plasmodiumPanelShapes(tube: TubeVisual) {
+  const line = tube.colors.base;
+  const cell = '#d88a86';
+  const parasite = '#5d5c9e';
+  const stipple = '#c2506e';
+  const normal = (
+    <g>
+      {/* drawn to the same scale as the infected cells, so size can be compared */}
+      {redCell(48, 48, 33, 33, cell, 0.3)}
+      <text x="48" y="51" textAnchor="middle" fill={line} fontSize="8" fontFamily="sans-serif">normal</text>
+    </g>
+  );
+
+  if (tube.id === 'A') {
+    return (
+      <g>
+        {normal}
+        <g transform="translate(24 21) scale(0.9)">
+        {redCell(114, 98, 58, 58, cell)}
+        {dots(scatter(62, 11, 114, 98, 53), 1.6, stipple, 0.85)}
+        <path d="M 88 88 C 94 68, 112 80, 122 66 C 136 56, 152 74, 140 88 C 130 98, 150 108, 136 122 C 122 134, 108 116, 98 126 C 84 132, 78 108, 88 88 Z" fill={parasite} fillOpacity="0.55" stroke={parasite} strokeWidth="1.3" />
+        <ellipse cx="106" cy="96" rx="9" ry="7" fill={tube.colors.slant} fillOpacity="0.8" />
+        <circle cx="132" cy="80" r="6" fill={CHROMATIN} />
+        </g>
+        {caption('enlarged cell, dots, ameboid', line)}
+      </g>
+    );
+  }
+
+  if (tube.id === 'C') {
+    return (
+      <g>
+        {normal}
+        <g transform="translate(29 22) scale(0.88)">
+        <path d="M 112 40 L 118 32 L 122 42 L 130 36 L 132 48 C 150 62, 156 96, 146 124 C 138 146, 118 156, 102 150 C 80 142, 70 116, 74 90 C 76 66, 88 48, 98 44 L 100 34 L 106 42 Z" fill={cell} fillOpacity="0.42" stroke={cell} strokeWidth="1.6" strokeLinejoin="round" />
+        {dots(scatter(42, 19, 112, 100, 36), 1.6, stipple, 0.85)}
+        <path d="M 96 98 C 98 82, 126 80, 130 98 C 132 116, 98 118, 96 98 Z" fill={parasite} fillOpacity="0.6" stroke={parasite} strokeWidth="1.3" />
+        <circle cx="122" cy="94" r="6" fill={CHROMATIN} />
+        </g>
+        {caption('oval, ragged end, dots', line)}
+      </g>
+    );
+  }
+
+  if (tube.id === 'D') {
+    const ringForm = (x: number, y: number, spots: Point[]) => (
+      <g key={`${x}-${y}`}>
+        <circle cx={x} cy={y} r="7" fill="none" stroke={parasite} strokeWidth="1.7" />
+        {dots(spots, 2.4, CHROMATIN)}
+      </g>
+    );
+    const banana: Curve = [[116, 122], [118, 74], [172, 70], [178, 112]];
+
+    return (
+      <g>
+        {normal}
+        {redCell(74, 123, 33, 33, cell)}
+        {ringForm(62, 111, [[56, 107]])}
+        {ringForm(89, 117, [[83, 113], [95, 113]])}
+        {ringForm(70, 137, [[76, 141]])}
+        <path d={ribbon(banana, (t) => 9.5 * roundEnds(t))} fill={parasite} fillOpacity="0.62" stroke={line} strokeWidth="1.5" strokeLinejoin="round" />
+        <ellipse cx="146" cy="84.5" rx="8" ry="4.6" fill={CHROMATIN} fillOpacity="0.8" />
+        {dots([[135, 87], [141, 80], [146, 90], [152, 80], [157, 86]], 1.5, PIGMENT)}
+        {caption('fine rings, banana gametocyte', line)}
+      </g>
+    );
+  }
+
+  return (
+    <g>
+      {normal}
+      <g transform="translate(40 38) scale(0.75)">
+      {redCell(114, 98, 44, 44, cell)}
+      <rect x="73" y="86" width="82" height="24" rx="9" transform="rotate(-18 114 98)" fill={parasite} fillOpacity="0.62" stroke={parasite} strokeWidth="1.3" />
+      <ellipse cx="134" cy="91" rx="10" ry="5" transform="rotate(-18 134 91)" fill={CHROMATIN} />
+      {dots([[88, 106], [98, 101], [108, 103], [116, 96], [146, 90]], 2.2, PIGMENT)}
+      </g>
+      {caption('normal-size cell, band across it', line)}
+    </g>
+  );
+}
+
+function histoplasmaShapes(tube: TubeVisual) {
+  const body = tube.colors.butt;
+  const line = tube.colors.base;
+
+  if (tube.id === 'B') {
+    const macroconidium = (x: number, y: number, radius: number) => (
+      <g key={`${x}-${y}`}>
+        {/* finger-like knobs stand out from the wall */}
+        {ring(13, 0, 0, 1, x).map(([dx, dy], index) => (
+          <line key={index} x1={x + dx * radius} y1={y + dy * radius} x2={round(x + dx * (radius + 7))} y2={round(y + dy * (radius + 7))} stroke={line} strokeWidth="5" strokeLinecap="round" />
+        ))}
+        <circle cx={x} cy={y} r={radius} fill="#a9c79c" stroke={line} strokeWidth="3.4" />
+        {dots(packed(9, x, y, radius * 0.6, radius * 0.6), 1.6, line, 0.4)}
+      </g>
+    );
+
+    return (
+      <g>
+        {septateHypha([[18, 130], [70, 122], [130, 118], [182, 112]], 3.2, body, line, 6)}
+        {septateHypha([[74, 123], [73, 115], [71, 106], [70, 96]], 2.6, body, line, 0)}
+        {septateHypha([[136, 117], [137, 108], [138, 98], [138, 88]], 2.6, body, line, 0)}
+        {macroconidium(68, 74, 21)}
+        {macroconidium(138, 64, 23)}
+        {/* small smooth microconidia on the same hypha */}
+        {([[36, 119], [104, 111], [164, 105], [48, 137], [112, 130], [158, 124]] as Point[]).map(([x, y]) => <circle key={x} cx={x} cy={y} r="4" fill={body} stroke={line} strokeWidth="1" />)}
+        {caption('knobs stand out from the wall', line)}
+      </g>
+    );
+  }
+
+  return (
+    <g>
+      <path d="M 40 70 C 56 36, 112 26, 146 44 C 174 60, 176 108, 154 132 C 128 156, 76 156, 50 134 C 28 116, 28 92, 40 70 Z" fill={body} fillOpacity="0.22" stroke={line} strokeWidth="2" />
+      <path d="M 128 54 C 150 52, 164 74, 158 94 C 152 104, 140 92, 134 80 C 130 72, 118 62, 128 54 Z" fill={line} fillOpacity="0.62" />
+      {([[60, 76], [80, 58], [104, 52], [86, 82], [112, 78], [56, 102], [78, 106], [102, 104], [126, 106], [70, 130], [96, 130], [122, 132], [146, 120]] as Point[]).map(([x, y], index) => (
+        <g key={index} transform={`rotate(${index * 47} ${x} ${y})`}>
+          <ellipse cx={x} cy={y} rx="9" ry="7" fill="#fbfdfc" fillOpacity="0.95" />
+          <path d={`M ${x - 6} ${y} C ${x - 5} ${y - 6}, ${x + 5} ${y - 6}, ${x + 6} ${y} C ${x + 3} ${y + 3}, ${x - 3} ${y + 3}, ${x - 6} ${y} Z`} fill={line} />
+        </g>
+      ))}
+      {caption('tiny yeasts packed in a macrophage', line)}
+    </g>
+  );
+}
+
+function cryptococcusShapes(tube: TubeVisual) {
+  const body = tube.colors.butt;
+  const line = tube.colors.base;
+
+  if (tube.id === 'B') {
+    return (
+      <g>
+        <circle cx="84" cy="100" r="42" fill={body} fillOpacity="0.36" stroke={line} strokeWidth="3" />
+        {/* bud first, then a pinched neck over both walls */}
+        <circle cx="141" cy="62" r="20" fill={body} fillOpacity="0.36" stroke={line} strokeWidth="2.6" />
+        <path d="M 117.5 74.5 L 125 69.5 L 128 74 L 120.5 79 Z" fill={tube.colors.slant} stroke={line} strokeWidth="1.6" strokeLinejoin="round" />
+        <circle cx="76" cy="108" r="9" fill={line} fillOpacity="0.4" />
+        <line x1="146" y1="104" x2="126" y2="79" stroke={line} strokeWidth="1.1" />
+        {note(156, 114, 'narrow neck', line)}
+        {caption('bud held by a narrow neck', line)}
+      </g>
+    );
+  }
+
+  const yeast = (x: number, y: number, halo: number, cell: number) => (
+    <g key={`${x}-${y}`}>
+      <circle cx={x} cy={y} r={halo} fill="#f7f9fa" />
+      <circle cx={x} cy={y} r={cell} fill="#c9d6de" stroke={line} strokeWidth="2" />
+      <circle cx={x - cell * 0.25} cy={y - cell * 0.2} r={cell * 0.26} fill={line} fillOpacity="0.4" />
+    </g>
+  );
+
+  return (
+    <g>
+      {/* the ink darkens the background, and the capsule keeps it out */}
+      <circle cx="100" cy="90" r="70" fill="#2b3238" />
+      {dots(scatter(90, 23, 100, 90, 67), 0.9, '#8b98a0', 0.7)}
+      {yeast(80, 80, 34, 16)}
+      {yeast(138, 112, 21, 10)}
+      {yeast(130, 52, 16, 7)}
+      {caption('capsule keeps the ink out', line)}
+    </g>
+  );
+}
+
+const conidium = (x: number, y: number, rx: number, ry: number, turn: number, fill: string, line: string) => (
+  <ellipse key={`${x}-${y}`} cx={x} cy={y} rx={rx} ry={ry} transform={`rotate(${turn} ${x} ${y})`} fill={fill} stroke={line} strokeWidth="1.2" />
+);
+
+function cladosporiumShapes(tube: TubeVisual) {
+  const body = tube.colors.butt;
+  const line = tube.colors.base;
+
+  if (tube.id === 'B') {
+    // Each chain starts at the stalk and forks; cells get smaller to the tip.
+    const chain = (x: number, y: number, angle: number, count: number, size: number) => {
+      const radians = (angle * Math.PI) / 180;
+      return Array.from({ length: count }, (_, i) => {
+        const s = size * Math.pow(0.93, i);
+        const d = Array.from({ length: i }, (_, k) => 1.9 * size * Math.pow(0.93, k)).reduce((a, b) => a + b, 0);
+        return conidium(round(x + Math.cos(radians) * d), round(y + Math.sin(radians) * d), round(s), round(s * 0.6), angle, body, line);
+      });
+    };
+
+    return (
+      <g>
+        <path d="M 96 160 L 97 118 L 103 118 L 104 160 Z" fill={body} stroke={line} strokeWidth="1.4" />
+        {chain(100, 109, -90, 2, 10)}
+        {chain(89, 79, -128, 5, 8.6)}
+        {chain(111, 79, -52, 5, 8.6)}
+        {chain(100, 72, -90, 3, 8)}
+        {chain(66, 70, -168, 3, 7)}
+        {chain(134, 70, -12, 3, 7)}
+        {caption('chains fork and break apart easily', line)}
+      </g>
+    );
+  }
+
+  return (
+    <g>
+      <path d="M 92 162 L 94 126 L 106 126 L 108 162 Z" fill={body} stroke={line} strokeWidth="1.6" />
+      {/* one large shield cell at the fork, with dark scars at its corners */}
+      <path d="M 92 124 C 88 104, 70 90, 62 66 C 74 72, 88 72, 100 62 C 112 72, 126 72, 138 66 C 130 90, 112 104, 108 124 Z" fill={body} fillOpacity="0.85" stroke={line} strokeWidth="2.2" strokeLinejoin="round" />
+      <g stroke={line} strokeWidth="5" strokeLinecap="round">
+        <line x1="58" y1="66" x2="67" y2="63" />
+        <line x1="96" y1="60" x2="104" y2="60" />
+        <line x1="133" y1="63" x2="142" y2="66" />
+      </g>
+      {conidium(52, 48, 13, 8, 62, body, line)}
+      {conidium(100, 42, 13, 8, 90, body, line)}
+      {conidium(148, 48, 13, 8, 118, body, line)}
+      <line x1="146" y1="84" x2="139" y2="71" stroke={line} strokeWidth="1.1" />
+      {note(158, 93, 'dark scar', line)}
+      {note(136, 122, 'shield cell', line, 'start')}
+      <line x1="133" y1="119" x2="112" y2="106" stroke={line} strokeWidth="1.1" />
+      {caption('shield shape where chains fork', line)}
+    </g>
+  );
+}
+
+function paecilomycesShapes(tube: TubeVisual) {
+  const body = tube.colors.butt;
+  const line = tube.colors.base;
+  // Wide at the base, then a long thin neck: the taper is the clue.
+  const phialide = (from: Point, to: Point, width: number) => {
+    const dx = to[0] - from[0];
+    const dy = to[1] - from[1];
+    const curve: Curve = [from, [from[0] + dx * 0.33, from[1] + dy * 0.33], [from[0] + dx * 0.66, from[1] + dy * 0.66], to];
+    return <path key={to.join()} d={ribbon(curve, (t) => (t < 0.26 ? width * (0.55 + 0.45 * Math.sin((t / 0.26) * (Math.PI / 2))) : 1.1 + (width - 1.1) * Math.pow(0.5 + 0.5 * Math.cos((Math.PI * (t - 0.26)) / 0.74), 1.5)))} fill={body} fillOpacity="0.85" stroke={line} strokeWidth="1.3" strokeLinejoin="round" />;
+  };
+
+  if (tube.id === 'B') {
+    const chains: Array<[Point, Point, Point]> = [
+      [[96, 122], [72, 96], [-7.4, -8.6]],
+      [[100, 120], [100, 88], [0.8, -11.2]],
+      [[104, 122], [128, 96], [7.6, -8.4]]
+    ];
+
+    return (
+      <g>
+        <path d="M 96 162 L 97 124 L 103 124 L 104 162 Z" fill={body} stroke={line} strokeWidth="1.3" />
+        {chains.map(([from, to, step]) => (
+          <g key={to[0]}>
+            {phialide(from, to, 5)}
+            {Array.from({ length: 6 }, (_, i) => conidium(round(to[0] + step[0] * (i + 0.5)), round(to[1] + step[1] * (i + 0.5)), 5.6, 4, (Math.atan2(step[1], step[0]) * 180) / Math.PI, body, line))}
+          </g>
+        ))}
+        {caption('loose chains spread apart', line)}
+      </g>
+    );
+  }
+
+  return (
+    <g>
+      <path d="M 95 162 L 96 124 L 104 124 L 105 162 Z" fill={body} stroke={line} strokeWidth="1.5" />
+      {phialide([94, 126], [38, 62], 8.5)}
+      {phialide([97, 122], [76, 38], 8.5)}
+      {phialide([103, 122], [124, 38], 8.5)}
+      {phialide([106, 126], [162, 62], 8.5)}
+      <line x1="152" y1="112" x2="131" y2="104" stroke={line} strokeWidth="1.1" />
+      {note(168, 119, 'wide base', line)}
+      <line x1="160" y1="40" x2="155" y2="65" stroke={line} strokeWidth="1.1" />
+      {note(160, 36, 'thin neck', line)}
+      {caption('long phialides that taper', line)}
+    </g>
+  );
+}
+
+function respiratoryNaatShapes(tube: TubeVisual) {
+  const accent = tube.colors.butt;
+  const line = tube.colors.base;
+
+  if (tube.id === 'A') {
+    return (
+      <g>
+        {/* collection swab */}
+        <line x1="62" y1="152" x2="62" y2="66" stroke={line} strokeWidth="3" strokeLinecap="round" />
+        <ellipse cx="62" cy="50" rx="8" ry="19" fill="#ffffff" stroke={line} strokeWidth="1.8" />
+        {/* transport tube */}
+        <rect x="103" y="34" width="46" height="24" rx="4" fill={accent} stroke={line} strokeWidth="1.8" />
+        <path d="M 108 58 L 108 136 C 108 156, 144 156, 144 136 L 144 58 Z" fill="#ffffff" fillOpacity="0.75" stroke={line} strokeWidth="1.8" />
+        <path d="M 110 98 L 110 136 C 110 153, 142 153, 142 136 L 142 98 Z" fill={accent} fillOpacity="0.6" />
+        <rect x="113" y="68" width="26" height="22" rx="2" fill="#f8f5ee" stroke={line} strokeWidth="0.8" />
+        <path d="M 117 76 L 135 76 M 117 83 L 130 83" stroke={line} strokeWidth="1.3" opacity="0.6" />
+        {caption('swab and transport tube', line)}
+      </g>
+    );
+  }
+
+  const detected = tube.id === 'B';
+
+  return (
+    <g>
+      <path d="M 36 36 L 36 146 L 170 146" fill="none" stroke={line} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <text x="28" y="92" textAnchor="middle" transform="rotate(-90 28 92)" fill={line} fontSize="8" fontFamily="sans-serif">signal</text>
+      {note(103, 158, 'cycles', line)}
+      <line x1="36" y1="98" x2="170" y2="98" stroke={line} strokeWidth="1.6" strokeDasharray="6 4" />
+      {note(40, 93, 'threshold', line, 'start')}
+      {detected ? (
+        <g>
+          <path d="M 40 138 C 84 138, 98 134, 112 104 C 124 74, 134 54, 166 50" fill="none" stroke={line} strokeWidth="4" strokeLinecap="round" />
+          <circle cx="114.6" cy="98" r="6.5" fill={accent} stroke={line} strokeWidth="2" />
+        </g>
+      ) : (
+        <path d="M 40 138 C 70 136, 100 139, 130 136 C 146 135, 156 137, 166 135" fill="none" stroke={line} strokeWidth="4" strokeLinecap="round" />
+      )}
+      {caption(detected ? 'signal crosses the threshold' : 'signal stays below the threshold', line)}
+    </g>
+  );
+}
+
+function blastocystisShapes(tube: TubeVisual) {
+  const body = tube.colors.butt;
+  const line = tube.colors.base;
+
+  return (
+    <g>
+      <circle cx="100" cy="90" r="60" fill={body} fillOpacity="0.55" stroke={line} strokeWidth="2.2" />
+      <circle cx="100" cy="90" r="45" fill={tube.colors.slant} stroke={line} strokeWidth="1.2" />
+      {tube.id === 'B' && dots(packed(46, 100, 90, 38, 38), 3.6, line, 0.55)}
+      {/* nuclei sit in the thin rim, inside the cell wall */}
+      {ring(4, 100, 90, 52.5, 0.55).map(([x, y]) => (
+        <g key={`${x}-${y}`}>
+          <circle cx={x} cy={y} r="6" fill="#f3f1e6" stroke={line} strokeWidth="1.4" />
+          <circle cx={x} cy={y} r="2.6" fill={line} />
+        </g>
+      ))}
+      {tube.id === 'A' && note(100, 93, 'central vacuole', line)}
+      {caption(tube.id === 'A' ? 'large clear center, nuclei in the rim' : 'center filled with granules', line)}
+    </g>
+  );
+}
+
+function leishmaniaShapes(tube: TubeVisual) {
+  const body = tube.colors.butt;
+  const line = tube.colors.base;
+
+  if (tube.id === 'B') {
+    const cell: Curve = [[118, 78], [96, 96], [94, 122], [62, 146]];
+
+    return (
+      <g>
+        <path d="M 118 78 C 134 66, 122 54, 138 46 C 152 40, 148 28, 166 26" fill="none" stroke={line} strokeWidth="2" strokeLinecap="round" />
+        <path d={ribbon(cell, (t) => 1.6 + 10 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.88)), 0.85))} fill={body} fillOpacity="0.5" stroke={line} strokeWidth="1.8" strokeLinejoin="round" />
+        <rect x="104" y="88" width="9" height="3.8" rx="1.4" transform="rotate(38 108.5 90)" fill={line} />
+        <ellipse cx="95" cy="112" rx="6" ry="8" transform="rotate(14 95 112)" fill={CHROMATIN} fillOpacity="0.85" />
+        {note(158, 62, 'one flagellum', line)}
+        <line x1="136" y1="92" x2="115" y2="91" stroke={line} strokeWidth="1" />
+        {note(139, 95, 'kinetoplast', line, 'start')}
+        <line x1="128" y1="115" x2="104" y2="113" stroke={line} strokeWidth="1" />
+        {note(131, 118, 'nucleus', line, 'start')}
+        {caption('kinetoplast near the flagellum end', line)}
+      </g>
+    );
+  }
+
+  return (
+    <g>
+      <path d="M 38 74 C 52 36, 112 24, 148 46 C 178 66, 174 112, 150 134 C 122 158, 72 154, 46 130 C 28 112, 30 92, 38 74 Z" fill={body} fillOpacity="0.2" stroke={line} strokeWidth="2" />
+      <ellipse cx="142" cy="72" rx="19" ry="15" transform="rotate(38 142 72)" fill="#6d5796" fillOpacity="0.6" stroke="#4a3a80" strokeWidth="1.2" />
+      {([[64, 74, 20], [88, 56, 110], [112, 50, 60], [90, 84, 200], [116, 82, 330], [58, 102, 80], [82, 110, 10], [108, 110, 140], [134, 108, 250], [72, 134, 300], [100, 138, 45], [126, 132, 170]] as Array<[number, number, number]>).map(([x, y, turn]) => (
+        amastigote(x, y, 10.5, turn, body, line)
+      ))}
+      {caption('each: round nucleus + bar', line)}
+    </g>
+  );
+}
+
+function hepatitisBShapes(tube: TubeVisual) {
+  const line = tube.colors.base;
+  // Same reactive markers as before, now with a sign so color is not the only cue.
+  const reactive: Record<string, boolean[]> = {
+    A: [false, false, false],
+    B: [false, true, false],
+    C: [true, false, true]
+  };
+  const markers = ['HBsAg', 'anti-HBs', tube.id === 'C' ? 'anti-HBc IgM' : 'anti-HBc'];
+
+  return (
+    <g>
+      {markers.map((marker, index) => {
+        const y = 38 + index * 42;
+        const positive = (reactive[tube.id] ?? [])[index];
+        return (
+          <g key={marker}>
+            <rect x="24" y={y} width="152" height="32" rx="16" fill="#ffffff" fillOpacity="0.8" stroke={line} strokeWidth="1.2" />
+            <circle cx="42" cy={y + 16} r="11" fill={positive ? line : '#ffffff'} stroke={line} strokeWidth="1.6" />
+            <path d={positive ? `M 36 ${y + 16} L 48 ${y + 16} M 42 ${y + 10} L 42 ${y + 22}` : `M 37 ${y + 16} L 47 ${y + 16}`} stroke={positive ? '#ffffff' : line} strokeWidth="2.6" strokeLinecap="round" />
+            <text x="62" y={y + 20.5} fill={line} fontSize="12.5" fontFamily="sans-serif" fontWeight="bold">{marker}</text>
+          </g>
+        );
+      })}
+      {caption('+ positive,  \u2212 negative', line, 180)}
+    </g>
+  );
+}
+
 const redrawnRenderers: Partial<Record<VisualType, (tube: TubeVisual) => React.ReactNode>> = {
   'microscope-plasmodium': plasmodiumFalciparumShapes,
   'microscope-trypanosoma': trypanosomaShapes,
@@ -1007,7 +1657,21 @@ const redrawnRenderers: Partial<Record<VisualType, (tube: TubeVisual) => React.R
   'mycology-dermatophyte-panel': dermatophyteShapes,
   'mycology-aspergillus-fumigatus': aspergillusFumigatusShapes,
   'mycology-aspergillus-comparison': aspergillusComparisonShapes,
-  'virology-herpesvirus-cpe': herpesvirusShapes
+  'virology-herpesvirus-cpe': herpesvirusShapes,
+  'microscope-strongyloides': strongyloidesShapes,
+  'microscope-babesia': babesiaShapes,
+  'microscope-trichinella': trichinellaShapes,
+  'microscope-giardia': giardiaShapes,
+  'microscope-trichuris': trichurisShapes,
+  'microscope-plasmodium-panel': plasmodiumPanelShapes,
+  'microscope-blastocystis': blastocystisShapes,
+  'microscope-leishmania': leishmaniaShapes,
+  'mycology-histoplasma': histoplasmaShapes,
+  'mycology-cryptococcus': cryptococcusShapes,
+  'mycology-cladosporium': cladosporiumShapes,
+  'mycology-paecilomyces': paecilomycesShapes,
+  'virology-respiratory-naat': respiratoryNaatShapes,
+  'virology-hepatitis-b-serology': hepatitisBShapes
 };
 
 export function renderRedrawnVisual(tube: TubeVisual, visualType: VisualType) {

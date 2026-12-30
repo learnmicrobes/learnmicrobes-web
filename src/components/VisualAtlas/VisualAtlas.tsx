@@ -89,15 +89,13 @@ function renderCatalaseTest(tube: TubeVisual) {
             <circle cx="132" cy="90" r="3" fill="none" stroke="#475569" strokeWidth="0.5" />
             <circle cx="104" cy="118" r="2.5" fill="none" stroke="#475569" strokeWidth="0.5" />
 
-            <text x="115" y="103" textAnchor="middle" fill="#1e293b" fontSize="8" fontWeight="bold" fontFamily="sans-serif">BUBBLES</text>
             <text x="115" y="150" textAnchor="middle" fill="#38bdf8" fontSize="10" fontWeight="bold" fontFamily="sans-serif">Copious Bubbling</text>
           </>
         ) : (
           <>
             {/* Negative */}
-            <path d="M 102,96 Q 115,92 128,102 T 115,108" fill="none" stroke="#94a3b8" strokeWidth="5" strokeLinecap="round" opacity="0.4" />
-            <text x="115" y="103" textAnchor="middle" fill="#cbd5e1" fontSize="8" fontWeight="bold" fontFamily="sans-serif">NO BUBBLES</text>
-            <text x="115" y="150" textAnchor="middle" fill="#94a3b8" fontSize="10" fontWeight="bold" fontFamily="sans-serif">No Bubbling</text>
+            <path d="M 102,96 Q 115,92 128,102 T 115,108" fill="none" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" opacity="0.75" />
+            <text x="115" y="150" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="bold" fontFamily="sans-serif">No Bubbling</text>
           </>
         )}
 
@@ -290,11 +288,11 @@ function renderCAMPTest(tube: TubeVisual) {
         <rect x="128" y="131" width="67" height="8" fill="#fef08a" fillOpacity="0.35" rx="2" />
         
         {/* Annotations */}
-        <text x="45" y="103" fill="#cbd5df" fontSize="8" fontWeight="bold" fontFamily="sans-serif">Streak A (GBS)</text>
-        <text x="45" y="113" fill="#38bdf8" fontSize="8" fontWeight="bold" fontFamily="sans-serif">CAMP Positive (+)</text>
+        <text x="21" y="104" fill="#cbd5df" fontSize="8" fontWeight="bold" fontFamily="sans-serif">Streak A (GBS)</text>
+        <text x="21" y="115" fill="#ffffff" fontSize="8" fontWeight="bold" fontFamily="sans-serif">CAMP Positive (+)</text>
 
-        <text x="175" y="153" textAnchor="end" fill="#cbd5df" fontSize="8" fontWeight="bold" fontFamily="sans-serif">Streak B (GAS)</text>
-        <text x="175" y="163" textAnchor="end" fill="#94a3b8" fontSize="8" fontWeight="bold" fontFamily="sans-serif">CAMP Negative (-)</text>
+        <text x="188" y="153" textAnchor="end" fill="#cbd5df" fontSize="8" fontWeight="bold" fontFamily="sans-serif">Streak B (GAS)</text>
+        <text x="183" y="164" textAnchor="end" fill="#ffffff" fontSize="8" fontWeight="bold" fontFamily="sans-serif">CAMP Negative (-)</text>
 
         {/* High contrast label for S. aureus streak at bottom */}
         <rect x="62" y="202" width="96" height="14" fill="#1e293b" rx="3" stroke="#cbd5e1" strokeWidth="0.5" />
@@ -404,7 +402,8 @@ function renderCoagulase(tube: TubeVisual) {
           {/* Slide Background Surface */}
           <rect x="15" y="15" width="170" height="170" fill="#0f172a" rx="8" stroke="#1e293b" strokeWidth="1" />
 
-          {/* Diagnostic Well Card with bright blue plastic rim */}
+          {/* Diagnostic Well Card with bright blue plastic rim. Raised so the result reads below it. */}
+          <g transform="translate(0 -13)">
           <circle cx="100" cy="100" r="65" fill="#1e293b" stroke="#0ea5e9" strokeWidth="6" filter={`url(#slide-shadow-coag-${tube.id})`} />
           <circle cx="100" cy="100" r="59" fill="none" stroke="#38bdf8" strokeWidth="1.5" opacity="0.6" />
 
@@ -432,8 +431,7 @@ function renderCoagulase(tube: TubeVisual) {
               <circle cx="95" cy="122" r="1.2" fill="#cbd5e1" />
               <circle cx="106" cy="120" r="1.8" fill="#f1f5f9" />
               
-              <text x="100" y="103" textAnchor="middle" fill="#38bdf8" fontSize="8" fontWeight="bold" fontFamily="sans-serif" letterSpacing="0.5">CLUMPING</text>
-              <text x="100" y="150" textAnchor="middle" fill="#38bdf8" fontSize="10" fontWeight="bold" fontFamily="sans-serif">Slide Positive</text>
+              <text x="100" y="189" textAnchor="middle" fill="#38bdf8" fontSize="10" fontWeight="bold" fontFamily="sans-serif">Clumps (Positive)</text>
             </>
           ) : (
             <>
@@ -444,10 +442,10 @@ function renderCoagulase(tube: TubeVisual) {
               <path d="M 75,70 A 30,30 0 0,1 125,70" fill="none" stroke="#ffffff" strokeWidth="2.5" opacity="0.25" strokeLinecap="round" />
               <path d="M 72,130 A 30,30 0 0,0 128,130" fill="none" stroke="#ffffff" strokeWidth="0.8" opacity="0.1" strokeLinecap="round" />
 
-              <text x="100" y="103" textAnchor="middle" fill="#cbd5e1" fontSize="8" fontWeight="bold" fontFamily="sans-serif" letterSpacing="0.5">SMOOTH</text>
-              <text x="100" y="150" textAnchor="middle" fill="#94a3b8" fontSize="10" fontWeight="bold" fontFamily="sans-serif">Slide Negative</text>
+              <text x="100" y="189" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="bold" fontFamily="sans-serif">Smooth (Negative)</text>
             </>
           )}
+          </g>
         </svg>
         <strong>{tube.label}</strong>
         <span>{tube.name}</span>
@@ -502,11 +500,11 @@ function renderCoagulase(tube: TubeVisual) {
           {/* Annotation overlay */}
           {isPositive ? (
             <>
-              <text x="100" y="155" textAnchor="middle" fill="#38bdf8" fontSize="10" fontWeight="bold" fontFamily="sans-serif">Firm Clot (Positive)</text>
+              <text x="100" y="176" textAnchor="middle" fill="#38bdf8" fontSize="10" fontWeight="bold" fontFamily="sans-serif">Firm Clot (Positive)</text>
             </>
           ) : (
             <>
-              <text x="100" y="155" textAnchor="middle" fill="#94a3b8" fontSize="10" fontWeight="bold" fontFamily="sans-serif">Liquid (Negative)</text>
+              <text x="100" y="176" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="bold" fontFamily="sans-serif">Liquid (Negative)</text>
             </>
           )}
         </svg>
@@ -618,8 +616,8 @@ function renderDNase(tube: TubeVisual) {
             <path d="M 75,100 Q 100,85 125,100" fill="none" stroke="#f5e6c4" strokeWidth="6.5" strokeLinecap="round" opacity="0.9" />
             <path d="M 75,100 Q 100,85 125,100" fill="none" stroke="#fdfbf7" strokeWidth="4" strokeLinecap="round" opacity="0.95" />
             
-            <text x="100" y="65" textAnchor="middle" fill="#e0f2f1" fontSize="9" fontWeight="bold" fontFamily="sans-serif" letterSpacing="0.5">ZONE OF HYDROLYSIS</text>
-            <text x="100" y="148" textAnchor="middle" fill="#2dd4bf" fontSize="10" fontWeight="bold" fontFamily="sans-serif">Cleared Zone (Positive)</text>
+            <text x="100" y="65" textAnchor="middle" fill="#ffffff" fontSize="9" fontWeight="bold" fontFamily="sans-serif" letterSpacing="0.5">ZONE OF HYDROLYSIS</text>
+            <text x="100" y="148" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="bold" fontFamily="sans-serif">Cleared Zone (Positive)</text>
           </>
         ) : (
           <>
@@ -628,8 +626,8 @@ function renderDNase(tube: TubeVisual) {
             <path d="M 75,100 Q 100,85 125,100" fill="none" stroke="#f5e6c4" strokeWidth="6.5" strokeLinecap="round" opacity="0.9" />
             <path d="M 75,100 Q 100,85 125,100" fill="none" stroke="#fdfbf7" strokeWidth="4" strokeLinecap="round" opacity="0.95" />
 
-            <text x="100" y="65" textAnchor="middle" fill="#0d534b" fontSize="9" fontWeight="bold" fontFamily="sans-serif" letterSpacing="0.5" opacity="0.85">NO COLORLESS ZONE</text>
-            <text x="100" y="148" textAnchor="middle" fill="#94a3b8" fontSize="10" fontWeight="bold" fontFamily="sans-serif">Teal-Green (Negative)</text>
+            <text x="100" y="65" textAnchor="middle" fill="#ffffff" fontSize="9" fontWeight="bold" fontFamily="sans-serif" letterSpacing="0.5">NO COLORLESS ZONE</text>
+            <text x="100" y="148" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="bold" fontFamily="sans-serif">Teal-Green (Negative)</text>
           </>
         )}
 
@@ -713,7 +711,7 @@ function renderFlagellaStain(tube: TubeVisual) {
       <svg className="lia-plate-svg" viewBox="0 0 200 200" aria-hidden="true" style={{ display: 'block', margin: '0 auto' }}>
         <defs>
           <filter id={`flagella-glow-${tube.id}`} x="-25%" y="-25%" width="150%" height="150%">
-            <feGaussianBlur stdDeviation="1.6" />
+            <feGaussianBlur stdDeviation="0.7" />
           </filter>
           <radialGradient id={`field-flagella-${tube.id}`} cx="50%" cy="45%" r="70%">
             <stop offset="0%" stopColor="#f8fbff" />
@@ -749,8 +747,8 @@ function renderFlagellaStain(tube: TubeVisual) {
           )}
           {!isPeritrichous && !isPolar && !isLophotrichous && (
             <>
-              <path d="M58 56 C70 50, 82 59, 94 53" fill="none" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 4" opacity="0.75" />
-              <path d="M120 134 C132 126, 142 133, 154 125" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.7" />
+              <path d="M58 56 C70 50, 82 59, 94 53" fill="none" stroke="#7c8798" strokeWidth="1.8" strokeDasharray="4 4" />
+              <path d="M120 134 C132 126, 142 133, 154 125" fill="none" stroke="#7c8798" strokeWidth="1.8" strokeDasharray="4 4" />
             </>
           )}
           <path d="M76 100 C80 83, 119 82, 125 99 C130 117, 91 122, 76 100 Z" fill={cellFill} opacity="0.88" stroke="#312e81" strokeWidth="1.5" />
@@ -834,7 +832,7 @@ function renderHippurateHydrolysis(tube: TubeVisual) {
           </linearGradient>
         </defs>
         <rect x="18" y="18" width="164" height="164" rx="8" fill="#1886b8" opacity="0.9" />
-        <g transform="translate(0 0)" filter={`url(#hippurate-shadow-${tube.id})`}>
+        <g transform="translate(12 3) scale(0.88)" filter={`url(#hippurate-shadow-${tube.id})`}>
           <path d="M78 20 L78 154 A22 22 0 0 0 122 154 L122 20" fill="#ffffff" fillOpacity="0.08" stroke="#dbeafe" strokeWidth="2.3" />
           <path d="M80 108 L120 108 L120 154 A20 20 0 0 1 80 154 Z" fill={`url(#reaction-hippurate-${tube.id})`} opacity={isPositive ? 0.98 : 0.9} />
           <path d="M80 108 Q100 112 120 108" fill="none" stroke={isPositive ? '#c084fc' : '#ffffff'} strokeWidth="2.2" opacity="0.72" />
@@ -850,7 +848,7 @@ function renderHippurateHydrolysis(tube: TubeVisual) {
           <path d="M78 20 L78 154 A22 22 0 0 0 122 154 L122 20" fill={`url(#glass-hippurate-${tube.id})`} />
           <path d="M86 28 L86 155" stroke="#ffffff" strokeWidth="2.6" opacity="0.38" />
         </g>
-        <text x="100" y="178" textAnchor="middle" fill={isPositive ? '#ede9fe' : '#f8fafc'} fontSize="10" fontWeight="bold" fontFamily="sans-serif">
+        <text x="100" y="176" textAnchor="middle" fill={isPositive ? '#ede9fe' : '#f8fafc'} fontSize="10" fontWeight="bold" fontFamily="sans-serif">
           {isPositive ? 'Deep purple endpoint' : 'No purple endpoint'}
         </text>
       </svg>
@@ -888,7 +886,7 @@ function renderIndoleProduction(tube: TubeVisual) {
           </linearGradient>
         </defs>
         <rect x="18" y="18" width="164" height="164" rx="8" fill="#d6d0bf" opacity="0.72" />
-        <g filter={`url(#indole-shadow-${tube.id})`}>
+        <g transform="translate(12 3) scale(0.88)" filter={`url(#indole-shadow-${tube.id})`}>
           <path d="M78 20 L78 154 A22 22 0 0 0 122 154 L122 20" fill="#ffffff" fillOpacity="0.07" stroke="#dbe3ea" strokeWidth="2.3" />
           <path d="M80 73 L120 73 L120 154 A20 20 0 0 1 80 154 Z" fill={`url(#broth-indole-${tube.id})`} opacity="0.94" />
           <path d="M80 70 Q100 74 120 70 L120 87 Q100 91 80 87 Z" fill={`url(#ring-indole-${tube.id})`} opacity={isPositive ? 0.98 : 0.85} />
@@ -902,7 +900,7 @@ function renderIndoleProduction(tube: TubeVisual) {
           <path d="M78 20 L78 154 A22 22 0 0 0 122 154 L122 20" fill={`url(#glass-indole-${tube.id})`} />
           <path d="M86 28 L86 155" stroke="#ffffff" strokeWidth="2.6" opacity="0.38" />
         </g>
-        <text x="100" y="178" textAnchor="middle" fill={isPositive ? '#a11232' : '#7c6b32'} fontSize="10" fontWeight="bold" fontFamily="sans-serif">
+        <text x="100" y="176" textAnchor="middle" fill={isPositive ? '#a11232' : '#7c6b32'} fontSize="10" fontWeight="bold" fontFamily="sans-serif">
           {isPositive ? 'Red/pink ring' : 'No red ring'}
         </text>
       </svg>
@@ -1380,11 +1378,11 @@ function renderMUGTest(tube: TubeVisual) {
         <rect x="0" y="0" width="200" height="200" fill={`url(#uv-vignette-${tube.id})`} />
 
         {/* UV label */}
-        <text x="100" y="22" textAnchor="middle" fill="#4b5563" fontSize="8" fontWeight="bold" fontFamily="sans-serif" letterSpacing="2">366 nm UV</text>
+        <text x="100" y="22" textAnchor="middle" fill="#94a3b8" fontSize="8" fontWeight="bold" fontFamily="sans-serif" letterSpacing="2">366 nm UV</text>
 
         {/* Disk base */}
-        <circle cx="100" cy="105" r="42" fill="#f8fafc" filter={`url(#disk-shadow-mug-${tube.id})`} />
-        <circle cx="100" cy="105" r="41" fill="#e2e8f0" />
+        <circle cx="100" cy="105" r="42" fill={isPositive ? '#f8fafc' : '#1b2536'} filter={`url(#disk-shadow-mug-${tube.id})`} />
+        <circle cx="100" cy="105" r="41" fill={isPositive ? '#e2e8f0' : '#1b2536'} />
 
         {isPositive ? (
           <>
@@ -1400,15 +1398,15 @@ function renderMUGTest(tube: TubeVisual) {
           </>
         ) : (
           <>
-            {/* Inert white-grey disk */}
-            <circle cx="100" cy="105" r="40" fill="#cbd5e1" opacity="0.6" />
-            <ellipse cx="100" cy="109" rx="14" ry="8" fill="#94a3b8" opacity="0.55" />
-            <text x="100" y="172" textAnchor="middle" fill="#475569" fontSize="10" fontWeight="bold" fontFamily="sans-serif">No Fluorescence</text>
+            {/* Under UV a disk with no fluorescence stays dark */}
+            <circle cx="100" cy="105" r="40" fill="#273449" />
+            <ellipse cx="100" cy="109" rx="14" ry="8" fill="#46556d" />
+            <text x="100" y="172" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="bold" fontFamily="sans-serif">No Fluorescence</text>
           </>
         )}
 
         {/* Disk rim */}
-        <circle cx="100" cy="105" r="42" fill="none" stroke={isPositive ? '#1d4ed8' : '#64748b'} strokeWidth="1" opacity="0.45" />
+        <circle cx="100" cy="105" r="42" fill="none" stroke={isPositive ? '#1d4ed8' : '#64748b'} strokeWidth={isPositive ? 1 : 1.6} opacity={isPositive ? 0.45 : 0.9} />
       </svg>
       <strong>{tube.label}</strong>
       <span>{tube.name}</span>
@@ -1968,10 +1966,11 @@ function renderPhenylalanineDeaminase(tube: TubeVisual) {
         <rect x="35" y="38" width="50" height="76" rx="4" fill="#f8f5ee" />
         <line x1="43" y1="54" x2="77" y2="54" stroke="#94a3b8" strokeWidth="1.5" />
         <line x1="43" y1="66" x2="73" y2="66" stroke="#94a3b8" strokeWidth="1.5" />
-        <text x="60" y="86" textAnchor="middle" fill="#475569" fontSize="7.5" fontWeight="bold" fontFamily="sans-serif">
-          PHENYLALANINE
+        <text x="60" y="80" textAnchor="middle" fill="#475569" fontSize="7" fontWeight="bold" fontFamily="sans-serif">
+          <tspan x="60">PHENYL-</tspan>
+          <tspan x="60" dy="10">ALANINE</tspan>
         </text>
-        <text x="60" y="97" textAnchor="middle" fill="#475569" fontSize="7.5" fontWeight="bold" fontFamily="sans-serif">
+        <text x="60" y="100" textAnchor="middle" fill="#475569" fontSize="7" fontWeight="bold" fontFamily="sans-serif">
           DEAMINASE
         </text>
 
@@ -2481,70 +2480,6 @@ function renderXVFactorTest(tube: TubeVisual) {
   );
 }
 
-function renderGiardia(tube: TubeVisual) {
-  const isTrophozoite = tube.id === 'A';
-  const bg = tube.colors.slant;
-  const body = tube.colors.butt;
-  const detail = tube.colors.base;
-  return (
-    <div className="lia-tube-card lia-plate-card" key={tube.id}>
-      <div className="lia-letter">{tube.id}</div>
-      <svg className="lia-plate-svg" viewBox="0 0 200 200" aria-hidden="true" style={{ display: 'block', margin: '0 auto' }}>
-        <defs>
-          <radialGradient id={`giardia-bg-${tube.id}`} cx="50%" cy="45%" r="70%">
-            <stop offset="0%" stopColor={bg} stopOpacity="0.72" />
-            <stop offset="100%" stopColor={bg} stopOpacity="1" />
-          </radialGradient>
-          <filter id={`giardia-glow-${tube.id}`} x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor={body} floodOpacity="0.3" />
-          </filter>
-        </defs>
-        <rect x="8" y="8" width="184" height="184" rx="10" fill={`url(#giardia-bg-${tube.id})`} stroke="#c4beb2" strokeWidth="1.2" />
-        <circle cx="34" cy="40" r="5" fill="#b8b0a0" opacity="0.2" />
-        <circle cx="166" cy="46" r="4" fill="#b8b0a0" opacity="0.16" />
-        <circle cx="164" cy="162" r="5" fill="#b8b0a0" opacity="0.14" />
-        {isTrophozoite ? (
-          <g filter={`url(#giardia-glow-${tube.id})`}>
-            <path d="M 100 44 C 140 44, 158 68, 156 98 C 154 126, 134 150, 100 156 C 66 150, 46 126, 44 98 C 42 68, 60 44, 100 44" fill={body} fillOpacity="0.8" stroke="#3a2d6a" strokeWidth="1.5" />
-            <path d="M 68 58 C 56 72, 48 88, 50 106" fill="none" stroke="#ffffff" strokeWidth="3" opacity="0.28" strokeLinecap="round" />
-            <line x1="100" y1="62" x2="100" y2="150" stroke="#ffffff" strokeWidth="1.6" opacity="0.5" />
-            <ellipse cx="84" cy="72" rx="13" ry="11" fill="#ffffff" fillOpacity="0.32" stroke={detail} strokeWidth="1.6" />
-            <circle cx="84" cy="72" r="4" fill={detail} opacity="0.9" />
-            <ellipse cx="116" cy="72" rx="13" ry="11" fill="#ffffff" fillOpacity="0.32" stroke={detail} strokeWidth="1.6" />
-            <circle cx="116" cy="72" r="4" fill={detail} opacity="0.9" />
-            <ellipse cx="88" cy="112" rx="8" ry="5" fill="#ffffff" fillOpacity="0.38" stroke={detail} strokeWidth="1.2" transform="rotate(-25 88 112)" />
-            <ellipse cx="112" cy="112" rx="8" ry="5" fill="#ffffff" fillOpacity="0.38" stroke={detail} strokeWidth="1.2" transform="rotate(25 112 112)" />
-            <path d="M 94 48 C 88 36, 84 26, 80 14" fill="none" stroke={detail} strokeWidth="1.3" opacity="0.62" strokeLinecap="round" />
-            <path d="M 106 48 C 112 36, 116 26, 120 14" fill="none" stroke={detail} strokeWidth="1.3" opacity="0.62" strokeLinecap="round" />
-            <path d="M 46 92 C 36 86, 24 82, 14 76" fill="none" stroke={detail} strokeWidth="1.1" opacity="0.48" strokeLinecap="round" />
-            <path d="M 154 92 C 164 86, 176 82, 186 76" fill="none" stroke={detail} strokeWidth="1.1" opacity="0.48" strokeLinecap="round" />
-            <path d="M 94 152 C 88 164, 82 174, 78 186" fill="none" stroke={detail} strokeWidth="1.3" opacity="0.58" strokeLinecap="round" />
-            <path d="M 106 152 C 112 164, 118 174, 122 186" fill="none" stroke={detail} strokeWidth="1.3" opacity="0.58" strokeLinecap="round" />
-          </g>
-        ) : (
-          <g filter={`url(#giardia-glow-${tube.id})`}>
-            <ellipse cx="100" cy="102" rx="55" ry="43" fill="none" stroke={body} strokeWidth="2.5" opacity="0.45" />
-            <ellipse cx="100" cy="102" rx="52" ry="40" fill={body} fillOpacity="0.74" stroke={detail} strokeWidth="1.8" />
-            <path d="M 62 80 C 72 72, 84 70, 92 72" fill="none" stroke="#ffffff" strokeWidth="2.5" opacity="0.36" strokeLinecap="round" />
-            <ellipse cx="82" cy="83" rx="10" ry="9" fill="#ffffff" fillOpacity="0.28" stroke={detail} strokeWidth="1.8" />
-            <circle cx="82" cy="83" r="3.5" fill={detail} opacity="0.9" />
-            <ellipse cx="118" cy="83" rx="10" ry="9" fill="#ffffff" fillOpacity="0.28" stroke={detail} strokeWidth="1.8" />
-            <circle cx="118" cy="83" r="3.5" fill={detail} opacity="0.9" />
-            <ellipse cx="82" cy="121" rx="10" ry="9" fill="#ffffff" fillOpacity="0.28" stroke={detail} strokeWidth="1.8" />
-            <circle cx="82" cy="121" r="3.5" fill={detail} opacity="0.9" />
-            <ellipse cx="118" cy="121" rx="10" ry="9" fill="#ffffff" fillOpacity="0.28" stroke={detail} strokeWidth="1.8" />
-            <circle cx="118" cy="121" r="3.5" fill={detail} opacity="0.9" />
-            <path d="M 66 96 C 80 92, 100 102, 120 96" fill="none" stroke="#ffffff" strokeWidth="1.4" opacity="0.42" />
-            <path d="M 68 110 C 82 106, 100 112, 122 108" fill="none" stroke="#ffffff" strokeWidth="1.2" opacity="0.3" />
-          </g>
-        )}
-      </svg>
-      <strong>{tube.label}</strong>
-      <span>{tube.name}</span>
-    </div>
-  );
-}
-
 function renderCryptosporidium(tube: TubeVisual) {
   const isOocyst = tube.id === 'A';
   const bg = tube.colors.slant;
@@ -2679,53 +2614,6 @@ function renderEnterobius(tube: TubeVisual) {
   );
 }
 
-function renderStrongyloides(tube: TubeVisual) {
-  const isRhabditiform = tube.id === 'A';
-  const bg = tube.colors.slant;
-  const body = tube.colors.butt;
-  const detail = tube.colors.base;
-  return (
-    <div className="lia-tube-card lia-plate-card" key={tube.id}>
-      <div className="lia-letter">{tube.id}</div>
-      <svg className="lia-plate-svg" viewBox="0 0 200 200" aria-hidden="true" style={{ display: 'block', margin: '0 auto' }}>
-        <defs>
-          <radialGradient id={`strongy-bg-${tube.id}`} cx="50%" cy="45%" r="70%">
-            <stop offset="0%" stopColor={bg} stopOpacity="0.45" />
-            <stop offset="100%" stopColor={bg} stopOpacity="1" />
-          </radialGradient>
-          <filter id={`strongy-shadow-${tube.id}`} x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor={body} floodOpacity="0.2" />
-          </filter>
-        </defs>
-        <rect x="8" y="8" width="184" height="184" rx="10" fill={`url(#strongy-bg-${tube.id})`} stroke="#c0c8b8" strokeWidth="1.2" />
-        <g filter={`url(#strongy-shadow-${tube.id})`}>
-          {/* Larval body - elongated worm */}
-          <path d={isRhabditiform ? 'M 100 28 C 102 60, 104 90, 100 118 C 96 148, 98 162, 100 175' : 'M 100 22 C 103 55, 105 88, 100 118 C 95 148, 97 164, 100 180'} fill="none" stroke={body} strokeWidth="13" strokeLinecap="round" opacity="0.72" />
-          <path d={isRhabditiform ? 'M 100 28 C 102 60, 104 90, 100 118 C 96 148, 98 162, 100 175' : 'M 100 22 C 103 55, 105 88, 100 118 C 95 148, 97 164, 100 180'} fill="none" stroke={bg} strokeWidth="7" strokeLinecap="round" opacity="0.45" />
-          {isRhabditiform ? (
-            <>
-              {/* Short buccal channel */}
-              <rect x="93" y="28" width="14" height="10" rx="3" fill={detail} opacity="0.75" />
-              {/* Genital primordium (cell cluster mid-body) */}
-              <ellipse cx="100" cy="112" rx="9" ry="6" fill={detail} opacity="0.68" />
-              <text x="118" y="115" fill={detail} fontSize="8" fontFamily="sans-serif" opacity="0.65">GP</text>
-            </>
-          ) : (
-            <>
-              {/* Longer esophagus (filariform) */}
-              <rect x="93" y="22" width="14" height="26" rx="3" fill={detail} opacity="0.62" />
-              {/* Notched tail */}
-              <path d="M 96 172 C 94 178, 100 182, 104 178 C 100 174, 96 172, 96 172" fill={detail} opacity="0.65" stroke={detail} strokeWidth="1" />
-            </>
-          )}
-        </g>
-      </svg>
-      <strong>{tube.label}</strong>
-      <span>{tube.name}</span>
-    </div>
-  );
-}
-
 function renderHookworm(tube: TubeVisual) {
   const isFresh = tube.id === 'A';
   const bg = tube.colors.slant;
@@ -2765,173 +2653,6 @@ function renderHookworm(tube: TubeVisual) {
             <path d="M 100 62 C 128 70, 136 90, 122 108 C 108 126, 84 122, 82 104 C 80 86, 100 82, 108 96" fill="none" stroke={detail} strokeWidth="2.5" opacity="0.6" strokeLinecap="round" />
           )}
         </g>
-      </svg>
-      <strong>{tube.label}</strong>
-      <span>{tube.name}</span>
-    </div>
-  );
-}
-
-function renderTrichurisEgg(tube: TubeVisual) {
-  const isEmbryonated = tube.id === 'B';
-  const bg = tube.colors.slant;
-  const shell = tube.colors.butt;
-  const detail = tube.colors.base;
-  return (
-    <div className="lia-tube-card lia-plate-card" key={tube.id}>
-      <div className="lia-letter">{tube.id}</div>
-      <svg className="lia-plate-svg" viewBox="0 0 200 200" aria-hidden="true" style={{ display: 'block', margin: '0 auto' }}>
-        <defs>
-          <radialGradient id={`trichuris-bg-${tube.id}`} cx="50%" cy="45%" r="70%">
-            <stop offset="0%" stopColor={bg} stopOpacity="0.5" />
-            <stop offset="100%" stopColor={bg} stopOpacity="1" />
-          </radialGradient>
-          <filter id={`trichuris-shadow-${tube.id}`} x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor={shell} floodOpacity="0.22" />
-          </filter>
-        </defs>
-        <rect x="8" y="8" width="184" height="184" rx="10" fill={`url(#trichuris-bg-${tube.id})`} stroke="#b8a880" strokeWidth="1.2" />
-        <g filter={`url(#trichuris-shadow-${tube.id})`}>
-          {/* Barrel body */}
-          <rect x="50" y="68" width="100" height="64" rx="22" fill={shell} fillOpacity="0.28" stroke={shell} strokeWidth="2.8" />
-          {/* Inner content */}
-          {isEmbryonated ? (
-            <path d="M 88 82 C 110 85, 118 96, 108 108 C 98 120, 82 116, 82 104 C 82 92, 96 90, 104 100" fill="none" stroke={detail} strokeWidth="2.2" opacity="0.58" strokeLinecap="round" />
-          ) : (
-            <ellipse cx="100" cy="100" rx="28" ry="22" fill={detail} fillOpacity="0.28" stroke={detail} strokeWidth="1" />
-          )}
-          {/* Left bipolar hyaline plug */}
-          <ellipse cx="50" cy="100" rx="15" ry="13" fill="#f8f2d8" stroke={shell} strokeWidth="2" opacity="0.92" />
-          {/* Right bipolar hyaline plug */}
-          <ellipse cx="150" cy="100" rx="15" ry="13" fill="#f8f2d8" stroke={shell} strokeWidth="2" opacity="0.92" />
-        </g>
-      </svg>
-      <strong>{tube.label}</strong>
-      <span>{tube.name}</span>
-    </div>
-  );
-}
-
-function renderBabesia(tube: TubeVisual) {
-  const isTetrad = tube.id === 'B';
-  const bg = tube.colors.slant;
-  const rbc = tube.colors.butt;
-  const detail = tube.colors.base;
-  return (
-    <div className="lia-tube-card lia-plate-card" key={tube.id}>
-      <div className="lia-letter">{tube.id}</div>
-      <svg className="lia-plate-svg" viewBox="0 0 200 200" aria-hidden="true" style={{ display: 'block', margin: '0 auto' }}>
-        <defs>
-          <radialGradient id={`bab-bg-${tube.id}`} cx="50%" cy="45%" r="70%">
-            <stop offset="0%" stopColor={bg} stopOpacity="0.5" />
-            <stop offset="100%" stopColor={bg} stopOpacity="1" />
-          </radialGradient>
-          <radialGradient id={`bab-rbc-${tube.id}`} cx="50%" cy="50%" r="60%">
-            <stop offset="0%" stopColor={rbc} stopOpacity="0.18" />
-            <stop offset="100%" stopColor={rbc} stopOpacity="0.40" />
-          </radialGradient>
-          <filter id={`bab-shadow-${tube.id}`} x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor={rbc} floodOpacity="0.22" />
-          </filter>
-        </defs>
-        <rect x="8" y="8" width="184" height="184" rx="10" fill={`url(#bab-bg-${tube.id})`} stroke="#c0a8a0" strokeWidth="1.2" />
-        {isTetrad ? (
-          <g filter={`url(#bab-shadow-${tube.id})`}>
-            {/* RBC */}
-            <ellipse cx="100" cy="100" rx="64" ry="54" fill={`url(#bab-rbc-${tube.id})`} stroke={rbc} strokeWidth="2" />
-            <ellipse cx="100" cy="100" rx="26" ry="22" fill={bg} fillOpacity="0.5" stroke="none" />
-            {/* Maltese cross tetrad - 4 pear-shaped merozoites */}
-            <circle cx="100" cy="78" r="10" fill="none" stroke={detail} strokeWidth="2.2" opacity="0.88" />
-            <circle cx="100" cy="76" r="3" fill={detail} opacity="0.88" />
-            <circle cx="100" cy="122" r="10" fill="none" stroke={detail} strokeWidth="2.2" opacity="0.88" />
-            <circle cx="100" cy="124" r="3" fill={detail} opacity="0.88" />
-            <circle cx="78" cy="100" r="10" fill="none" stroke={detail} strokeWidth="2.2" opacity="0.88" />
-            <circle cx="76" cy="100" r="3" fill={detail} opacity="0.88" />
-            <circle cx="122" cy="100" r="10" fill="none" stroke={detail} strokeWidth="2.2" opacity="0.88" />
-            <circle cx="124" cy="100" r="3" fill={detail} opacity="0.88" />
-            {/* Cross lines connecting them */}
-            <line x1="100" y1="88" x2="100" y2="112" stroke={detail} strokeWidth="1.2" opacity="0.4" />
-            <line x1="88" y1="100" x2="112" y2="100" stroke={detail} strokeWidth="1.2" opacity="0.4" />
-          </g>
-        ) : (
-          <g filter={`url(#bab-shadow-${tube.id})`}>
-            {/* RBC with multiple small rings */}
-            <ellipse cx="100" cy="100" rx="65" ry="55" fill={`url(#bab-rbc-${tube.id})`} stroke={rbc} strokeWidth="2" />
-            <ellipse cx="100" cy="100" rx="27" ry="23" fill={bg} fillOpacity="0.5" stroke="none" />
-            {/* Ring 1 */}
-            <circle cx="70" cy="84" r="8" fill="none" stroke={detail} strokeWidth="2" opacity="0.85" />
-            <circle cx="69" cy="82" r="2.2" fill={detail} opacity="0.85" />
-            {/* Ring 2 */}
-            <circle cx="128" cy="88" r="8" fill="none" stroke={detail} strokeWidth="2" opacity="0.82" />
-            <circle cx="127" cy="86" r="2.2" fill={detail} opacity="0.82" />
-            {/* Ring 3 */}
-            <circle cx="82" cy="120" r="7" fill="none" stroke={detail} strokeWidth="2" opacity="0.78" />
-            <circle cx="81" cy="118" r="2" fill={detail} opacity="0.78" />
-            {/* Extracellular ring - outside RBC */}
-            <circle cx="150" cy="140" r="7" fill="none" stroke={detail} strokeWidth="2" opacity="0.7" />
-            <circle cx="149" cy="138" r="2" fill={detail} opacity="0.7" />
-          </g>
-        )}
-      </svg>
-      <strong>{tube.label}</strong>
-      <span>{tube.name}</span>
-    </div>
-  );
-}
-
-function renderLeishmania(tube: TubeVisual) {
-  const isAmastigote = tube.id === 'A';
-  const bg = tube.colors.slant;
-  const body = tube.colors.butt;
-  const detail = tube.colors.base;
-  return (
-    <div className="lia-tube-card lia-plate-card" key={tube.id}>
-      <div className="lia-letter">{tube.id}</div>
-      <svg className="lia-plate-svg" viewBox="0 0 200 200" aria-hidden="true" style={{ display: 'block', margin: '0 auto' }}>
-        <defs>
-          <radialGradient id={`leish-bg-${tube.id}`} cx="50%" cy="45%" r="70%">
-            <stop offset="0%" stopColor={bg} stopOpacity="0.5" />
-            <stop offset="100%" stopColor={bg} stopOpacity="1" />
-          </radialGradient>
-          <filter id={`leish-shadow-${tube.id}`} x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor={body} floodOpacity="0.22" />
-          </filter>
-        </defs>
-        <rect x="8" y="8" width="184" height="184" rx="10" fill={`url(#leish-bg-${tube.id})`} stroke="#c0a898" strokeWidth="1.2" />
-        {isAmastigote ? (
-          <g filter={`url(#leish-shadow-${tube.id})`}>
-            {/* Macrophage/Kupffer cell outline */}
-            <ellipse cx="100" cy="100" rx="72" ry="65" fill={body} fillOpacity="0.14" stroke={body} strokeWidth="2" />
-            {/* Host nucleus */}
-            <ellipse cx="138" cy="72" rx="16" ry="12" fill={body} fillOpacity="0.25" stroke={body} strokeWidth="1.5" />
-            {/* Amastigotes - small round with nucleus + kinetoplast */}
-            {[
-              [68, 80], [88, 80], [108, 80],
-              [60, 100], [80, 100], [100, 100], [120, 100],
-              [68, 120], [88, 120], [108, 120], [128, 120]
-            ].map(([cx, cy], i) => (
-              <g key={i}>
-                <circle cx={cx} cy={cy} r="8.5" fill={body} fillOpacity="0.30" stroke={detail} strokeWidth="1.2" />
-                {/* Nucleus */}
-                <circle cx={cx - 1} cy={cy - 1} r="2.8" fill={detail} opacity="0.78" />
-                {/* Kinetoplast bar - perpendicular to nucleus */}
-                <rect x={cx + 2} y={cy - 1} width="5.5" height="2.5" rx="1" fill={detail} opacity="0.72" />
-              </g>
-            ))}
-          </g>
-        ) : (
-          <g filter={`url(#leish-shadow-${tube.id})`}>
-            {/* Promastigote - elongated with anterior flagellum */}
-            <path d="M 100 160 C 98 130, 96 100, 100 70 C 102 50, 104 36, 100 24" fill="none" stroke={body} strokeWidth="11" strokeLinecap="round" opacity="0.72" />
-            <path d="M 100 160 C 98 130, 96 100, 100 70 C 102 50, 104 36, 100 24" fill="none" stroke={bg} strokeWidth="6" strokeLinecap="round" opacity="0.4" />
-            {/* Anterior kinetoplast */}
-            <ellipse cx="100" cy="62" rx="8" ry="6" fill={detail} opacity="0.78" />
-            {/* Nucleus - mid-body */}
-            <ellipse cx="100" cy="100" rx="9" ry="7" fill={detail} fillOpacity="0.55" stroke={detail} strokeWidth="1" />
-            {/* Anterior flagellum */}
-            <path d="M 100 24 C 108 14, 118 8, 128 4" fill="none" stroke={detail} strokeWidth="2" opacity="0.68" strokeLinecap="round" />
-          </g>
-        )}
       </svg>
       <strong>{tube.label}</strong>
       <span>{tube.name}</span>
@@ -3041,63 +2762,6 @@ function renderTrichostrongylus(tube: TubeVisual) {
               [88, 122], [112, 122]
             ] as [number, number][]).map(([cx, cy], i) => (
               <circle key={i} cx={cx} cy={cy} r="12" fill={shell} fillOpacity="0.32" stroke={detail} strokeWidth="1" />
-            ))}
-          </g>
-        )}
-      </svg>
-      <strong>{tube.label}</strong>
-      <span>{tube.name}</span>
-    </div>
-  );
-}
-
-function renderTrichinella(tube: TubeVisual) {
-  const isSquash = tube.id === 'A';
-  const bg = tube.colors.slant;
-  const shell = tube.colors.butt;
-  const detail = tube.colors.base;
-  return (
-    <div className="lia-tube-card lia-plate-card" key={tube.id}>
-      <div className="lia-letter">{tube.id}</div>
-      <svg className="lia-plate-svg" viewBox="0 0 200 200" aria-hidden="true" style={{ display: 'block', margin: '0 auto' }}>
-        <defs>
-          <radialGradient id={`trich-bg-${tube.id}`} cx="50%" cy="45%" r="70%">
-            <stop offset="0%" stopColor={bg} stopOpacity="0.5" />
-            <stop offset="100%" stopColor={bg} stopOpacity="1" />
-          </radialGradient>
-          <filter id={`trich-shadow-${tube.id}`} x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor={shell} floodOpacity="0.22" />
-          </filter>
-        </defs>
-        <rect x="8" y="8" width="184" height="184" rx="10" fill={`url(#trich-bg-${tube.id})`} stroke="#c0a880" strokeWidth="1.2" />
-        {isSquash ? (
-          <g filter={`url(#trich-shadow-${tube.id})`}>
-            {/* Striated muscle fibers in background */}
-            {[38, 54, 70, 86, 102, 118, 134, 150, 166].map(y => (
-              <line key={y} x1="10" y1={y} x2="190" y2={y} stroke={shell} strokeWidth="0.8" strokeOpacity="0.28" />
-            ))}
-            {/* Nurse cell capsule - oval */}
-            <ellipse cx="100" cy="100" rx="72" ry="38" fill={bg} fillOpacity="0.92" stroke={shell} strokeWidth="2.5" />
-            <ellipse cx="100" cy="100" rx="66" ry="32" fill="none" stroke={shell} strokeWidth="1" strokeOpacity="0.3" />
-            {/* Coiled larva inside */}
-            <path d="M 40 96 C 58 78, 80 76, 96 88 C 112 100, 130 118, 152 106 C 158 102, 158 90, 152 84" fill="none" stroke={detail} strokeWidth="5.5" strokeLinecap="round" />
-            <path d="M 40 96 C 58 78, 80 76, 96 88 C 112 100, 130 118, 152 106 C 158 102, 158 90, 152 84" fill="none" stroke={bg} strokeWidth="2.5" strokeLinecap="round" strokeOpacity="0.5" />
-          </g>
-        ) : (
-          <g filter={`url(#trich-shadow-${tube.id})`}>
-            {/* H&E section: spindle capsule + inflammatory cells */}
-            <ellipse cx="100" cy="100" rx="74" ry="36" fill={bg} fillOpacity="0.72" stroke={shell} strokeWidth="2" />
-            <ellipse cx="100" cy="100" rx="66" ry="29" fill={bg} fillOpacity="0.85" stroke={shell} strokeWidth="1.5" strokeDasharray="3,2" />
-            {/* Coiled larva */}
-            <path d="M 36 104 C 56 82, 80 80, 97 92 C 114 104, 134 120, 160 100 C 164 96, 162 86, 156 80" fill="none" stroke={detail} strokeWidth="5" strokeLinecap="round" />
-            <path d="M 36 104 C 56 82, 80 80, 97 92 C 114 104, 134 120, 160 100 C 164 96, 162 86, 156 80" fill="none" stroke={bg} strokeWidth="2" strokeLinecap="round" strokeOpacity="0.4" />
-            {/* Inflammatory cells */}
-            {([
-              [100,65],[78,68],[122,68],[62,78],[138,78],
-              [55,92],[145,92],[55,108],[145,108],
-              [62,122],[138,122],[78,132],[122,132],[100,135]
-            ] as [number,number][]).map(([cx,cy],i) => (
-              <circle key={i} cx={cx} cy={cy} r="4" fill={shell} fillOpacity="0.62" />
             ))}
           </g>
         )}
@@ -3375,74 +3039,6 @@ function renderEchinococcus(tube: TubeVisual) {
   );
 }
 
-function renderPlasmodiumPanel(tube: TubeVisual) {
-  const isVivax = tube.id === 'A';
-  const bg = tube.colors.slant;
-  const rbc = tube.colors.butt;
-  const detail = tube.colors.base;
-  return (
-    <div className="lia-tube-card lia-plate-card" key={tube.id}>
-      <div className="lia-letter">{tube.id}</div>
-      <svg className="lia-plate-svg" viewBox="0 0 200 200" aria-hidden="true" style={{ display: 'block', margin: '0 auto' }}>
-        <defs>
-          <radialGradient id={`pmp-bg-${tube.id}`} cx="50%" cy="45%" r="70%">
-            <stop offset="0%" stopColor={bg} stopOpacity="0.5" />
-            <stop offset="100%" stopColor={bg} stopOpacity="1" />
-          </radialGradient>
-          <radialGradient id={`pmp-rbc-${tube.id}`} cx="50%" cy="50%" r="60%">
-            <stop offset="0%" stopColor={rbc} stopOpacity="0.22" />
-            <stop offset="100%" stopColor={rbc} stopOpacity="0.5" />
-          </radialGradient>
-        </defs>
-        <rect x="8" y="8" width="184" height="184" rx="10" fill={`url(#pmp-bg-${tube.id})`} stroke="#c0a890" strokeWidth="1.2" />
-        {isVivax ? (
-          <g>
-            {/* P. vivax: enlarged RBC with Schuffner dots */}
-            <ellipse cx="100" cy="96" rx="72" ry="62" fill={`url(#pmp-rbc-${tube.id})`} stroke={rbc} strokeWidth="2.5" />
-            {/* central pallor */}
-            <ellipse cx="100" cy="96" rx="30" ry="24" fill={bg} fillOpacity="0.4" />
-            {/* Schuffner dots - stippling pattern */}
-            {[
-              [58,70],[72,62],[90,60],[110,62],[126,70],[138,82],
-              [60,84],[74,78],[92,75],[112,74],[130,80],[140,92],
-              [56,100],[70,96],[88,94],[115,94],[134,98],[142,108],
-              [62,112],[78,108],[96,106],[118,106],[136,112],[140,122],
-              [70,122],[86,120],[102,118],[120,118],[132,124],
-              [80,132],[96,130],[114,130],[126,134]
-            ].map(([cx, cy], i) => (
-              <circle key={i} cx={cx} cy={cy} r="2" fill={detail} fillOpacity="0.55" />
-            ))}
-            {/* Ameboid trophozoite - irregular ring shape */}
-            <path d="M 92 78 C 86 72, 82 78, 84 86 C 80 92, 76 96, 82 100 C 86 104, 92 100, 94 96 C 98 104, 106 102, 108 96 C 112 90, 108 80, 102 78 C 100 72, 96 72, 92 78" fill="none" stroke={detail} strokeWidth="2.2" opacity="0.85" />
-            <circle cx="90" cy="80" r="3" fill={detail} opacity="0.9" />
-            {/* Label: enlarged */}
-            <text x="100" y="172" textAnchor="middle" fill={detail} fontSize="8" fontFamily="sans-serif" fontWeight="bold">Enlarged RBC</text>
-            <text x="100" y="182" textAnchor="middle" fill={detail} fontSize="7" fontFamily="sans-serif">+ Schüffner dots</text>
-          </g>
-        ) : (
-          <g>
-            {/* P. malariae: normal RBC with band-form trophozoite */}
-            <ellipse cx="100" cy="96" rx="58" ry="50" fill={`url(#pmp-rbc-${tube.id})`} stroke={rbc} strokeWidth="2" />
-            {/* central pallor */}
-            <ellipse cx="100" cy="96" rx="24" ry="20" fill={bg} fillOpacity="0.38" />
-            {/* Band-form trophozoite - crosses full RBC width */}
-            <path d="M 48 90 L 152 104" stroke={detail} strokeWidth="6" strokeLinecap="round" opacity="0.75" />
-            <path d="M 52 88 L 148 102" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" opacity="0.35" />
-            {/* Chromatin dot */}
-            <circle cx="66" cy="91" r="4" fill={detail} opacity="0.9" />
-            {/* Label */}
-            <text x="100" y="162" textAnchor="middle" fill={detail} fontSize="8" fontFamily="sans-serif" fontWeight="bold">Normal RBC</text>
-            <text x="100" y="172" textAnchor="middle" fill={detail} fontSize="7" fontFamily="sans-serif">Band-form trophozoite</text>
-            <text x="100" y="182" textAnchor="middle" fill={detail} fontSize="7" fontFamily="sans-serif">(P. malariae)</text>
-          </g>
-        )}
-      </svg>
-      <strong>{tube.label}</strong>
-      <span>{tube.name}</span>
-    </div>
-  );
-}
-
 function renderCyclosporaCystoisospora(tube: TubeVisual) {
   const isCyclospora = tube.id === 'A';
   const bg = tube.colors.slant;
@@ -3573,80 +3169,6 @@ function renderEntamoebaPanel(tube: TubeVisual) {
   );
 }
 
-function renderBlastocystis(tube: TubeVisual) {
-  const isCentralBody = tube.id === 'A';
-  const bg = tube.colors.slant;
-  const cellFill = tube.colors.butt;
-  const detail = tube.colors.base;
-  return (
-    <div className="lia-tube-card lia-plate-card" key={tube.id}>
-      <div className="lia-letter">{tube.id}</div>
-      <svg className="lia-plate-svg" viewBox="0 0 200 200" aria-hidden="true" style={{ display: 'block', margin: '0 auto' }}>
-        <defs>
-          <radialGradient id={`bla-bg-${tube.id}`} cx="50%" cy="45%" r="70%">
-            <stop offset="0%" stopColor={bg} stopOpacity="0.55" />
-            <stop offset="100%" stopColor={bg} stopOpacity="1" />
-          </radialGradient>
-          <radialGradient id={`bla-vac-${tube.id}`} cx="50%" cy="50%" r="60%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
-            <stop offset="100%" stopColor={bg} stopOpacity="0.3" />
-          </radialGradient>
-        </defs>
-        <rect x="8" y="8" width="184" height="184" rx="10" fill={`url(#bla-bg-${tube.id})`} stroke="#b0b0a0" strokeWidth="1.2" />
-        {isCentralBody ? (
-          <g>
-            {/* Central body form: large central vacuole, peripheral nuclei */}
-            {/* Outer cell boundary */}
-            <circle cx="100" cy="96" r="62" fill={cellFill} fillOpacity="0.2" stroke={cellFill} strokeWidth="2.5" />
-            {/* Large central vacuole (~90% of cell) */}
-            <circle cx="100" cy="96" r="52" fill={`url(#bla-vac-${tube.id})`} stroke={cellFill} strokeWidth="1.5" />
-            {/* Thin peripheral cytoplasm */}
-            <circle cx="100" cy="96" r="62" fill="none" stroke={cellFill} strokeWidth="8" opacity="0.2" />
-            {/* 3-4 peripheral nuclei at margins */}
-            {[[100,36],[152,76],[148,122],[62,130],[50,76]].slice(0,4).map(([cx,cy],i) => (
-              <g key={i}>
-                <circle cx={cx} cy={cy} r="8" fill={cellFill} fillOpacity="0.55" stroke={detail} strokeWidth="1.5" />
-                <circle cx={cx} cy={cy} r="3.5" fill={detail} opacity="0.8" />
-              </g>
-            ))}
-            {/* Size range annotation */}
-            <line x1="40" y1="158" x2="160" y2="158" stroke={detail} strokeWidth="1" opacity="0.5" />
-            <line x1="40" y1="154" x2="40" y2="162" stroke={detail} strokeWidth="1" opacity="0.5" />
-            <line x1="160" y1="154" x2="160" y2="162" stroke={detail} strokeWidth="1" opacity="0.5" />
-            <text x="100" y="170" textAnchor="middle" fill={detail} fontSize="8" fontFamily="sans-serif">6-40 um (variable)</text>
-            <text x="100" y="181" textAnchor="middle" fill={detail} fontSize="7.5" fontFamily="sans-serif" fontWeight="bold">Central vacuole ~90% of cell</text>
-          </g>
-        ) : (
-          <g>
-            {/* Granular form: granule-filled vacuole */}
-            <circle cx="100" cy="96" r="60" fill={cellFill} fillOpacity="0.18" stroke={cellFill} strokeWidth="2.5" />
-            {/* Granule-filled center */}
-            <circle cx="100" cy="96" r="48" fill={cellFill} fillOpacity="0.25" stroke={cellFill} strokeWidth="1.5" />
-            {/* Granules */}
-            {[
-              [88,80],[100,76],[112,80],[82,92],[94,88],[106,88],[118,92],
-              [80,100],[92,96],[104,96],[116,100],[86,108],[100,106],[114,108],
-              [90,116],[102,114],[112,112]
-            ].map(([cx,cy],i) => (
-              <circle key={i} cx={cx} cy={cy} r="3.5" fill={detail} fillOpacity="0.5" />
-            ))}
-            {/* Peripheral nuclei at margins */}
-            {[[100,38],[150,72],[148,120],[62,126],[52,72]].slice(0,4).map(([cx,cy],i) => (
-              <g key={i}>
-                <circle cx={cx} cy={cy} r="8" fill={cellFill} fillOpacity="0.5" stroke={detail} strokeWidth="1.5" />
-                <circle cx={cx} cy={cy} r="3.5" fill={detail} opacity="0.8" />
-              </g>
-            ))}
-            <text x="100" y="182" textAnchor="middle" fill={detail} fontSize="7" fontFamily="sans-serif">Granule-filled central area</text>
-          </g>
-        )}
-      </svg>
-      <strong>{tube.label}</strong>
-      <span>{tube.name}</span>
-    </div>
-  );
-}
-
 function renderDipylidium(tube: TubeVisual) {
   const isEggPacket = tube.id === 'A';
   const bg = tube.colors.slant;
@@ -3727,22 +3249,18 @@ function renderMycology(tube: TubeVisual, visualType: AtlasPage['visualType']) {
   const body = tube.colors.butt;
   const detail = tube.colors.base;
   const isMucorales = visualType === 'mycology-mucorales';
-  const isHistoplasma = visualType === 'mycology-histoplasma';
   const isBlastomyces = visualType === 'mycology-blastomyces';
   const isCandida = visualType === 'mycology-candida-germ-tube';
-  const isCryptococcus = visualType === 'mycology-cryptococcus';
   const isSporothrix = visualType === 'mycology-sporothrix';
   const isParacoccidioides = visualType === 'mycology-paracoccidioides';
   const isFusarium = visualType === 'mycology-fusarium';
   const isPenicilliumTalaromyces = visualType === 'mycology-penicillium-talaromyces';
   const isScopulariopsis = visualType === 'mycology-scopulariopsis';
-  const isPaecilomyces = visualType === 'mycology-paecilomyces';
   const isScedosporium = visualType === 'mycology-scedosporium';
   const isTrichosporon = visualType === 'mycology-trichosporon';
   const isDematiaceous = visualType === 'mycology-dematiaceous-panel';
   const isScleroticBodies = visualType === 'mycology-sclerotic-bodies';
   const isBipolarisExserohilum = visualType === 'mycology-bipolaris-exserohilum';
-  const isCladosporium = visualType === 'mycology-cladosporium';
   const isChromoAgents = visualType === 'mycology-chromo-agents';
   const isExophiala = visualType === 'mycology-exophiala';
   const hyphaStroke = isMucorales ? 8 : 3;
@@ -3803,27 +3321,6 @@ function renderMycology(tube: TubeVisual, visualType: AtlasPage['visualType']) {
           </g>
         )}
 
-        {isHistoplasma && tube.id === 'A' && (
-          <g filter={`url(#myc-shadow-${visualType}-${tube.id})`}>
-            <ellipse cx="102" cy="96" rx="58" ry="46" fill={body} fillOpacity="0.18" stroke={detail} strokeWidth="2" />
-            {renderConidiaDots([[80,84],[94,78],[110,88],[118,108],[96,112],[74,104],[128,82]], 4)}
-            <text x="100" y="164" textAnchor="middle" fill={detail} fontSize="8" fontFamily="sans-serif" fontWeight="bold">tiny yeasts inside macrophage</text>
-          </g>
-        )}
-
-        {isHistoplasma && tube.id === 'B' && (
-          <g filter={`url(#myc-shadow-${visualType}-${tube.id})`}>
-            {renderHyphalField()}
-            {[72, 120, 150].map((cx, index) => (
-              <g key={index}>
-                <circle cx={cx} cy={index === 1 ? 76 : 112} r="18" fill={body} fillOpacity="0.62" stroke={detail} strokeWidth="2" />
-                {renderConidiaDots([[cx - 12, index === 1 ? 68 : 104],[cx + 12, index === 1 ? 68 : 104],[cx - 10, index === 1 ? 86 : 122],[cx + 10, index === 1 ? 86 : 122]], 3)}
-              </g>
-            ))}
-            <text x="100" y="174" textAnchor="middle" fill={detail} fontSize="8" fontFamily="sans-serif" fontWeight="bold">tuberculate macroconidia</text>
-          </g>
-        )}
-
         {isBlastomyces && tube.id === 'A' && (
           <g filter={`url(#myc-shadow-${visualType}-${tube.id})`}>
             <circle cx="90" cy="100" r="34" fill={body} fillOpacity="0.58" stroke={detail} strokeWidth="4" />
@@ -3857,17 +3354,6 @@ function renderMycology(tube: TubeVisual, visualType: AtlasPage['visualType']) {
             ))}
             {[76,100,124].map((x) => <line key={x} x1={x} y1={110 - (x - 76) * 0.6} x2={x + 8} y2={103 - (x - 76) * 0.6} stroke={detail} strokeWidth="2.4" opacity="0.72" />)}
             <text x="100" y="164" textAnchor="middle" fill={detail} fontSize="8" fontFamily="sans-serif" fontWeight="bold">pinched chain</text>
-          </g>
-        )}
-
-        {isCryptococcus && (
-          <g filter={`url(#myc-shadow-${visualType}-${tube.id})`}>
-            <circle cx="92" cy="96" r="38" fill="#ffffff" fillOpacity="0.38" stroke={detail} strokeWidth="1.5" />
-            <circle cx="92" cy="96" r="24" fill={body} fillOpacity="0.62" stroke={detail} strokeWidth="2" />
-            <circle cx="126" cy="86" r="13" fill={body} fillOpacity="0.58" stroke={detail} strokeWidth="1.8" />
-            <path d="M 108 90 C 112 86, 118 84, 124 84" fill="none" stroke={detail} strokeWidth="1.4" opacity="0.8" />
-            {tube.id === 'A' && <text x="100" y="164" textAnchor="middle" fill={detail} fontSize="8" fontFamily="sans-serif" fontWeight="bold">capsule halo</text>}
-            {tube.id === 'B' && <text x="100" y="164" textAnchor="middle" fill={detail} fontSize="8" fontFamily="sans-serif" fontWeight="bold">narrow-based bud</text>}
           </g>
         )}
 
@@ -3985,27 +3471,6 @@ function renderMycology(tube: TubeVisual, visualType: AtlasPage['visualType']) {
           </g>
         )}
 
-        {isPaecilomyces && tube.id === 'A' && (
-          <g filter={`url(#myc-shadow-${visualType}-${tube.id})`}>
-            <path d="M 100 160 C 98 132, 100 104, 102 84" fill="none" stroke={detail} strokeWidth="3.4" strokeLinecap="round" />
-            {[-34,-14,8,30].map((dx, index) => (
-              <path key={index} d={`M 102 84 C ${102 + dx * 0.4} 70, ${102 + dx} 60, ${102 + dx * 1.4} 40`} fill="none" stroke={detail} strokeWidth="2.6" opacity="0.74" />
-            ))}
-            <text x="100" y="176" textAnchor="middle" fill={detail} fontSize="8" fontFamily="sans-serif" fontWeight="bold">long tapering phialides</text>
-          </g>
-        )}
-
-        {isPaecilomyces && tube.id === 'B' && (
-          <g filter={`url(#myc-shadow-${visualType}-${tube.id})`}>
-            {[[60,70,18],[96,58,-14],[132,72,22]].map(([x0, y0, ang], index) => (
-              <g key={index} transform={`rotate(${ang} ${x0} ${y0})`}>
-                {renderConidiaDots([[x0, y0],[x0, y0 + 16],[x0, y0 + 32],[x0, y0 + 48]], 4)}
-              </g>
-            ))}
-            <text x="100" y="170" textAnchor="middle" fill={detail} fontSize="8" fontFamily="sans-serif" fontWeight="bold">divergent conidial chains</text>
-          </g>
-        )}
-
         {isScedosporium && tube.id === 'A' && (
           <g filter={`url(#myc-shadow-${visualType}-${tube.id})`}>
             {[[72,118],[110,124],[146,116]].map(([cx, cy], index) => (
@@ -4108,33 +3573,6 @@ function renderMycology(tube: TubeVisual, visualType: AtlasPage['visualType']) {
           </g>
         )}
 
-        {isCladosporium && tube.id === 'A' && (
-          <g filter={`url(#myc-shadow-${visualType}-${tube.id})`}>
-            <path d="M 100 158 C 98 130, 100 104, 104 84" fill="none" stroke={detail} strokeWidth="3.4" strokeLinecap="round" />
-            {[[104,84,-22],[104,84,22]].map(([cx, cy, dx], index) => (
-              <g key={index}>
-                <ellipse cx={cx + dx} cy={cy - 14} rx="11" ry="8" fill={body} fillOpacity="0.62" stroke={detail} strokeWidth="2" transform={`rotate(${dx} ${cx + dx} ${cy - 14})`} />
-                <circle cx={cx + dx * 1.4} cy={cy - 26} r="3" fill={detail} />
-                <circle cx={cx + dx * 1.7} cy={cy - 34} r="3" fill={detail} />
-              </g>
-            ))}
-            <text x="100" y="172" textAnchor="middle" fill={detail} fontSize="8" fontFamily="sans-serif" fontWeight="bold">shield cells with scars</text>
-          </g>
-        )}
-
-        {isCladosporium && tube.id === 'B' && (
-          <g filter={`url(#myc-shadow-${visualType}-${tube.id})`}>
-            {[[56,72,12],[96,60,-10],[132,84,20]].map(([x0, y0, ang], index) => (
-              <g key={index} transform={`rotate(${ang} ${x0} ${y0})`}>
-                {[0,1,2,3].map((n) => (
-                  <ellipse key={n} cx={x0} cy={y0 + n * 17} rx="9" ry="7" fill={body} fillOpacity="0.58" stroke={detail} strokeWidth="1.8" />
-                ))}
-              </g>
-            ))}
-            <text x="100" y="172" textAnchor="middle" fill={detail} fontSize="8" fontFamily="sans-serif" fontWeight="bold">fragile branching chains</text>
-          </g>
-        )}
-
         {isChromoAgents && tube.id === 'A' && (
           <g filter={`url(#myc-shadow-${visualType}-${tube.id})`}>
             <path d="M 100 158 C 98 132, 100 108, 102 90" fill="none" stroke={detail} strokeWidth="3.4" strokeLinecap="round" />
@@ -4208,8 +3646,6 @@ function renderVirology(tube: TubeVisual, visualType: AtlasPage['visualType']) {
   const detail = tube.colors.base;
   const isCpePanel = visualType === 'virology-cpe-panel';
   const isCmv = visualType === 'virology-cmv-inclusion';
-  const isNaat = visualType === 'virology-respiratory-naat';
-  const isHbv = visualType === 'virology-hepatitis-b-serology';
   const isHiv = visualType === 'virology-hiv-screening';
   const isEm = visualType === 'virology-em-morphology';
 
@@ -4232,14 +3668,6 @@ function renderVirology(tube: TubeVisual, visualType: AtlasPage['visualType']) {
       ))}
     </>
   );
-
-  const markerColors = isHbv
-    ? tube.id === 'A'
-      ? ['#d8d0bd', '#d8d0bd', '#d8d0bd']
-      : tube.id === 'B'
-        ? ['#d8d0bd', '#3f8a55', tube.label.includes('Immune') ? '#d8d0bd' : '#3f8a55']
-        : ['#a44a5f', '#d8d0bd', '#a44a5f']
-    : [];
 
   return (
     <div className="lia-tube-card lia-plate-card" key={tube.id}>
@@ -4306,42 +3734,6 @@ function renderVirology(tube: TubeVisual, visualType: AtlasPage['visualType']) {
             {tube.id === 'B' && <circle cx="100" cy="96" r="11" fill={detail} fillOpacity="0.82" />}
             {tube.id === 'A' && <circle cx="100" cy="96" r="7" fill={detail} fillOpacity="0.58" />}
             <text x="100" y="162" textAnchor="middle" fill={detail} fontSize="8" fontFamily="sans-serif" fontWeight="bold">{tube.id === 'A' ? 'enlarged cell' : 'halo plus inclusion'}</text>
-          </g>
-        )}
-
-        {isNaat && (
-          <g filter={`url(#viro-shadow-${visualType}-${tube.id})`}>
-            {tube.id === 'A' ? (
-              <>
-                <rect x="56" y="62" width="88" height="58" rx="12" fill="#ffffff" fillOpacity="0.55" stroke={detail} strokeWidth="1.6" />
-                <path d="M 76 82 C 96 68, 112 98, 132 82" fill="none" stroke={body} strokeWidth="4" strokeLinecap="round" />
-                <path d="M 76 100 C 96 86, 112 116, 132 100" fill="none" stroke={detail} strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-              </>
-            ) : tube.id === 'B' ? (
-              <>
-                <polyline points="42,134 70,122 96,106 122,74 154,54" fill="none" stroke={detail} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-                <line x1="42" y1="134" x2="158" y2="134" stroke={detail} strokeWidth="1.5" opacity="0.35" />
-                <circle cx="122" cy="74" r="7" fill={body} stroke={detail} strokeWidth="2" />
-              </>
-            ) : (
-              <>
-                <polyline points="42,118 72,118 100,118 128,118 158,118" fill="none" stroke={detail} strokeWidth="4" strokeLinecap="round" />
-                <line x1="42" y1="134" x2="158" y2="134" stroke={detail} strokeWidth="1.5" opacity="0.35" />
-                <circle cx="126" cy="118" r="7" fill={bg} stroke={detail} strokeWidth="2" />
-              </>
-            )}
-          </g>
-        )}
-
-        {isHbv && (
-          <g filter={`url(#viro-shadow-${visualType}-${tube.id})`}>
-            {['HBsAg', 'anti-HBs', 'anti-HBc'].map((marker, index) => (
-              <g key={marker}>
-                <rect x="38" y={52 + index * 34} width="124" height="22" rx="11" fill="#ffffff" fillOpacity="0.64" stroke={detail} strokeWidth="1" />
-                <circle cx="52" cy={63 + index * 34} r="7" fill={markerColors[index]} stroke={detail} strokeWidth="1" />
-                <text x="68" y={67 + index * 34} fill={detail} fontSize="9" fontFamily="sans-serif" fontWeight="bold">{marker}</text>
-              </g>
-            ))}
           </g>
         )}
 
@@ -4559,26 +3951,18 @@ function renderTube(tube: TubeVisual, visualType: AtlasPage['visualType']) {
   if (visualType === 'xv-factor-test') {
     return renderXVFactorTest(tube);
   }
-  if (visualType === 'microscope-giardia') return renderGiardia(tube);
   if (visualType === 'microscope-cryptosporidium') return renderCryptosporidium(tube);
   if (visualType === 'microscope-trichomonas') return renderTrichomonas(tube);
   if (visualType === 'microscope-enterobius') return renderEnterobius(tube);
-  if (visualType === 'microscope-strongyloides') return renderStrongyloides(tube);
   if (visualType === 'microscope-hookworm') return renderHookworm(tube);
-  if (visualType === 'microscope-trichuris') return renderTrichurisEgg(tube);
-  if (visualType === 'microscope-babesia') return renderBabesia(tube);
-  if (visualType === 'microscope-leishmania') return renderLeishmania(tube);
   if (visualType === 'microscope-ascaris') return renderAscaris(tube);
   if (visualType === 'microscope-trichostrongylus') return renderTrichostrongylus(tube);
-  if (visualType === 'microscope-trichinella') return renderTrichinella(tube);
   if (visualType === 'microscope-taenia-egg') return renderTaeniaEgg(tube);
   if (visualType === 'microscope-schistosoma') return renderSchistosoma(tube);
   if (visualType === 'microscope-hymenolepis') return renderHymenolepis(tube);
   if (visualType === 'microscope-echinococcus') return renderEchinococcus(tube);
-  if (visualType === 'microscope-plasmodium-panel') return renderPlasmodiumPanel(tube);
   if (visualType === 'microscope-cyclospora-cystoisospora') return renderCyclosporaCystoisospora(tube);
   if (visualType === 'microscope-entamoeba-panel') return renderEntamoebaPanel(tube);
-  if (visualType === 'microscope-blastocystis') return renderBlastocystis(tube);
   if (visualType === 'microscope-dipylidium') return renderDipylidium(tube);
   if (isMycologyVisualType(visualType)) return renderMycology(tube, visualType);
   if (isVirologyVisualType(visualType)) return renderVirology(tube, visualType);

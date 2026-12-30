@@ -369,7 +369,7 @@ function plasmodiumMalariaeShapes(tube: TubeVisual) {
     if (tube.id === 'A') {
       return (
         <g>
-          <rect x="60" y="88" width="88" height="22" rx="9" transform="rotate(-18 104 100)" fill={parasite} fillOpacity="0.56" stroke={parasite} strokeWidth="1.2" />
+          <rect x="65" y="88.5" width="78" height="22" rx="9" transform="rotate(-18 104 100)" fill={parasite} fillOpacity="0.56" stroke={parasite} strokeWidth="1.2" />
           <ellipse cx="124" cy="92" rx="10" ry="5" transform="rotate(-18 124 92)" fill={CHROMATIN} />
           {dots([[80, 108], [92, 102], [104, 100], [114, 96], [136, 90]], 2.4, PIGMENT)}
         </g>
@@ -403,10 +403,13 @@ function plasmodiumMalariaeShapes(tube: TubeVisual) {
 
   return (
     <g>
-      {redCell(46, 46, 26, 26, cell, 0.3)}
-      <text x="46" y="49" textAnchor="middle" fill={parasite} fontSize="7" fontFamily="sans-serif">normal</text>
-      {redCell(104, 100, 42, 42, cell)}
-      {stage()}
+      {/* same scale as the infected cell, so "normal size" can be compared */}
+      {redCell(54, 54, 42, 42, cell, 0.3)}
+      <text x="54" y="57" textAnchor="middle" fill={parasite} fontSize="7" fontFamily="sans-serif">normal</text>
+      <g transform="translate(20 9)">
+        {redCell(104, 100, 42, 42, cell)}
+        {stage()}
+      </g>
       {caption(labels[tube.id] ?? '', parasite)}
     </g>
   );
